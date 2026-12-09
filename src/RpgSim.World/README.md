@@ -7,6 +7,13 @@ the renderer and the game layer read it.
 - **Depends on:** nothing but the .NET base library.
 - **Must not reference:** MonoGame, `RpgSim.Rendering`, `RpgSim.DesktopGL`.
   The build fails if it does (see `Directory.Build.targets`).
-- **Tests:** add `tests/RpgSim.World.Tests` when the first code lands.
+- **Tests:** `tests/RpgSim.World.Tests`.
 
-Empty for now. The tile map arrives in the next milestone 1 change.
+## Contents
+
+- `TileMap`: a grid of tiles, each holding a `Terrain`. (0, 0) is the
+  top-left tile.
+- `Terrain`: what the ground of a tile is (grass, water, stone and so on).
+  It says nothing about how a tile looks; that is the renderer's job.
+- `TileMapText`: reads small hand-made maps from text, one character per
+  tile. Used for the demo map and in tests.

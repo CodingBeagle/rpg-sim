@@ -30,6 +30,7 @@ pass locally.
 | `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Rendering, World |
 | `src/RpgSim.Content` | Build tool: MonoGame Content Builder | Yes | nothing |
 | `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World |
+| `tests/RpgSim.World.Tests` | Unit tests for the world model | No | World |
 
 Planned, and added when their first code arrives: `RpgSim.Simulation` (world
 generation and history, framework-free) and a game layer (gameplay rules,
