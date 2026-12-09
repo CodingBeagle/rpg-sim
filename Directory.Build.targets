@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    Layer guard: keeps MonoGame out of world, simulation and gameplay code.
+
+    Projects are framework-free by default. Only the projects that own the
+    platform and rendering layers opt in with <AllowMonoGame>true</AllowMonoGame>.
+    Any other project that ends up referencing a MonoGame assembly, directly or
+    through another project or package, fails to build.
+    See CONTRIBUTING.md, "Architecture rules".
+  -->
+  <Target Name="RpgSimForbidMonoGame"
+          AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(AllowMonoGame)' != 'true'">
+    <ItemGroup>
+      <_RpgSimMonoGameReference Include="@(ReferencePath)"
+                                Condition="$([System.String]::Copy('%(Filename)').StartsWith('MonoGame')) Or $([System.String]::Copy('%(Filename)').StartsWith('Microsoft.Xna'))" />
+    </ItemGroup>
+    <Error Condition="'@(_RpgSimMonoGameReference)' != ''"
+           Code="RPG0001"
+           Text="$(MSBuildProjectName) is a framework-free project but references MonoGame (@(_RpgSimMonoGameReference->'%(Filename)', ', ')). Move the MonoGame code to the platform or rendering layer, or see CONTRIBUTING.md if this project really belongs in one of those layers." />
+  </Target>
+</Project>
