@@ -9,4 +9,11 @@ camera). It reads the world model and never changes it.
   the game loop.
 - **Allowed to use MonoGame:** yes (`<AllowMonoGame>true</AllowMonoGame>`).
 
-Empty for now. The tile map renderer arrives in the next milestone 1 change.
+## Contents
+
+- `TileMapRenderer`: draws the visible part of a `TileMap`. It decides which
+  tileset tile shows each `Terrain`.
+- `Tileset`: a texture cut into equal square tiles.
+- `Camera2D`: what part of the world is on screen, and how far zoomed in.
+  Positions are in world pixels; one map tile is `Tileset.TileSize` world
+  pixels wide.

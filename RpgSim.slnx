@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RpgSim.Architecture.Tests/RpgSim.Architecture.Tests.csproj" />
+    <Project Path="tests/RpgSim.World.Tests/RpgSim.World.Tests.csproj" />
   </Folder>
 </Solution>

@@ -15,6 +15,10 @@ dotnet test
 dotnet run --project src/RpgSim.DesktopGL
 ```
 
+The game opens a window showing a small hand-made map
+(`src/RpgSim.Content/Assets/Maps/demo.txt`). Arrow keys or WASD move the
+camera, + and - zoom, and Escape quits.
+
 ## Layout
 
 | Path | What it is |
