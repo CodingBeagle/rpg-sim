@@ -11,9 +11,11 @@ public sealed class Builder : ContentBuilder
     {
         var contentCollection = new ContentCollection();
 
-        // No content yet. Add rules here as assets arrive, for example:
-        //   contentCollection.Include<WildcardRule>("Textures/*.png");
-        //   contentCollection.IncludeCopy<WildcardRule>("Data/*.json");
+        // Textures are compiled to .xnb and loaded with ContentManager.Load.
+        contentCollection.Include<WildcardRule>("Textures/*.png");
+
+        // Hand-made maps are plain text, copied as they are.
+        contentCollection.IncludeCopy<WildcardRule>("Maps/*.txt");
 
         return contentCollection;
     }
