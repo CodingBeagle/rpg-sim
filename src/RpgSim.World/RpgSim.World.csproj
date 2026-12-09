@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    World model: the data that describes the world (terrain, tiles, places,
+    entities). Plain C#, no MonoGame. See README.md.
+  -->
+</Project>
