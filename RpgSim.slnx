@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RpgSim.Content/RpgSim.Content.csproj" />
+    <Project Path="src/RpgSim.DesktopGL/RpgSim.DesktopGL.csproj" />
+  </Folder>
+</Solution>
