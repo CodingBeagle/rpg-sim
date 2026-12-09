@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RpgSim</AssemblyName>
+    <RootNamespace>RpgSim.DesktopGL</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <TieredCompilation>false</TieredCompilation>
+    <!-- Tells BuildContent.targets which platform to build content for. -->
+    <MonoGamePlatform>DesktopGL</MonoGamePlatform>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      Build-order only: makes sure the Content Builder is restored and built
+      before this project, so BuildContent.targets never races a parallel build
+      of it. Its assembly is not referenced by the game.
+    -->
+    <ProjectReference Include="..\RpgSim.Content\RpgSim.Content.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Rebuild when source assets change. -->
+    <UpToDateCheckInput Include="..\RpgSim.Content\Assets\**\*" />
+  </ItemGroup>
+  <!-- Runs the Content Builder before compiling; output lands in bin/.../Content/. -->
+  <Import Project="..\RpgSim.Content\BuildContent.targets" />
+</Project>
