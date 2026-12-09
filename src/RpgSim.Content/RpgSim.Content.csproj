@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    MonoGame Content Builder project.
+    A small console app that compiles everything in Assets/ into .xnb files.
+    It is not shipped with the game: game projects run it at build time
+    by importing BuildContent.targets.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseCurrentRuntimeIdentifier>true</UseCurrentRuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Content.Pipeline" />
+    <PackageReference Include="MonoGame.Framework.Native" PrivateAssets="All" />
+    <PackageReference Include="MonoGame.Library.FreeType" />
+    <PackageReference Include="MonoGame.Library.MojoShader" />
+    <PackageReference Include="MonoGame.Tool.Basisu" />
+    <PackageReference Include="MonoGame.Tool.Crunch" />
+    <PackageReference Include="MonoGame.Tool.Dxc" />
+    <PackageReference Include="MonoGame.Tool.FFmpeg" />
+    <PackageReference Include="MonoGame.Tool.FFprobe" />
+    <PackageReference Include="AssimpNetter" ExcludeAssets="native;build" />
+    <PackageReference Include="MonoGame.Library.Assimp" />
+  </ItemGroup>
+</Project>
