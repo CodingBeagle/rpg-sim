@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Renderer: draws the world model with MonoGame. Reads RpgSim.World, never
+    writes it. See README.md.
+  -->
+  <PropertyGroup>
+    <!-- One of the two layers allowed to use MonoGame. -->
+    <AllowMonoGame>true</AllowMonoGame>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
+  </ItemGroup>
+</Project>

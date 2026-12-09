@@ -11,6 +11,7 @@ Built in C# on [MonoGame](https://monogame.net).
 
 ```sh
 dotnet build
+dotnet test
 dotnet run --project src/RpgSim.DesktopGL
 ```
 
@@ -18,10 +19,17 @@ dotnet run --project src/RpgSim.DesktopGL
 
 | Path | What it is |
 | --- | --- |
-| `src/RpgSim.DesktopGL/` | The game executable (MonoGame DesktopGL: Windows, macOS, Linux). |
+| `src/RpgSim.World/` | The world model: plain C#, no MonoGame. |
+| `src/RpgSim.Rendering/` | Draws the world model with MonoGame. |
+| `src/RpgSim.DesktopGL/` | The game executable and platform layer (MonoGame DesktopGL: Windows, macOS, Linux). |
 | `src/RpgSim.Content/` | The MonoGame Content Builder. Source assets go in `Assets/`; build rules live in `Builder/Builder.cs`. |
-| `Directory.Build.props` | Settings shared by all projects (target framework, nullable, warnings as errors). |
+| `tests/` | Test projects, one per module. |
+| `Directory.Build.props` | Settings shared by all projects (target framework, analyzers, warnings as errors). |
+| `Directory.Build.targets` | The build check that keeps MonoGame out of framework-free projects. |
 | `Directory.Packages.props` | Every NuGet package version, pinned in one place. |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture rules and
+conventions.
 
 ## Content pipeline
 
