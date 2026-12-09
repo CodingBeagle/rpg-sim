@@ -2,5 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/RpgSim.Content/RpgSim.Content.csproj" />
     <Project Path="src/RpgSim.DesktopGL/RpgSim.DesktopGL.csproj" />
+    <Project Path="src/RpgSim.Rendering/RpgSim.Rendering.csproj" />
+    <Project Path="src/RpgSim.World/RpgSim.World.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RpgSim.Architecture.Tests/RpgSim.Architecture.Tests.csproj" />
   </Folder>
 </Solution>

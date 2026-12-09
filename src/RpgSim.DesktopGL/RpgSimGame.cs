@@ -9,11 +9,11 @@ namespace RpgSim.DesktopGL;
 /// </summary>
 public sealed class RpgSimGame : Game
 {
-    private readonly GraphicsDeviceManager _graphics;
-
     public RpgSimGame()
     {
-        _graphics = new GraphicsDeviceManager(this);
+        // Creates the graphics device. It registers itself with the game's
+        // services, so there is no need to keep a reference to it.
+        _ = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
         Window.Title = "RPG Sim";

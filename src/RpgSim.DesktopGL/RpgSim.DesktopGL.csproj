@@ -8,9 +8,15 @@
     <TieredCompilation>false</TieredCompilation>
     <!-- Tells BuildContent.targets which platform to build content for. -->
     <MonoGamePlatform>DesktopGL</MonoGamePlatform>
+    <!-- The platform layer: one of the two layers allowed to use MonoGame. -->
+    <AllowMonoGame>true</AllowMonoGame>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RpgSim.Rendering\RpgSim.Rendering.csproj" />
+    <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!--
