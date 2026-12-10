@@ -29,3 +29,16 @@ model. See the design document, Pillar 2, "History prototype specification".
   strings and for combining numbers.
 - `Noise/ValueNoise`: smooth 2D noise and layered (fractal) noise, the base
   for terrain and climate generation.
+- `WorldGeneration/RegionMapGenerator`: builds the region map from a seed and
+  `WorldGenSettings` by running three stages in order, each its own class:
+  `ElevationStage` (continents in an ocean), `ClimateStage` (temperature
+  from latitude and height, rainfall from noise and distance to the sea) and
+  `BiomeClassifier`.
+
+## Changing world generation
+
+`tests/RpgSim.Simulation.Tests/WorldGeneration/Snapshots/seed-1-prototype.txt`
+holds the seed-1 world as text. Any change to generation, intended or not,
+fails that test. If it was intended, regenerate the file (write
+`RegionMapText.Format(RegionMapGenerator.Generate(1, WorldGenSettings.Prototype))`
+to it) and check the map diff in the pull request.

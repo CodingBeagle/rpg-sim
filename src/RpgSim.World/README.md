@@ -17,3 +17,9 @@ the renderer and the game layer read it.
   It says nothing about how a tile looks; that is the renderer's job.
 - `TileMapText`: reads small hand-made maps from text, one character per
   tile. Used for the demo map and in tests.
+- `Regions/RegionMap`: the coarse world map that history is simulated on. Each
+  `Region` stands for a few square kilometres and holds its elevation,
+  temperature, rainfall and `Biome`. (0, 0) is the north-west corner.
+- `Regions/RegionMapText`: writes a region map's biomes as text, one
+  character per region. Used for snapshot tests and for reading a world in a
+  terminal or a pull request diff.
