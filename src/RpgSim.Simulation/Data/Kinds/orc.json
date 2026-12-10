@@ -1,0 +1,19 @@
+{
+  "id": "orc",
+  "name": "Orc",
+  "pluralName": "Orcs",
+  "category": "people",
+  "lifespanYears": { "min": 35, "max": 55 },
+  "adultAgeYears": 12,
+  "strength": 16,
+  "traits": {
+    "aggression": { "min": 40, "max": 95 },
+    "greed": { "min": 20, "max": 80 },
+    "courage": { "min": 40, "max": 95 },
+    "ambition": { "min": 30, "max": 95 },
+    "sociability": { "min": 20, "max": 70 },
+    "loyalty": { "min": 30, "max": 95 }
+  },
+  "goals": ["survive", "gainWealth", "gainGlory", "protectHome", "takeRevenge"],
+  "habitats": ["tundra", "taiga", "mountain", "savanna", "desert"]
+}

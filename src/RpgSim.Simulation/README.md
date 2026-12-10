@@ -35,6 +35,11 @@ model. See the design document, Pillar 2, "History prototype specification".
   from latitude and height, rainfall from noise and distance to the sea) and
   `BiomeClassifier`.
 
+- `Kinds/KindLoader` and `Kinds/KindCatalog`: load and look up the entity
+  kinds defined in `Data/Kinds/*.json` (one file per kind; the format and its
+  rules are in `Data/Kinds/README.md`). The JSON files are copied next to
+  every program that references this project.
+
 ## Changing world generation
 
 `tests/RpgSim.Simulation.Tests/WorldGeneration/Snapshots/seed-1-prototype.txt`

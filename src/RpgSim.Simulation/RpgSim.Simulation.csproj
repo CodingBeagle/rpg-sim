@@ -4,6 +4,13 @@
     runs headless and is deterministic from a seed. See README.md.
   -->
   <ItemGroup>
+    <!--
+      Data files (such as kind definitions) are read at run time from the
+      application folder. Projects that reference this one get a copy too.
+    -->
+    <None Include="Data/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
   </ItemGroup>
 </Project>
