@@ -30,9 +30,9 @@ without questions.
 
 - Restate the request in one or two sentences, as you understand it.
 - Read [CONTRIBUTING.md](../../../CONTRIBUTING.md), the `README.md` of each
-  project involved, the code you would change, and the design document
-  sections that cover it. Note any decision already recorded there, so you do
-  not ask it again.
+  project involved, the code you would change, and the sections of the
+  [design documents](../../../docs/design/README.md) that cover it. Note any
+  decision already recorded there, so you do not ask it again.
 
 ### 2. Trace the knock-on effects
 
@@ -97,7 +97,8 @@ implementing while questions are open.
 
 ### 5. Record the decisions
 
-Add each answered design question to the design document's decision log,
+Add each answered design question to the
+[decision log](../../../docs/design/decision-log.md),
 with the date and a one-line reason. If an answer changes a rule in
 CONTRIBUTING.md or a project README, update that file too, in the same pull
 request as the feature.
