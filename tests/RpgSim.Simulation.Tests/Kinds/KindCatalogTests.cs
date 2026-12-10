@@ -17,6 +17,16 @@ public sealed class KindCatalogTests
     }
 
     [Fact]
+    public void Peoples_have_settlement_names_and_monsters_do_not()
+    {
+        var catalog = KindLoader.LoadBundled();
+
+        Assert.NotNull(catalog.Get("human").SettlementNames);
+        Assert.NotNull(catalog.Get("orc").SettlementNames);
+        Assert.Null(catalog.Get("dragon").SettlementNames);
+    }
+
+    [Fact]
     public void Human_strength_is_the_unit_of_the_strength_scale()
     {
         Assert.Equal(10, KindLoader.LoadBundled().Get("human").Strength);

@@ -15,5 +15,9 @@
     "loyalty": { "min": 20, "max": 90 }
   },
   "goals": ["survive", "gainWealth", "gainGlory", "protectHome", "takeRevenge"],
-  "habitats": ["grassland", "forest", "savanna", "taiga"]
+  "habitats": ["grassland", "forest", "savanna", "taiga"],
+  "settlementNames": {
+    "starts": ["Ash", "Brook", "Elm", "Gold", "Hollow", "Iron", "Mill", "Oak", "Raven", "Red", "Salt", "Stone", "Thorn", "Wester", "Willow", "Wolf"],
+    "ends": ["bury", "by", "dale", "field", "ford", "ham", "mere", "stead", "ton", "wick"]
+  }
 }
