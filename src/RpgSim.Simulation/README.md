@@ -2,7 +2,8 @@
 
 World generation and the history simulation. Given a seed, it builds the
 world and runs it forward through history, writing the results into the world
-model. See the design document, Pillar 2, "History prototype specification".
+model. See the history prototype specification in
+[Game design](../../docs/design/game-design.md#history-prototype-specification).
 
 - **Depends on:** `RpgSim.World` and the .NET base library.
 - **Must not reference:** MonoGame, `RpgSim.Rendering`, `RpgSim.DesktopGL`.
@@ -43,8 +44,8 @@ model. See the design document, Pillar 2, "History prototype specification".
 - `History/HistorySimulation`: runs history. `Begin` generates the world and
   founds each people's first settlements; `AdvanceMonth` runs one month
   through the phases in a fixed order (`SettlementPhase`, then `FigurePhase`);
-  `Run` does the whole history. The full plan is in the design document's
-  "History simulation design" tab.
+  `Run` does the whole history. The full plan is in
+  [History simulation](../../docs/design/history-simulation.md).
 - `History/SettlementPhase`: each month every settlement harvests and eats
   (`RegionFood`), grows or starves, earns from crafts and trade, and
   sometimes sends settlers to found a new settlement

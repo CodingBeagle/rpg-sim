@@ -1,0 +1,178 @@
+# History simulation design
+
+History is a loop that runs once per in-game month for 200 years. Each month, settlements grow or starve, every named figure decides what to do from its personality, goals and what it believes, and every meaningful change is written to an event log together with what caused it. Nothing is scripted: the dragon-and-orc story happens only if these rules make it happen, and the log can show why it did.
+
+## Data model
+
+The world state is plain data in `RpgSim.World`; the rules that change it live in `RpgSim.Simulation`. Everything with identity has a numeric id handed out in order, so ids are the same in every run of a seed.
+
+| Thing | What it holds | Notes |
+| --- | --- | --- |
+| Calendar | Current year and month | One tick = one month; 200 years = 2,400 ticks |
+| Region | Elevation, climate, biome; wild food that regrows each month | Built by world generation (done) |
+| Site | A place: settlement, lair or ruin, with its region and founding event | Sites are what figures travel to and know about |
+| Settlement (a site) | People kind, population, food stock, wealth, leader, trade partners | Ordinary people are numbers here, not individuals |
+| Lair (a site) | Owner monster, hoard (wealth) | A dragon's home and treasure |
+| Ruin (a site) | What it was, who destroyed it, when, any wealth left | Becomes a dungeon to explore later |
+| Figure | Name, kind, birth and death, region, home site, six trait values, health, carried wealth, relationships, current intent, own knowledge | Leaders, adventurers, monsters, promoted survivors |
+| Relationship | Another figure, a type (parent, child, partner, close friend) and feelings such as a grudge, with the event that caused it | Grudges are what turn harm into revenge |
+| Fact | One thing an entity believes: about a site, figure or event, with possibly wrong numbers, a source, a hop count and when it was learned | The unit of knowledge and rumor |
+| Event | Month, type, place, participants with roles (attacker, victim, witness), numbers, and causes | The permanent, true record of history |
+
+Settlements, not individual villagers, hold most knowledge: each settlement keeps a pool of facts that "everyone there" talks about. Figures keep their own facts as well.
+
+## The monthly tick
+
+Every month runs the same phases in the same order. Inside each phase, things are processed in id order. The fixed order is what makes a seed reproduce exactly, and it gives a clear answer to questions like "does the raid happen before the village hears the warning?"
+
+1. **Advance the calendar.**
+2. **Nature.** Wild food regrows in every region according to its biome.
+3. **Settlements.** Each one gathers and eats food, then grows on a surplus or shrinks on a shortfall. It trades with known partners, which raises the wealth of both. When crowded, it sends settlers to found a new settlement in a suitable known region nearby. It replaces a dead leader, and sometimes a new figure emerges from the population, such as a restless youngster who becomes an adventurer.
+4. **Monster spawning.** Rarely, a new dragon appears in a remote region of a habitat biome.
+5. **Figures: life.** Each figure ages and may die of old age. Wounds heal.
+6. **Figures: decide.** An idle figure, or one hit by a reason to reconsider, scores its possible actions and commits to the best one (see Decisions).
+7. **Figures: act.** Each figure takes one step of its current action, such as moving along its route (a dragon flies several regions a month, an orc walks one). When it arrives, the action resolves: a raid or hunt becomes a fight, and a visit trades news.
+8. **Knowledge.** Witnesses record what they saw. Settlements swap news with their trade partners, and figures exchange news with the settlement they are in (see Knowledge and rumors).
+9. **Bookkeeping.** Forgotten facts are dropped, and dead figures are moved out of the active lists.
+
+A phase only reads the world as it stands and writes changes through clearly named operations that also log events. No phase reaches into another phase's internals.
+
+## Decisions
+
+Figures decide with utility AI: list the actions open to them, give each a score, and pick the best, with a small random nudge so two similar figures don't act identically.
+
+**Actions in the prototype:** rest at home, forage, explore (travel to unknown regions and discover what is there), go home, trade or visit a known settlement, raid a known settlement, hunt a known monster, defend home against a known threat, take revenge on a known grudge target, flee from danger, and, for monsters, guard the hoard.
+
+**An action is only on the list if the figure knows its target.** A dragon can only consider raiding Goldmere once it has a fact saying Goldmere exists. This single rule is what makes knowledge, and therefore rumors, matter.
+
+**The score** is the sum, over the goals the figure's kind allows, of three things multiplied together:
+
+- *How much the figure wants that goal right now.* Personality sets the base: greed drives gain wealth, ambition drives gain glory, loyalty drives protect home. Situation raises urgency: hunger and wounds raise survive, and a fresh grudge raises take revenge.
+- *How much the action serves the goal*, using what the figure believes. A raid on a village believed to hold 4,000 gold serves gain wealth a lot.
+- *Whether it is worth the risk and the distance.* Each action has a believed chance of success, judged from the figure's own strength against the target's believed strength. Courage sets how much risk is acceptable. Distance lowers the score.
+
+**Commitment.** Once a figure picks an action, it keeps at it until the action is done or something forces a rethink: being wounded, the target vanishing, a threat appearing nearby, or a yearly reconsideration. Without this, figures would dither from month to month.
+
+**Every decision is explainable.** The chosen action and the next best two are stored with their scores and the facts they relied on, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The viewer will show this text.
+
+Utility AI suits this game better than the alternatives. Behaviour trees are close to scripting. GOAP planners are good at long plans but heavier to build and harder to read. If we later need multi-step plans (gather a warband, then attack), a small planner can sit under a single utility action.
+
+## Knowledge and rumors
+
+Nobody knows everything. Every fact an entity holds came from somewhere.
+
+**How facts are gained**
+
+- *Birth:* a figure knows its home settlement and the regions next to it. A settlement knows its neighbours.
+- *Seeing:* travelling through a region reveals the sites in it. Taking part in or witnessing an event creates an accurate fact about it.
+- *Being told:* each month, settlements share a few facts with each trade partner. A figure in a settlement picks up some of that settlement's facts and leaves some of its own. Two figures in the same place swap facts.
+
+**What a fact looks like:** *"Goldmere was destroyed by a dragon called Vyrnax in year 112; it took about 4,000 gold; the dragon lairs in the Ashpeak mountains (region 43,15)."* It points to the true event in the log, and it carries its own copy of the details.
+
+**Salience decides what travels.** Each fact has an interest score: a destroyed village or a slain dragon is high, a birth is low. Facts with higher salience are shared more often and remembered longer. Each settlement and figure keeps a limited number of facts and forgets the least interesting old ones first. That keeps memory bounded and lets only big stories survive for centuries.
+
+**Rumors are always true, for now (decided 2026-12-10).** A retold fact keeps the details of the event exactly. What makes rumors matter in the prototype is *who knows what, and when*, not whether it is accurate. Each fact still counts its hops and points to the true event, so distortion can be added later without changing the model. When it is, the plan is:
+
+- *Numbers drift, mostly upward:* gold, casualties and monster strength are multiplied by a random factor that favours exaggeration.
+- *Details drop:* "Vyrnax" becomes "a great dragon", and "region 43,15" becomes "somewhere in the eastern mountains" (a neighbouring region, or just a direction).
+- *Hops are counted.* A fact heard first-hand is trusted more than one passed through ten mouths.
+
+With distortion, myths would appear on their own: after 80 years and 15 hops, *"a dragon burned Goldmere and took 1,200 gold"* could become *"a beast the size of a mountain sleeps on ten thousand gold somewhere in the east"*.
+
+**Rumors change behaviour.** Decisions use only what a figure knows. Until the story of Goldmere reaches an orc town, no orc there can hunt its dragon. Once distortion exists, believed numbers will also differ from the true ones, so an inflated dragon will scare off the timid and attract the brave.
+
+## Conflict
+
+Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation.
+
+- **Strength.** A figure fights with its kind's strength, modified by health and age. A settlement fights with about a quarter of its population times its kind's strength, and gets a home defence bonus.
+- **Who wins.** The chance of winning grows with the strength ratio. Equal sides are 50/50, and a side three times stronger wins about 85% of the time. One roll decides the fight.
+- **How badly.** The margin sets the outcome. A narrow loss means wounded or fled, and a crushing loss means killed. Settlements lose population in proportion to the defeat.
+
+| Fight | Possible outcomes | Consequences written as events |
+| --- | --- | --- |
+| Monster or raiders vs settlement | Repelled, looted, or destroyed | Loot moves wealth to the attacker's hoard or purse. Below a population threshold, the settlement becomes a ruin and the survivors flee to a settlement they know of |
+| Figure vs figure (hunter vs dragon) | Loser killed, wounded or fled | A dead dragon's hoard stays in its lair unless the winner takes it, which depends on greed and how much can be carried |
+| Settlement defends with its leader | As above, and the leader may die | A dead leader is replaced the next month |
+
+**Harm creates grudges.** When a fight kills or ruins someone, the survivors, and the family and close friends of anyone killed, gain a grudge against the attacker, citing the event. Whether a grudge turns into a revenge attempt depends on personality: aggression, loyalty and courage raise the chance. **Survivors of a notable event get promoted** from population numbers to named figures, a few per event. They are the people who carry the story and may one day want revenge.
+
+## Events and causality
+
+The event log is the true history. Every event records **why it happened** as a list of earlier events, filled in by the code that creates it:
+
+- An action's events cite the decision that led to it, and that decision cites the facts and grudges it used.
+- A fact remembers the event it describes, however distorted it has become.
+- So a chain of links runs back through the log: this hunt happened because of this decision, which relied on this rumor, which describes this destruction.
+
+For the dragon and orc, the recorded chain reads:
+
+1. Year 112: *Vyrnax raids Goldmere* (cause: Vyrnax's decision, which used the fact "Goldmere is rich", learned while flying past).
+2. *Goldmere destroyed; becomes a ruin* (cause: 1).
+3. *Survivors flee to Hollowford; Edda promoted to a figure* (cause: 2).
+4. Year 190: *Grukh decides to hunt the dragon* (cause: the rumor Grukh heard, which describes 2).
+5. Year 191: *Grukh slays Vyrnax* (cause: 4).
+
+Nobody wrote this chain. Each link was recorded because each rule says what triggered it. That gives us three things for free:
+
+- **Timelines.** A figure's or site's life is every event it took part in, in order.
+- **Legends.** The viewer can follow causes back from any event and tell its story.
+- **The success test.** We can measure the longest causal chains in a seed automatically, and check that most seeds produce chains of 3 or more steps.
+
+Events are immutable and only ever appended. Later systems, such as the player's own deeds, simply add more events to the same log.
+
+## Determinism and performance
+
+**Determinism.** The same seed and version must give a bit-identical history. The rules:
+
+- One thread, phases in a fixed order, and entities processed in id order.
+- All randomness comes from `SeededRandom`. Each entity gets its own stream, forked from its id when it is created, so adding a new kind of roll for dragons doesn't change every orc's life.
+- Floating-point math uses only addition, subtraction, multiplication, division and comparisons. `Math.Pow`, `Exp` and `Sin` can differ in the last bit between operating systems, so where we need curves we use our own simple versions.
+- No dictionaries or hash sets are iterated where order matters. Lists sorted by id are used instead.
+- A snapshot test runs seed 1 for ten years and compares the event log with a checked-in file, so any change to history shows up in review as a diff. Other tests run short spans on small worlds; there is no full-history snapshot, so the suite stays fast.
+
+**Performance.** The budget is under 30 seconds for 2,400 months. Expected scale is about 4,000 regions, 100 to 300 settlements and 1,000 to 3,000 living figures at a time. That comes to a few million figure updates, each a few dozen cheap scores, which fits. Two measures keep it that way: per-region lists of who and what is there, so "what's nearby" never scans the whole world, and the caps on remembered facts. Step 12 measures this and fixes the hot spots.
+
+## The dragon and the orc, mechanic by mechanic
+
+This is one way the reference story could come out of the rules. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
+
+| When | What happens | Which rule makes it happen |
+| --- | --- | --- |
+| Year 1–90 | Goldmere, a human village on a river plain, trades with three neighbours and builds up 1,200 wealth | Settlement phase: food surplus grows population; trade with known partners grows wealth |
+| Year 64 | Vyrnax appears in the Ashpeak mountains: greed 94, aggression 81, courage 77 | Monster spawning in a remote habitat region; traits rolled within the dragon's ranges |
+| Year 109 | Flying out to explore, Vyrnax passes over Goldmere and sees it | Explore action; seeing a region creates an accurate fact about its sites, including their wealth |
+| Year 110 | Vyrnax commits to raiding Goldmere | Utility: gain wealth weight is high (greed 94), believed win chance is about 95% (600 strength against about 85 defenders' worth), distance is short |
+| Year 112 | The raid: Goldmere is destroyed, Vyrnax takes 1,100 gold to its lair, 40 survivors flee to Hollowford | Conflict resolution; the settlement falls below the population threshold and becomes a ruin; loot goes to the hoard |
+| Year 112 | Edda, a survivor, becomes a named figure with a grudge against Vyrnax | Survivors of a notable event are promoted; harm creates a grudge citing the event |
+| Year 112–180 | The story spreads through the trade network. Decades later it reaches the orc town of Gor-Tash, still saying 1,100 gold and the Ashpeak mountains | Knowledge phase: high salience means wide sharing, one trade link at a time |
+| Year 186 | Grukh is born in Gor-Tash: ambition 88, courage 91, greed 60 | A figure emerges from the settlement's population |
+| Year 190 | Grukh, now an adult, hears the tale in Gor-Tash and commits to hunting the dragon | Utility: high glory and wealth weights; believed win chance is low, but his courage accepts the risk |
+| Year 190–191 | Grukh explores the eastern mountains, finds the lair, fights and wins | He travels to the known lair region; then one combat roll, which he could just as well have lost |
+| Year 191 | Grukh takes part of the hoard; the rest stays in the lair. Grukh's deed starts spreading as a new story | Loot depends on greed and carrying capacity; a slain dragon is a high-salience event |
+
+Edda's grudge also opens other branches: had she been bold, she might have hunted Vyrnax herself, and her children inherit a weaker form of the grudge (see Open questions).
+
+## How this maps onto the build steps
+
+Steps 1 to 6 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, and figures. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 7 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
+
+| Step | Adds | Story progress |
+| --- | --- | --- |
+| 5 | Calendar and monthly loop, event log with causes, sites and settlements (placement, food, growth, trade, founding), determinism snapshot | Goldmere exists, grows rich and trades |
+| 6 | Figures: birth, ageing, death, names, rolled traits, families, leaders, figures emerging from populations | Grukh and Edda can exist |
+| 7 | Utility AI with decision records, travel between regions, explore, visit, go home | Figures wander and discover places |
+| 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows |
+| 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere |
+| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax |
+| 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story |
+| 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories |
+
+## Open questions for Kasper
+
+All four were decided on 2026-12-10. The guiding preference: start simple and add complexity step by step.
+
+- [x] **Families, friendships and revenge.** Decided: figures track family (parents, children, partners) and close friendships. When a family member or close friend is killed, there is a chance the figure takes revenge, and that chance rises with aggression, loyalty and courage. A calm, timid figure grieves; a loyal, aggressive one hunts the killer. Friendships form between figures who spend time together and get along.
+- [x] **Rumors.** Decided: no distortion for now; rumors are always true (see Knowledge and rumors).
+- [x] **Notable figures per settlement.** Decided: a leader plus a couple of notables on average.
+- [x] **Group raids.** Decided: not for now. Leaders cannot lead war parties; in the prototype, settlements are attacked only by individual figures such as dragons. Leader-led raids can come later.
