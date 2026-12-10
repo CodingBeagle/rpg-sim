@@ -5,8 +5,8 @@ using RpgSim.World.Legends;
 
 namespace RpgSim.Rendering.Legends;
 
-/// <summary>What a click in the legends viewer asks for: open an entry, or go back.</summary>
-public readonly record struct LegendsClick(LegendRef? Open, bool Back);
+/// <summary>What a click in the legends viewer asks for: open an entry, go back, or open or collapse a group of the list.</summary>
+public readonly record struct LegendsClick(LegendRef? Open, bool Back, LegendCategory? Toggle = null);
 
 /// <summary>
 /// Draws the legends viewer: a searchable list of every entry on the left,
@@ -70,7 +70,7 @@ public sealed class LegendsView : IDisposable
     /// <summary>How far the open page is scrolled, in pixels.</summary>
     public int PageScroll { get; private set; }
 
-    /// <summary>The highlighted row of the list, as an index into <see cref="LegendsBrowser.Matches"/>.</summary>
+    /// <summary>The highlighted row of the list, as an index into <see cref="LegendsBrowser.Rows"/>.</summary>
     public int SelectedIndex { get; private set; }
 
     private int RowHeight => _fonts.Body.LineSpacing + 6;
@@ -90,13 +90,13 @@ public sealed class LegendsView : IDisposable
     public void MoveSelection(LegendsBrowser browser, int rows)
     {
         ArgumentNullException.ThrowIfNull(browser);
-        if (browser.Matches.Count == 0)
+        if (browser.Rows.Count == 0)
         {
             return;
         }
 
-        SelectedIndex = Math.Clamp(SelectedIndex + rows, 0, browser.Matches.Count - 1);
-        int rowTop = RowIndexOf(browser, SelectedIndex) * RowHeight;
+        SelectedIndex = Math.Clamp(SelectedIndex + rows, 0, browser.Rows.Count - 1);
+        int rowTop = SelectedIndex * RowHeight;
         int visible = Math.Max(RowHeight, _listArea.Height);
         if (rowTop < ListScroll)
         {
@@ -147,7 +147,12 @@ public sealed class LegendsView : IDisposable
         if (_listArea.Contains(point))
         {
             int row = (point.Y - _listArea.Y + ListScroll) / RowHeight;
-            return ListRows(browser).ElementAtOrDefault(row) is { Entry: { } entry } ? new LegendsClick(entry.Ref, false) : default;
+            return browser.Rows.ElementAtOrDefault(row) switch
+            {
+                { Entry: { } entry } => new LegendsClick(entry.Ref, false),
+                { IsHeading: true } heading => new LegendsClick(null, false, heading.Category),
+                _ => default,
+            };
         }
 
         if (_pageArea.Contains(point))
@@ -176,7 +181,8 @@ public sealed class LegendsView : IDisposable
         _pageArea = new Rectangle(ListWidth + Padding + 8, HeaderHeight + Padding, screen.Width - ListWidth - (Padding * 2) - 16, screen.Height - HeaderHeight - (Padding * 2));
 
         EnsurePageLayout(browser.Current, _pageArea.Width);
-        ListScroll = Math.Clamp(ListScroll, 0, Math.Max(0, (ListRows(browser).Count * RowHeight) - _listArea.Height));
+        ListScroll = Math.Clamp(ListScroll, 0, Math.Max(0, (browser.Rows.Count * RowHeight) - _listArea.Height));
+        SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Max(0, browser.Rows.Count - 1));
         PageScroll = Math.Clamp(PageScroll, 0, Math.Max(0, _pageHeight - _pageArea.Height));
 
         spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
@@ -236,20 +242,29 @@ public sealed class LegendsView : IDisposable
 
     private void DrawList(SpriteBatch spriteBatch, LegendsBrowser browser, Point mouse)
     {
-        var rows = ListRows(browser);
+        var rows = browser.Rows;
         int first = ListScroll / RowHeight;
         int last = Math.Min(rows.Count - 1, (ListScroll + _listArea.Height) / RowHeight);
-        var selected = browser.Matches.ElementAtOrDefault(SelectedIndex);
 
         for (int i = first; i <= last; i++)
         {
             var row = rows[i];
             var bounds = new Rectangle(_listArea.X, _listArea.Y + (i * RowHeight) - ListScroll, _listArea.Width, RowHeight);
             float textY = bounds.Y + ((RowHeight - _fonts.Body.LineSpacing) / 2);
+            bool highlighted = i == SelectedIndex || bounds.Contains(mouse);
 
             if (row.Entry is not { } entry)
             {
-                DrawString(spriteBatch, _fonts.Bold, row.Heading, new Vector2(bounds.X + Padding, textY + 4), _accent);
+                if (highlighted)
+                {
+                    Fill(spriteBatch, bounds, _rowHover);
+                }
+
+                DrawDisclosure(spriteBatch, new Point(bounds.X + Padding, bounds.Y + (RowHeight / 2)), row.IsCollapsed);
+                string heading = Heading(row.Category);
+                var headingPosition = new Vector2(bounds.X + Padding + 16, textY);
+                DrawString(spriteBatch, _fonts.Bold, heading, headingPosition, _accent);
+                DrawString(spriteBatch, _fonts.Body, $"{row.Count}", headingPosition + new Vector2(_fonts.Bold.MeasureString(heading).X + 8, 0), _muted);
                 continue;
             }
 
@@ -258,12 +273,13 @@ public sealed class LegendsView : IDisposable
                 Fill(spriteBatch, bounds, _rowSelected);
                 Fill(spriteBatch, new Rectangle(bounds.X, bounds.Y, 4, bounds.Height), _accent);
             }
-            else if (entry == selected || bounds.Contains(mouse))
+            else if (highlighted)
             {
                 Fill(spriteBatch, bounds, _rowHover);
             }
 
-            DrawString(spriteBatch, _fonts.Body, entry.Title, new Vector2(bounds.X + Padding + 8, textY), entry.IsGone ? _gone : _text);
+            int indent = row.Category == LegendCategory.World ? 8 : 24;
+            DrawString(spriteBatch, _fonts.Body, entry.Title, new Vector2(bounds.X + Padding + indent, textY), entry.IsGone ? _gone : _text);
         }
 
         if (rows.Count == 0)
@@ -366,32 +382,23 @@ public sealed class LegendsView : IDisposable
 
     private static string DateText(GameDate date) => $"Year {date.Year}, month {date.Month}";
 
-    // The list as drawn: a heading row before each category, then its entries.
-    private static List<ListRow> ListRows(LegendsBrowser browser)
+    // A small triangle: pointing right when the group is collapsed, down when open.
+    private void DrawDisclosure(SpriteBatch spriteBatch, Point centreLeft, bool collapsed)
     {
-        var rows = new List<ListRow>();
-        LegendCategory? category = null;
-        foreach (var entry in browser.Matches)
+        const int Size = 9;
+        for (int step = 0; step < (Size + 1) / 2; step++)
         {
-            if (entry.Ref.Category != category)
+            int length = Size - (step * 2);
+            var line = collapsed
+                ? new Rectangle(centreLeft.X + step, centreLeft.Y - (length / 2), 1, length)
+                : new Rectangle(centreLeft.X, centreLeft.Y - 2 + step, length, 1);
+            if (!collapsed)
             {
-                category = entry.Ref.Category;
-                if (category != LegendCategory.World)
-                {
-                    rows.Add(new ListRow(Heading(category.Value), null));
-                }
+                line.X += step;
             }
 
-            rows.Add(new ListRow(string.Empty, entry));
+            Fill(spriteBatch, line, _accent);
         }
-
-        return rows;
-    }
-
-    private static int RowIndexOf(LegendsBrowser browser, int matchIndex)
-    {
-        var target = browser.Matches[matchIndex];
-        return ListRows(browser).FindIndex(row => row.Entry == target);
     }
 
     private static string Heading(LegendCategory category) => category switch
@@ -421,5 +428,4 @@ public sealed class LegendsView : IDisposable
 
     private sealed record PageText(string Text, SpriteFont Font, Color Color, Rectangle Bounds, LegendRef? Link);
 
-    private sealed record ListRow(string Heading, LegendEntry? Entry);
 }
