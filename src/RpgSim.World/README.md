@@ -31,8 +31,13 @@ the renderer and the game layer read it.
 - `History/HistoryEvent` and its subtypes: the true, append-only record of
   what happened. Every event lists the earlier events that caused it.
   `HistoryText` turns events into sentences.
+- `Figures/Figure`: a named individual (leaders, notables and their
+  families): sex, kind, personality (`Personality`, the six trait values),
+  birth, lifespan, home and two-sided `Relationship`s (parent, child,
+  partner, friend). Ordinary people stay as numbers in their settlement.
+  `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Legends/WorldLegends`: the legends of a world after history has run: a
-  `LegendEntry` for the world, each people and each settlement, with a
+  `LegendEntry` for the world, each people, each settlement and each figure, with a
   description and a timeline of every event it took part in. Names in the
   text are `LinkedLine`s that link to other entries (`LegendRef`).
   `LegendsBrowser` is the reader's place in them (open entry, back, search),

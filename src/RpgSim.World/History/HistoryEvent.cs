@@ -1,3 +1,4 @@
+using RpgSim.World.Figures;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.History;
@@ -17,6 +18,9 @@ public abstract record HistoryEvent(EventId Id, GameDate Date, IReadOnlyList<Eve
 {
     /// <summary>The sites this event involves, for building a site's timeline.</summary>
     public abstract IEnumerable<SiteId> Sites { get; }
+
+    /// <summary>The figures this event involves, for building a figure's life story. Empty for most settlement events.</summary>
+    public virtual IEnumerable<FigureId> Figures => [];
 }
 
 /// <summary>

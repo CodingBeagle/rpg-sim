@@ -11,4 +11,7 @@ public enum LegendCategory
 
     /// <summary>A settlement, inhabited or abandoned.</summary>
     Settlement,
+
+    /// <summary>A named figure, living or dead.</summary>
+    Figure,
 }

@@ -52,6 +52,8 @@ public static class SettlementFounding
         var founded = world.Events.Add(new SettlementFounded(
             world.Events.NextId, world.Date, [], settlement.Id, origin?.Id, settlers));
 
+        // The figure phase gives the new settlement its first leader.
+        settlement.OpenLeadership(founded.Id);
         OpenTrade(world, settlement, founded.Id);
         return settlement;
     }

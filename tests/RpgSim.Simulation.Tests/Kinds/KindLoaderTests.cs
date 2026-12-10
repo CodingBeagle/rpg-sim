@@ -24,7 +24,8 @@ public sealed class KindLoaderTests
             "loyalty": { "min": 50, "max": 100 }
           },
           "goals": ["survive", "protectHome"],
-          "habitats": ["forest", "taiga"]
+          "habitats": ["forest", "taiga"],
+          "figureNames": { "starts": ["Gr"], "maleEnds": ["ar"], "femaleEnds": ["ey"] }
         }
         """;
 
@@ -58,6 +59,7 @@ public sealed class KindLoaderTests
     [InlineData("[\"survive\", \"protectHome\"]", "[]", "goals must list at least one value")]
     [InlineData("[\"forest\", \"taiga\"]", "[\"forest\", \"forest\"]", "habitats lists the same value twice")]
     [InlineData("\"strength\": 6,", "\"strength\": 6, \"strenght\": 7,", "wolf.json")]
+    [InlineData("\"maleEnds\": [\"ar\"]", "\"maleEnds\": []", "figureNames.maleEnds")]
     public void Broken_definition_fails_with_a_message_naming_the_file_and_problem(
         string replace, string with, string expectedMessagePart)
     {
