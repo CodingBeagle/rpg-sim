@@ -107,6 +107,12 @@ public static class KindLoader
                     NonEmptyDistinct(names.Ends, "settlementNames.ends"));
             }
 
+            var figureNamesFile = Required(file.FigureNames, "figureNames");
+            var figureNames = new FigureNameParts(
+                NonEmptyDistinct(figureNamesFile.Starts, "figureNames.starts"),
+                NonEmptyDistinct(figureNamesFile.MaleEnds, "figureNames.maleEnds"),
+                NonEmptyDistinct(figureNamesFile.FemaleEnds, "figureNames.femaleEnds"));
+
             int strength = Required(file.Strength, "strength");
             if (strength <= 0)
             {
@@ -124,7 +130,8 @@ public static class KindLoader
                 TraitRanges(Required(file.Traits, "traits")),
                 NonEmptyDistinct(file.Goals, "goals"),
                 NonEmptyDistinct(file.Habitats, "habitats"),
-                settlementNames);
+                settlementNames,
+                figureNames);
         }
 
         private TraitRange[] TraitRanges(Dictionary<Trait, RangeFile> traits)

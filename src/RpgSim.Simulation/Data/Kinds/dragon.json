@@ -15,5 +15,10 @@
     "loyalty": { "min": 0, "max": 30 }
   },
   "goals": ["survive", "gainWealth", "gainGlory", "takeRevenge"],
-  "habitats": ["mountain", "glacier", "desert"]
+  "habitats": ["mountain", "glacier", "desert"],
+  "figureNames": {
+    "starts": ["Vyr", "Ska", "Mor", "Ith", "Zal", "Kor", "Thar", "Ux"],
+    "maleEnds": ["nax", "goth", "rion", "drim"],
+    "femaleEnds": ["thys", "vex", "ara", "eth"]
+  }
 }

@@ -23,14 +23,14 @@ public sealed class WorldLegendsTests
         world.AddSettlement(new Settlement(new SiteId(1), "Elmby", _humans, new RegionPosition(4, 3), 30, new GameDate(28)));
         world.SettlementById(new SiteId(0)).AddTradePartner(new SiteId(1));
         world.SettlementById(new SiteId(1)).AddTradePartner(new SiteId(0));
-        world.SettlementById(new SiteId(1)).IsAbandoned = true;
 
         var log = world.Events;
         log.Add(new SettlementFounded(log.NextId, GameDate.Start, [], new SiteId(0), null, 120));
         log.Add(new SettlementFounded(log.NextId, new GameDate(28), [], new SiteId(1), new SiteId(0), 30));
         log.Add(new TradeBegan(log.NextId, new GameDate(28), [new EventId(1)], new SiteId(0), new SiteId(1)));
         log.Add(new FamineStruck(log.NextId, new GameDate(40), [], new SiteId(1), 4));
-        log.Add(new SettlementAbandoned(log.NextId, new GameDate(50), [], new SiteId(1)));
+        var abandoned = log.Add(new SettlementAbandoned(log.NextId, new GameDate(50), [], new SiteId(1)));
+        world.SettlementById(new SiteId(1)).Abandon(abandoned.Id);
         world.Date = new GameDate(60);
         return world;
     }
