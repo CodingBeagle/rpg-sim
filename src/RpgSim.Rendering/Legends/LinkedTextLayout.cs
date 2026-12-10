@@ -33,7 +33,9 @@ public static partial class LinkedTextLayout
             foreach (Match word in WordPattern().Matches(span.Text))
             {
                 float wordWidth = font.MeasureString(word.Value.TrimEnd()).X;
-                if (x > 0 && x + wordWidth > width)
+                // Punctuation such as the full stop after a name stays on its line rather than wrapping alone.
+                bool punctuation = !word.Value.Any(char.IsLetterOrDigit);
+                if (x > 0 && x + wordWidth > width && !punctuation)
                 {
                     Flush(runs, pending, pendingStart, y, font, span.Link);
                     pending = string.Empty;

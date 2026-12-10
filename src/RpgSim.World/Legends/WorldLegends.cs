@@ -6,12 +6,12 @@ using RpgSim.World.Sites;
 namespace RpgSim.World.Legends;
 
 /// <summary>
-/// The legends of a world: one entry for the world itself, one per people
-/// and one per settlement that ever existed, each with a description and
+/// The legends of a world: one entry for the world itself, one per people,
+/// one per settlement and one per figure that ever existed, each with a description and
 /// its full history. Built once, after history has run, and read by the
 /// legends viewer.
 /// </summary>
-public sealed class WorldLegends
+public sealed partial class WorldLegends
 {
     // How many settlements the overview names as the largest and richest.
     private const int TopListLength = 5;
@@ -24,7 +24,7 @@ public sealed class WorldLegends
         _byRef = entries.ToDictionary(entry => entry.Ref);
     }
 
-    /// <summary>Every entry: the world first, then peoples, then settlements, each group by title.</summary>
+    /// <summary>Every entry: the world first, then peoples, settlements and figures, each group by title.</summary>
     public IReadOnlyList<LegendEntry> Entries { get; }
 
     /// <summary>Builds the legends of <paramref name="world"/> as it stands now.</summary>
@@ -40,6 +40,10 @@ public sealed class WorldLegends
         entries.AddRange(world.Settlements
             .OrderBy(s => s.Name, StringComparer.Ordinal)
             .Select(settlement => SettlementEntry(world, settlement, timelines)));
+        entries.AddRange(world.Figures
+            .OrderBy(f => f.Name, StringComparer.Ordinal)
+            .ThenBy(f => f.Id.Value)
+            .Select(figure => FigureEntry(world, figure, timelines)));
 
         return new WorldLegends(entries);
     }
@@ -87,9 +91,15 @@ public sealed class WorldLegends
                 AddTo(LegendRef.ForSettlement(site), item);
             }
 
-            // Trade is everyday business; the world and its peoples only
-            // list what changed their settlements' fates.
-            if (historyEvent is not TradeBegan)
+            foreach (var figure in historyEvent.Figures.Distinct())
+            {
+                AddTo(LegendRef.ForFigure(figure), item);
+            }
+
+            // The world and its peoples only list what changed their
+            // settlements' fates: not trade, and not the lives of figures,
+            // which their own pages and their settlements' pages show.
+            if (historyEvent is not TradeBegan && !historyEvent.Figures.Any())
             {
                 AddTo(LegendRef.World, item);
                 foreach (var people in historyEvent.Sites.Select(site => world.SettlementById(site).People).Distinct())
@@ -147,7 +157,12 @@ public sealed class WorldLegends
         }
 
         description.Add(new LinkedLineBuilder()
-            .Number(world.Events.All.Count).Text(" events were recorded. The history below leaves out the start of trade, which each settlement's own page shows.")
+            .Number(world.Figures.Count).Text(" notable figures are remembered, and ").Number(world.Figures.Count(f => f.IsAlive))
+            .Text(" of them still live.")
+            .Build());
+
+        description.Add(new LinkedLineBuilder()
+            .Number(world.Events.All.Count).Text(" events were recorded. The history below shows how settlements rose and fell; trade and the lives of figures are on the pages of the settlements and figures involved.")
             .Build());
 
         return new LegendEntry(
@@ -235,10 +250,9 @@ public sealed class WorldLegends
 
         description.Add(foundedLine.Build());
 
-        if (settlement.IsAbandoned)
+        if (settlement.AbandonedBy is { } abandonment)
         {
-            var abandonment = world.Events.All.OfType<SettlementAbandoned>().FirstOrDefault(e => e.Settlement == settlement.Id);
-            description.Add(LinkedLine.Plain(abandonment is null ? "Abandoned." : $"Abandoned in {abandonment.Date}."));
+            description.Add(LinkedLine.Plain($"Abandoned in {world.Events[abandonment].Date}."));
         }
         else
         {
@@ -253,6 +267,8 @@ public sealed class WorldLegends
         var partners = settlement.TradePartners.Select(world.SettlementById).ToList();
         AddSettlementList(description, settlement.IsAbandoned ? "Traded with " : "Trades with ", partners.Where(p => !p.IsAbandoned).ToList());
         AddSettlementList(description, "Once traded with ", partners.Where(p => p.IsAbandoned).ToList());
+
+        AddLeadership(world, settlement, description);
 
         var daughters = world.Events.All.OfType<SettlementFounded>()
             .Where(e => e.Origin == settlement.Id)

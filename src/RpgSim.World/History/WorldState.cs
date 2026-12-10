@@ -1,3 +1,4 @@
+using RpgSim.World.Figures;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -11,6 +12,7 @@ namespace RpgSim.World.History;
 public sealed class WorldState
 {
     private readonly List<Settlement> _settlements = [];
+    private readonly List<Figure> _figures = [];
 
     public WorldState(RegionMap map)
     {
@@ -45,5 +47,27 @@ public sealed class WorldState
         }
 
         _settlements.Add(settlement);
+    }
+
+    /// <summary>All figures who ever lived, the dead included, in id order.</summary>
+    public IReadOnlyList<Figure> Figures => _figures;
+
+    /// <summary>The id the next added figure must have.</summary>
+    public FigureId NextFigureId => new(_figures.Count);
+
+    /// <summary>The figure with the given id.</summary>
+    public Figure FigureById(FigureId id) => _figures[id.Value];
+
+    /// <summary>Adds a new figure. Its id must be <see cref="NextFigureId"/>.</summary>
+    public void AddFigure(Figure figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        if (figure.Id != NextFigureId)
+        {
+            throw new ArgumentException(
+                $"Figure id {figure.Id} is out of order; the next id is {NextFigureId}.", nameof(figure));
+        }
+
+        _figures.Add(figure);
     }
 }

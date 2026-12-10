@@ -66,6 +66,7 @@ public sealed class HistorySimulation
     public void AdvanceMonth()
     {
         SettlementPhase.Run(World, _random.Fork("settlements"));
+        FigurePhase.Run(World, _random.Fork("figures"));
         World.Date = World.Date.Next();
     }
 

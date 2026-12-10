@@ -19,5 +19,10 @@
   "settlementNames": {
     "starts": ["Gor", "Grak", "Mor", "Ruk", "Skar", "Thrag", "Urz", "Vog", "Zug", "Krag", "Bul", "Dur"],
     "ends": ["-Tash", "-Dum", "-Gul", "-Mok", "-Rok", "-Zar", "-Ghaz", "-Nak"]
+  },
+  "figureNames": {
+    "starts": ["Gru", "Mak", "Ur", "Thok", "Zag", "Bor", "Gash", "Lug", "Nar", "Rok"],
+    "maleEnds": ["kh", "rak", "dush", "ok", "gul", "zug"],
+    "femaleEnds": ["ga", "nag", "ul", "ra", "sha", "za"]
   }
 }

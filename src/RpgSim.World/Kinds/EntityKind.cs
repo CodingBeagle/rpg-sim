@@ -24,7 +24,8 @@ public sealed class EntityKind
         IReadOnlyList<TraitRange> traitRanges,
         IReadOnlyList<Goal> goals,
         IReadOnlyList<Biome> habitats,
-        NameParts? settlementNames = null)
+        NameParts? settlementNames = null,
+        FigureNameParts? figureNames = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -48,6 +49,7 @@ public sealed class EntityKind
         Goals = [.. goals];
         Habitats = [.. habitats];
         SettlementNames = settlementNames;
+        FigureNames = figureNames;
     }
 
     /// <summary>Stable identifier used in data and saves, such as <c>"dragon"</c>.</summary>
@@ -85,6 +87,9 @@ public sealed class EntityKind
 
     /// <summary>Parts for naming this kind's settlements. Every people has them; monsters do not.</summary>
     public NameParts? SettlementNames { get; }
+
+    /// <summary>Parts for naming individual members. Kinds loaded from files always have them.</summary>
+    public FigureNameParts? FigureNames { get; }
 
     /// <summary>The values <paramref name="trait"/> can roll for members of this kind.</summary>
     public TraitRange RangeOf(Trait trait) => _traitRanges[(int)trait];
