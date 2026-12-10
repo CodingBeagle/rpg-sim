@@ -60,4 +60,32 @@ public sealed class LegendsBrowserTests
         browser.Query = string.Empty;
         Assert.Equal(3, browser.Matches.Count);
     }
+
+    [Fact]
+    public void Groups_start_collapsed_and_open_when_toggled()
+    {
+        var browser = NewBrowser();
+
+        Assert.Equal(["The World", "People (1, collapsed)", "Settlement (1, collapsed)"], browser.Rows.Select(Describe));
+
+        browser.ToggleGroup(LegendCategory.Settlement);
+
+        Assert.Equal(["The World", "People (1, collapsed)", "Settlement (1)", "Ashford"], browser.Rows.Select(Describe));
+    }
+
+    [Fact]
+    public void Searching_shows_matches_in_collapsed_groups()
+    {
+        var browser = NewBrowser();
+
+        browser.Query = "ash";
+
+        Assert.Equal(["Settlement (1)", "Ashford"], browser.Rows.Select(Describe));
+        browser.Query = string.Empty;
+        Assert.True(browser.IsCollapsed(LegendCategory.Settlement));
+    }
+
+    private static string Describe(LegendListRow row) => row.Entry is { } entry
+        ? entry.Title
+        : $"{row.Category} ({row.Count}{(row.IsCollapsed ? ", collapsed" : string.Empty)})";
 }
