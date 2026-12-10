@@ -9,6 +9,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Snapshot files are read at run time from the output folder. -->
+    <None Include="**/Snapshots/*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\RpgSim.Simulation\RpgSim.Simulation.csproj" />
   </ItemGroup>
 </Project>
