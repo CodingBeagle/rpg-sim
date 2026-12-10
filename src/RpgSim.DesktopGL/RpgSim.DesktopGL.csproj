@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\RpgSim.Rendering\RpgSim.Rendering.csproj" />
+    <ProjectReference Include="..\RpgSim.Simulation\RpgSim.Simulation.csproj" />
     <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
   </ItemGroup>
   <ItemGroup>
