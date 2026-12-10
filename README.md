@@ -16,8 +16,12 @@ dotnet run --project src/RpgSim.DesktopGL            # world seed 1
 dotnet run --project src/RpgSim.DesktopGL -- 42      # world seed 42
 ```
 
-The game opens on the generated world map for the given seed. N generates
-the world for the next seed, and Tab switches to a small hand-made tile map
+The game generates the world for the given seed, runs its 200 years of
+history, and opens on the world map. L opens the legends: a browsable wiki of
+everything in that history (the world, its peoples and every settlement),
+each with a description and its full history; names are links, typing
+searches, Backspace goes back and Escape returns to the map. N generates the
+world for the next seed, and Tab switches to a small hand-made tile map
 (`src/RpgSim.Content/Assets/Maps/demo.txt`) and back. Arrow keys or WASD move
 the camera, + and - zoom, and Escape quits.
 

@@ -1,11 +1,12 @@
 using System.Globalization;
+using RpgSim.World.Legends;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.History;
 
 /// <summary>
 /// Turns events into plain English sentences, for the text export, the
-/// snapshot tests and, later, the legends viewer.
+/// snapshot tests and the legends viewer.
 /// </summary>
 public static class HistoryText
 {
@@ -17,20 +18,8 @@ public static class HistoryText
     public static string Describe(HistoryEvent historyEvent, WorldState world)
     {
         ArgumentNullException.ThrowIfNull(historyEvent);
-        ArgumentNullException.ThrowIfNull(world);
 
-        string what = historyEvent switch
-        {
-            SettlementFounded { Origin: null } e =>
-                $"{e.Settlers} {Settlement(world, e.Settlement).People.PluralName.ToLowerInvariant()} founded {Name(world, e.Settlement)} at {Settlement(world, e.Settlement).Position}.",
-            SettlementFounded { Origin: { } origin } e =>
-                $"{e.Settlers} settlers from {Name(world, origin)} founded {Name(world, e.Settlement)} at {Settlement(world, e.Settlement).Position}.",
-            TradeBegan e => $"{Name(world, e.First)} and {Name(world, e.Second)} began to trade.",
-            FamineStruck e => $"Famine struck {Name(world, e.Settlement)}; {e.Deaths} starved.",
-            SettlementAbandoned e => $"The last people of {Name(world, e.Settlement)} abandoned it.",
-            _ => throw new ArgumentException($"No description for {historyEvent.GetType().Name}.", nameof(historyEvent)),
-        };
-
+        string what = Sentence(historyEvent, world).PlainText;
         string causes = historyEvent.Causes.Count == 0
             ? string.Empty
             : $" (because of {string.Join(", ", historyEvent.Causes)})";
@@ -45,7 +34,48 @@ public static class HistoryText
         return string.Concat(world.Events.All.Select(e => Describe(e, world) + "\n"));
     }
 
-    private static Settlement Settlement(WorldState world, SiteId id) => world.SettlementById(id);
+    /// <summary>
+    /// What happened in <paramref name="historyEvent"/>, as a sentence whose
+    /// names link to their legends entries, such as "Famine struck
+    /// [Ashford]; 14 starved." No id, date or causes.
+    /// </summary>
+    public static LinkedLine Sentence(HistoryEvent historyEvent, WorldState world)
+    {
+        ArgumentNullException.ThrowIfNull(historyEvent);
+        ArgumentNullException.ThrowIfNull(world);
 
-    private static string Name(WorldState world, SiteId id) => world.SettlementById(id).Name;
+        var text = new LinkedLineBuilder();
+        switch (historyEvent)
+        {
+            case SettlementFounded { Origin: null } e:
+                var people = world.SettlementById(e.Settlement).People;
+                text.Number(e.Settlers).Text(" ")
+                    .Link(people.PluralName.ToLowerInvariant(), LegendRef.ForPeople(people))
+                    .Text(" founded ").Settlement(world, e.Settlement)
+                    .Text($" at {world.SettlementById(e.Settlement).Position}.");
+                break;
+            case SettlementFounded { Origin: { } origin } e:
+                text.Number(e.Settlers).Text(" settlers from ").Settlement(world, origin)
+                    .Text(" founded ").Settlement(world, e.Settlement)
+                    .Text($" at {world.SettlementById(e.Settlement).Position}.");
+                break;
+            case TradeBegan e:
+                text.Settlement(world, e.First).Text(" and ").Settlement(world, e.Second).Text(" began to trade.");
+                break;
+            case FamineStruck e:
+                text.Text("Famine struck ").Settlement(world, e.Settlement).Text("; ").Number(e.Deaths).Text(" starved.");
+                break;
+            case SettlementAbandoned e:
+                text.Text("The last people of ").Settlement(world, e.Settlement).Text(" abandoned it.");
+                break;
+            default:
+                throw new ArgumentException($"No description for {historyEvent.GetType().Name}.", nameof(historyEvent));
+        }
+
+        return text.Build();
+    }
+
+    /// <summary>Adds a settlement's name, linked to its entry.</summary>
+    private static LinkedLineBuilder Settlement(this LinkedLineBuilder text, WorldState world, SiteId id) =>
+        text.Link(world.SettlementById(id).Name, LegendRef.ForSettlement(id));
 }
