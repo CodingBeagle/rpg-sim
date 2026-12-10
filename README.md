@@ -12,18 +12,21 @@ Built in C# on [MonoGame](https://monogame.net).
 ```sh
 dotnet build
 dotnet test
-dotnet run --project src/RpgSim.DesktopGL
+dotnet run --project src/RpgSim.DesktopGL            # world seed 1
+dotnet run --project src/RpgSim.DesktopGL -- 42      # world seed 42
 ```
 
-The game opens a window showing a small hand-made map
-(`src/RpgSim.Content/Assets/Maps/demo.txt`). Arrow keys or WASD move the
-camera, + and - zoom, and Escape quits.
+The game opens on the generated world map for the given seed. N generates
+the world for the next seed, and Tab switches to a small hand-made tile map
+(`src/RpgSim.Content/Assets/Maps/demo.txt`) and back. Arrow keys or WASD move
+the camera, + and - zoom, and Escape quits.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `src/RpgSim.World/` | The world model: plain C#, no MonoGame. |
+| `src/RpgSim.Simulation/` | World generation and the history simulation: plain C#, no MonoGame. |
 | `src/RpgSim.Rendering/` | Draws the world model with MonoGame. |
 | `src/RpgSim.DesktopGL/` | The game executable and platform layer (MonoGame DesktopGL: Windows, macOS, Linux). |
 | `src/RpgSim.Content/` | The MonoGame Content Builder. Source assets go in `Assets/`; build rules live in `Builder/Builder.cs`. |

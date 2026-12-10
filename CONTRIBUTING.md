@@ -28,7 +28,7 @@ pass locally.
 | `src/RpgSim.World` | World model: plain data for the world | No | nothing |
 | `src/RpgSim.Simulation` | World generation and history simulation | No | World |
 | `src/RpgSim.Rendering` | Renderer: draws the world model | Yes | World |
-| `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Rendering, World |
+| `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Rendering, Simulation, World |
 | `src/RpgSim.Content` | Build tool: MonoGame Content Builder | Yes | nothing |
 | `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World, Simulation |
 | `tests/RpgSim.World.Tests` | Unit tests for the world model | No | World |
@@ -50,7 +50,7 @@ purpose or dependencies change.
    `Directory.Build.targets`). Do not add that property to get around the
    error; move the code instead.
 2. **Dependencies point one way.** Platform → Rendering → World, and
-   Simulation → World. The world model never references the layers that
+   Platform → Simulation → World. The world model never references the layers that
    read or write it. The architecture tests check this.
 3. **Deterministic by default.** Randomness takes an explicit seed or random
    source as a parameter; in simulation code that is always `SeededRandom`,
