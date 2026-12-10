@@ -34,8 +34,8 @@ public sealed class TileMapRenderer
         ArgumentNullException.ThrowIfNull(camera);
 
         Viewport viewport = spriteBatch.GraphicsDevice.Viewport;
-        Rectangle tiles = VisibleTiles(map, camera.VisibleArea(viewport));
         int size = _tileset.TileSize;
+        Rectangle tiles = GridCulling.VisibleCells(map.Width, map.Height, size, camera.VisibleArea(viewport));
 
         // Point sampling keeps pixel art sharp when the camera zooms in.
         spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera.ViewMatrix(viewport));
@@ -51,25 +51,6 @@ public sealed class TileMapRenderer
 
         spriteBatch.End();
     }
-
-    /// <summary>
-    /// The tiles that overlap <paramref name="area"/> (in world pixels),
-    /// clipped to the map. Drawing only these keeps the cost tied to the
-    /// screen size rather than the map size.
-    /// </summary>
-    private Rectangle VisibleTiles(TileMap map, Rectangle area)
-    {
-        int size = _tileset.TileSize;
-        int left = Math.Max(0, FloorDiv(area.Left, size));
-        int top = Math.Max(0, FloorDiv(area.Top, size));
-        int right = Math.Min(map.Width, FloorDiv(area.Right - 1, size) + 1);
-        int bottom = Math.Min(map.Height, FloorDiv(area.Bottom - 1, size) + 1);
-        return new Rectangle(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
-    }
-
-    // Integer division that rounds towards negative infinity, so the camera
-    // can look past the top-left edge of the map.
-    private static int FloorDiv(int value, int divisor) => (int)Math.Floor((double)value / divisor);
 
     /// <summary>Which tile of the terrain tileset shows <paramref name="terrain"/>.</summary>
     private static int TileIndexFor(Terrain terrain) => terrain switch

@@ -14,6 +14,13 @@ camera). It reads the world model and never changes it.
 - `TileMapRenderer`: draws the visible part of a `TileMap`. It decides which
   tileset tile shows each `Terrain`.
 - `Tileset`: a texture cut into equal square tiles.
+- `RegionMapRenderer`: draws a `RegionMap` as a world map, one flat square
+  of `RegionSize` world pixels per region. A debug view for reading generated
+  worlds.
+- `BiomeColors`: one colour per biome, darker for deep sea and lighter for
+  high land.
+- `GridCulling`: which cells of a tile or region grid are on screen, shared by
+  both renderers.
 - `Camera2D`: what part of the world is on screen, and how far zoomed in.
   Positions are in world pixels; one map tile is `Tileset.TileSize` world
   pixels wide.
