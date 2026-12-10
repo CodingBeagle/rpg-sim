@@ -2,20 +2,26 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using RpgSim.Rendering;
+using RpgSim.Rendering.Legends;
+using RpgSim.Simulation.History;
+using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.WorldGeneration;
 using RpgSim.World;
+using RpgSim.World.History;
+using RpgSim.World.Legends;
 using RpgSim.World.Regions;
 
 namespace RpgSim.DesktopGL;
 
 /// <summary>
-/// The MonoGame host. It shows either the generated world map or the
-/// hand-made demo tile map, and lets the player move the camera.
+/// The MonoGame host. It generates a world and runs its history, then shows
+/// the world map, the legends of its history, or the hand-made demo tile map.
 /// </summary>
 /// <remarks>
-/// Keys: arrow keys or WASD to pan, + and - to zoom, Tab to switch between
-/// the world map and the demo map, N to generate a new world with the next
-/// seed, Escape to quit.
+/// Keys on the maps: arrow keys or WASD to pan, + and - to zoom, Tab to
+/// switch between the world map and the demo map, L to open the legends, N to
+/// generate a new world with the next seed, Escape to quit. In the legends,
+/// Escape returns to the map (see <see cref="LegendsScreen"/> for the rest).
 /// </remarks>
 public sealed class RpgSimGame : Game
 {
@@ -28,13 +34,17 @@ public sealed class RpgSimGame : Game
     private KeyboardState _previousKeyboard;
     private ulong _seed;
     private View _view = View.WorldMap;
+    private MouseState _previousMouse;
+    private readonly KindCatalog _kinds = KindLoader.LoadBundled();
 
     // Set in LoadContent, which MonoGame calls before the first Update or Draw.
     private SpriteBatch _spriteBatch = null!;
     private TileMapRenderer _tileMapRenderer = null!;
     private RegionMapRenderer _regionMapRenderer = null!;
     private TileMap _demoMap = null!;
-    private RegionMap _worldMap = null!;
+    private WorldState _history = null!;
+    private WorldLegends? _legends;
+    private LegendsScreen _legendsScreen = null!;
 
     /// <param name="seed">The seed of the first world to generate.</param>
     public RpgSimGame(ulong seed)
@@ -57,7 +67,10 @@ public sealed class RpgSimGame : Game
     {
         WorldMap,
         DemoMap,
+        Legends,
     }
+
+    private RegionMap WorldMap => _history.Map;
 
     protected override void LoadContent()
     {
@@ -66,6 +79,13 @@ public sealed class RpgSimGame : Game
         var terrain = Content.Load<Texture2D>("Textures/terrain");
         _tileMapRenderer = new TileMapRenderer(new Tileset(terrain, TileSize));
         _regionMapRenderer = new RegionMapRenderer(GraphicsDevice);
+        _legendsScreen = new LegendsScreen(
+            GraphicsDevice,
+            new LegendsFonts(
+                Content.Load<SpriteFont>("Fonts/Body"),
+                Content.Load<SpriteFont>("Fonts/BodyBold"),
+                Content.Load<SpriteFont>("Fonts/Title")));
+        Window.TextInput += (_, e) => _legendsScreen.Type(e.Character);
 
         _demoMap = LoadMap("Maps/demo.txt");
         GenerateWorld();
@@ -75,9 +95,36 @@ public sealed class RpgSimGame : Game
     protected override void Update(GameTime gameTime)
     {
         KeyboardState keyboard = Keyboard.GetState();
-        if (keyboard.IsKeyDown(Keys.Escape))
+        MouseState mouse = Mouse.GetState();
+
+        if (_view == View.Legends)
+        {
+            if (WasPressed(keyboard, Keys.Escape))
+            {
+                ShowView(View.WorldMap);
+            }
+            else
+            {
+                _legendsScreen.Update(gameTime, keyboard, _previousKeyboard, mouse, _previousMouse);
+            }
+
+            _previousKeyboard = keyboard;
+            _previousMouse = mouse;
+            base.Update(gameTime);
+            return;
+        }
+
+        // Typing only matters in the legends; drop what was typed on the maps.
+        _legendsScreen.ForgetTyping();
+
+        if (WasPressed(keyboard, Keys.Escape))
         {
             Exit();
+        }
+
+        if (WasPressed(keyboard, Keys.L))
+        {
+            ShowView(View.Legends);
         }
 
         if (WasPressed(keyboard, Keys.Tab))
@@ -96,15 +143,21 @@ public sealed class RpgSimGame : Game
         ZoomCamera(keyboard);
 
         _previousKeyboard = keyboard;
+        _previousMouse = mouse;
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(Color.Black);
-        if (_view == View.WorldMap)
+        if (_view == View.Legends)
         {
-            _regionMapRenderer.Draw(_spriteBatch, _worldMap, _camera);
+            int years = _history.Date.MonthsSinceStart / GameDate.MonthsPerYear;
+            _legendsScreen.Draw(_spriteBatch, Mouse.GetState().Position, $"Seed {_seed}, after {years} years of history");
+        }
+        else if (_view == View.WorldMap)
+        {
+            _regionMapRenderer.Draw(_spriteBatch, WorldMap, _camera);
         }
         else
         {
@@ -116,22 +169,41 @@ public sealed class RpgSimGame : Game
 
     protected override void UnloadContent()
     {
+        _legendsScreen.Dispose();
         _regionMapRenderer.Dispose();
         _spriteBatch.Dispose();
         base.UnloadContent();
     }
 
-    private void GenerateWorld() => _worldMap = RegionMapGenerator.Generate(_seed, WorldGenSettings.Prototype);
+    // Generates the world and runs its whole history (well under a second
+    // for the prototype). The legends are built the first time they are opened.
+    private void GenerateWorld()
+    {
+        _history = HistorySimulation.Run(_seed, WorldGenSettings.Prototype, HistorySettings.Prototype, _kinds);
+        _legends = null;
+    }
 
     /// <summary>Switches to <paramref name="view"/>, centres the camera on it and updates the title.</summary>
     private void ShowView(View view)
     {
+        var previous = _view;
         _view = view;
-        if (view == View.WorldMap)
+        if (view == View.Legends)
         {
-            _camera.Zoom = 1;
-            _camera.Position = new Vector2(_worldMap.Width, _worldMap.Height) * RegionMapRenderer.RegionSize / 2f;
-            Window.Title = $"RPG Sim - world map, seed {_seed} (N: new world, Tab: demo map)";
+            _legends ??= WorldLegends.Build(_history);
+            _legendsScreen.Show(_legends);
+            Window.Title = $"RPG Sim - legends, seed {_seed} (Esc: back to the map)";
+        }
+        else if (view == View.WorldMap)
+        {
+            // Coming back from the legends keeps the camera where it was.
+            if (previous != View.Legends)
+            {
+                _camera.Zoom = 1;
+                _camera.Position = new Vector2(WorldMap.Width, WorldMap.Height) * RegionMapRenderer.RegionSize / 2f;
+            }
+
+            Window.Title = $"RPG Sim - world map, seed {_seed} (L: legends, N: new world, Tab: demo map)";
         }
         else
         {

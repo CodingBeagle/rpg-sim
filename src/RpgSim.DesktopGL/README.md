@@ -10,5 +10,7 @@ modules together. Keep game rules out of it; this project should stay thin.
 - **Allowed to use MonoGame:** yes (`<AllowMonoGame>true</AllowMonoGame>`).
 
 The first command-line argument is the world seed (default 1). The game
-starts on the generated world map; N generates the next seed's world and Tab
-switches to the hand-made demo tile map.
+generates that world, runs its history and starts on the world map; L opens
+the legends (`LegendsScreen`, which turns keys, mouse and typing into moves
+of a `LegendsBrowser`), N generates the next seed's world and Tab switches
+to the hand-made demo tile map.

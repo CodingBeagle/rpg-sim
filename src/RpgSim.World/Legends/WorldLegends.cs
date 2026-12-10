@@ -1,0 +1,295 @@
+using System.Globalization;
+using RpgSim.World.History;
+using RpgSim.World.Kinds;
+using RpgSim.World.Sites;
+
+namespace RpgSim.World.Legends;
+
+/// <summary>
+/// The legends of a world: one entry for the world itself, one per people
+/// and one per settlement that ever existed, each with a description and
+/// its full history. Built once, after history has run, and read by the
+/// legends viewer.
+/// </summary>
+public sealed class WorldLegends
+{
+    // How many settlements the overview names as the largest and richest.
+    private const int TopListLength = 5;
+
+    private readonly Dictionary<LegendRef, LegendEntry> _byRef;
+
+    private WorldLegends(IReadOnlyList<LegendEntry> entries)
+    {
+        Entries = entries;
+        _byRef = entries.ToDictionary(entry => entry.Ref);
+    }
+
+    /// <summary>Every entry: the world first, then peoples, then settlements, each group by title.</summary>
+    public IReadOnlyList<LegendEntry> Entries { get; }
+
+    /// <summary>Builds the legends of <paramref name="world"/> as it stands now.</summary>
+    public static WorldLegends Build(WorldState world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+
+        var timelines = Timelines(world);
+        var peoples = world.Settlements.Select(s => s.People).Distinct().OrderBy(p => p.PluralName, StringComparer.Ordinal).ToList();
+
+        var entries = new List<LegendEntry> { WorldEntry(world, peoples, timelines) };
+        entries.AddRange(peoples.Select(people => PeopleEntry(world, people, timelines)));
+        entries.AddRange(world.Settlements
+            .OrderBy(s => s.Name, StringComparer.Ordinal)
+            .Select(settlement => SettlementEntry(world, settlement, timelines)));
+
+        return new WorldLegends(entries);
+    }
+
+    /// <summary>The entry <paramref name="target"/> points at.</summary>
+    public LegendEntry Get(LegendRef target) =>
+        _byRef.TryGetValue(target, out var entry) ? entry : throw new KeyNotFoundException($"No legends entry {target}.");
+
+    /// <summary>Whether there is an entry for <paramref name="target"/>.</summary>
+    public bool Contains(LegendRef target) => _byRef.ContainsKey(target);
+
+    /// <summary>
+    /// The entries whose title contains <paramref name="query"/>, ignoring
+    /// case, in the usual order. An empty query matches everything.
+    /// </summary>
+    public IReadOnlyList<LegendEntry> Search(string query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        string trimmed = query.Trim();
+        return trimmed.Length == 0
+            ? Entries
+            : [.. Entries.Where(entry => entry.Title.Contains(trimmed, StringComparison.OrdinalIgnoreCase))];
+    }
+
+    // Every entry's history, from one pass over the log.
+    private static Dictionary<LegendRef, List<LegendTimelineItem>> Timelines(WorldState world)
+    {
+        var timelines = new Dictionary<LegendRef, List<LegendTimelineItem>>();
+        void AddTo(LegendRef target, LegendTimelineItem item)
+        {
+            if (!timelines.TryGetValue(target, out var list))
+            {
+                list = [];
+                timelines[target] = list;
+            }
+
+            list.Add(item);
+        }
+
+        foreach (var historyEvent in world.Events.All)
+        {
+            var item = new LegendTimelineItem(historyEvent.Date, historyEvent.Id, HistoryText.Sentence(historyEvent, world));
+            foreach (var site in historyEvent.Sites.Distinct())
+            {
+                AddTo(LegendRef.ForSettlement(site), item);
+            }
+
+            // Trade is everyday business; the world and its peoples only
+            // list what changed their settlements' fates.
+            if (historyEvent is not TradeBegan)
+            {
+                AddTo(LegendRef.World, item);
+                foreach (var people in historyEvent.Sites.Select(site => world.SettlementById(site).People).Distinct())
+                {
+                    AddTo(LegendRef.ForPeople(people), item);
+                }
+            }
+        }
+
+        return timelines;
+    }
+
+    private static List<LegendTimelineItem> TimelineOf(
+        Dictionary<LegendRef, List<LegendTimelineItem>> timelines, LegendRef target) =>
+        timelines.TryGetValue(target, out var list) ? list : [];
+
+    private static LegendEntry WorldEntry(
+        WorldState world, List<EntityKind> peoples, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+    {
+        var living = world.Settlements.Where(s => !s.IsAbandoned).ToList();
+        int years = world.Date.MonthsSinceStart / GameDate.MonthsPerYear;
+        var description = new List<LinkedLine>
+        {
+            new LinkedLineBuilder()
+                .Text("History has run for ").Number(years).Text(years == 1 ? " year" : " years")
+                .Text(" on a map of ").Number(world.Map.Width).Text(" by ").Number(world.Map.Height).Text(" regions.")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text(peoples.Count == 1 ? "One people lives here: the " : $"{Count(peoples.Count)} peoples live here: the ")
+                .List(peoples, (text, people) => text.Link(people.PluralName.ToLowerInvariant(), LegendRef.ForPeople(people)))
+                .Text(".")
+                .Build(),
+            new LinkedLineBuilder()
+                .Number(world.Settlements.Count).Text(" settlements were founded. ")
+                .Number(living.Count).Text(" are still inhabited, home to ").Number(living.Sum(s => s.Population))
+                .Text(" people, and ").Number(world.Settlements.Count - living.Count).Text(" were abandoned.")
+                .Build(),
+        };
+
+        if (living.Count > 0)
+        {
+            var largest = living.OrderByDescending(s => s.Population).ThenBy(s => s.Id.Value).Take(TopListLength).ToList();
+            description.Add(new LinkedLineBuilder()
+                .Text("The largest settlements are ")
+                .List(largest, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id)).Text(Invariant($" ({s.Population})")))
+                .Text(".")
+                .Build());
+
+            var richest = living.OrderByDescending(s => s.Wealth).ThenBy(s => s.Id.Value).Take(TopListLength).ToList();
+            description.Add(new LinkedLineBuilder()
+                .Text("The richest are ")
+                .List(richest, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id)).Text(Invariant($" ({Gold(s)} gold)")))
+                .Text(".")
+                .Build());
+        }
+
+        description.Add(new LinkedLineBuilder()
+            .Number(world.Events.All.Count).Text(" events were recorded. The history below leaves out the start of trade, which each settlement's own page shows.")
+            .Build());
+
+        return new LegendEntry(
+            LegendRef.World, "The World", "Overview", description, TimelineOf(timelines, LegendRef.World), IsGone: false);
+    }
+
+    private static LegendEntry PeopleEntry(
+        WorldState world, EntityKind people, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+    {
+        string plural = people.PluralName.ToLowerInvariant();
+        var settlements = world.Settlements.Where(s => s.People == people).ToList();
+        var living = settlements.Where(s => !s.IsAbandoned).OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
+        var abandoned = settlements.Where(s => s.IsAbandoned).OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
+
+        var description = new List<LinkedLine>
+        {
+            new LinkedLineBuilder()
+                .Text($"{people.PluralName} live ").Number(people.LifespanYears.Min).Text(" to ").Number(people.LifespanYears.Max)
+                .Text(" years and are grown at ").Number(people.AdultAgeYears).Text(". A grown ")
+                .Text(people.Name.ToLowerInvariant()).Text(" fights with a strength of ").Number(people.Strength)
+                .Text(" (a grown human is 10).")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text("They settle in ")
+                .List(people.Habitats, (text, biome) => text.Text(BiomeName(biome)))
+                .Text(".")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text("Temperament: ")
+                .List(Enum.GetValues<Trait>(), (text, trait) => text
+                    .Text(trait.ToString().ToLowerInvariant()).Text(" ")
+                    .Number(people.RangeOf(trait).Min).Text(" to ").Number(people.RangeOf(trait).Max))
+                .Text(" (out of 100).")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text("They founded ").Number(settlements.Count).Text(" settlements; ").Number(living.Count)
+                .Text(" still stand, home to ").Number(living.Sum(s => s.Population)).Text($" {plural}.")
+                .Build(),
+        };
+
+        if (living.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text("Inhabited: ").List(living, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id))).Text(".")
+                .Build());
+        }
+
+        if (abandoned.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text("Abandoned: ").List(abandoned, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id))).Text(".")
+                .Build());
+        }
+
+        var target = LegendRef.ForPeople(people);
+        return new LegendEntry(target, people.PluralName, "People", description, TimelineOf(timelines, target), IsGone: false);
+    }
+
+    private static LegendEntry SettlementEntry(
+        WorldState world, Settlement settlement, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+    {
+        var people = settlement.People;
+        var peopleRef = LegendRef.ForPeople(people);
+        var biome = world.Map[settlement.Position.X, settlement.Position.Y].Biome;
+        var founding = world.Events.All.OfType<SettlementFounded>().FirstOrDefault(e => e.Settlement == settlement.Id);
+
+        var description = new List<LinkedLine>
+        {
+            new LinkedLineBuilder()
+                .Text("A ").Link(people.Name.ToLowerInvariant(), peopleRef)
+                .Text($" settlement in the {BiomeName(biome)} at {settlement.Position}.")
+                .Build(),
+        };
+
+        var foundedLine = new LinkedLineBuilder().Text($"Founded in {settlement.Founded} by ");
+        if (founding?.Origin is { } origin)
+        {
+            foundedLine.Number(founding.Settlers).Text(" settlers from ")
+                .Link(world.SettlementById(origin).Name, LegendRef.ForSettlement(origin)).Text(".");
+        }
+        else
+        {
+            foundedLine.Number(founding?.Settlers ?? 0).Text(" ").Link(people.PluralName.ToLowerInvariant(), peopleRef).Text(".");
+        }
+
+        description.Add(foundedLine.Build());
+
+        if (settlement.IsAbandoned)
+        {
+            var abandonment = world.Events.All.OfType<SettlementAbandoned>().FirstOrDefault(e => e.Settlement == settlement.Id);
+            description.Add(LinkedLine.Plain(abandonment is null ? "Abandoned." : $"Abandoned in {abandonment.Date}."));
+        }
+        else
+        {
+            int foodMonths = settlement.Population == 0 ? 0 : (int)(settlement.Food / settlement.Population);
+            description.Add(new LinkedLineBuilder()
+                .Text("Home to ").Number(settlement.Population).Text(" people, with food for ").Number(foodMonths)
+                .Text(foodMonths == 1 ? " month" : " months").Text(" and ").Number(Gold(settlement)).Text(" gold in wealth.")
+                .Text(settlement.InFamine ? " It is in the grip of famine." : string.Empty)
+                .Build());
+        }
+
+        var partners = settlement.TradePartners.Select(world.SettlementById).ToList();
+        AddSettlementList(description, settlement.IsAbandoned ? "Traded with " : "Trades with ", partners.Where(p => !p.IsAbandoned).ToList());
+        AddSettlementList(description, "Once traded with ", partners.Where(p => p.IsAbandoned).ToList());
+
+        var daughters = world.Events.All.OfType<SettlementFounded>()
+            .Where(e => e.Origin == settlement.Id)
+            .Select(e => world.SettlementById(e.Settlement))
+            .ToList();
+        AddSettlementList(description, "Settlers from here founded ", daughters);
+
+        var target = LegendRef.ForSettlement(settlement.Id);
+        string subtitle = $"{people.Name} settlement" + (settlement.IsAbandoned ? ", abandoned" : string.Empty);
+        return new LegendEntry(
+            target, settlement.Name, subtitle, description, TimelineOf(timelines, target), settlement.IsAbandoned);
+    }
+
+    private static void AddSettlementList(List<LinkedLine> description, string lead, List<Settlement> settlements)
+    {
+        if (settlements.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text(lead).List(settlements, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id))).Text(".")
+                .Build());
+        }
+    }
+
+    // Keeps an opening bracket on the same line as the number after it when the text wraps.
+    private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+    private static int Gold(Settlement settlement) => (int)Math.Round(settlement.Wealth);
+
+    private static string Count(int count) => count switch
+    {
+        2 => "Two",
+        3 => "Three",
+        4 => "Four",
+        5 => "Five",
+        _ => count.ToString(CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>A biome's name in lower case, as used in a sentence.</summary>
+    public static string BiomeName(Regions.Biome biome) => biome.ToString().ToLowerInvariant();
+}
