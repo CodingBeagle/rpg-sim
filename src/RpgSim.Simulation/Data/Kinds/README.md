@@ -1,0 +1,21 @@
+# Kind definitions
+
+Each `.json` file here defines one kind of creature or people. The simulation
+loads every file in this folder at start-up (`KindLoader.LoadBundled`), and a
+file that breaks a rule stops the load with a message naming the file and
+the problem. To add a kind, add a file; no code change is needed for the
+fields below.
+
+| Field | Meaning | Rules |
+| --- | --- | --- |
+| `id` | Stable identifier used in data and saves | Unique; lowercase letters, digits and `-` |
+| `name`, `pluralName` | Display names | Required |
+| `category` | `people` (settlements and populations) or `monster` (lone named individuals) | Required |
+| `lifespanYears` | `{ "min", "max" }` age of death from old age, rolled per individual | 0 < min ≤ max |
+| `adultAgeYears` | Age at which a member acts on its own | 0 ≤ value < lifespan min |
+| `strength` | Fighting power of one adult; an adult human is 10 | Above 0 |
+| `traits` | `{ "min", "max" }` for each of `aggression`, `greed`, `courage`, `ambition`, `sociability`, `loyalty` | All six; 0 ≤ min ≤ max ≤ 100 |
+| `goals` | Goals members can have: `survive`, `gainWealth`, `gainGlory`, `protectHome`, `takeRevenge` | At least one, no repeats |
+| `habitats` | Biomes the kind likes to live in: `ocean`, `glacier`, `tundra`, `taiga`, `grassland`, `forest`, `desert`, `savanna`, `jungle`, `mountain` | At least one, no repeats |
+
+Unknown fields are an error, so a typo cannot silently do nothing.

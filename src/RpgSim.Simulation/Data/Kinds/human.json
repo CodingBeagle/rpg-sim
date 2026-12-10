@@ -1,0 +1,19 @@
+{
+  "id": "human",
+  "name": "Human",
+  "pluralName": "Humans",
+  "category": "people",
+  "lifespanYears": { "min": 55, "max": 80 },
+  "adultAgeYears": 16,
+  "strength": 10,
+  "traits": {
+    "aggression": { "min": 10, "max": 70 },
+    "greed": { "min": 10, "max": 80 },
+    "courage": { "min": 10, "max": 80 },
+    "ambition": { "min": 10, "max": 90 },
+    "sociability": { "min": 30, "max": 90 },
+    "loyalty": { "min": 20, "max": 90 }
+  },
+  "goals": ["survive", "gainWealth", "gainGlory", "protectHome", "takeRevenge"],
+  "habitats": ["grassland", "forest", "savanna", "taiga"]
+}
