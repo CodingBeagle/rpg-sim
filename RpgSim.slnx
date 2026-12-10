@@ -3,10 +3,12 @@
     <Project Path="src/RpgSim.Content/RpgSim.Content.csproj" />
     <Project Path="src/RpgSim.DesktopGL/RpgSim.DesktopGL.csproj" />
     <Project Path="src/RpgSim.Rendering/RpgSim.Rendering.csproj" />
+    <Project Path="src/RpgSim.Simulation/RpgSim.Simulation.csproj" />
     <Project Path="src/RpgSim.World/RpgSim.World.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RpgSim.Architecture.Tests/RpgSim.Architecture.Tests.csproj" />
+    <Project Path="tests/RpgSim.Simulation.Tests/RpgSim.Simulation.Tests.csproj" />
     <Project Path="tests/RpgSim.World.Tests/RpgSim.World.Tests.csproj" />
   </Folder>
 </Solution>
