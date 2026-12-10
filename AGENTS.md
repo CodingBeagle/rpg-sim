@@ -4,6 +4,12 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes: it has the
 module map, the architecture rules and the conventions, and it applies to
 agents and humans alike.
 
+Before implementing a new feature or a change in behaviour, follow the
+[analyze-before-implementing](.claude/skills/analyze-before-implementing/SKILL.md)
+skill: trace the knock-on effects and ask the maintainer the design questions
+they raise. Do not make assumptions or automatic decisions about them unless
+they are banal.
+
 Quick reference:
 
 ```sh
