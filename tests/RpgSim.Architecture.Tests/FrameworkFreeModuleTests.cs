@@ -15,7 +15,7 @@ public sealed class FrameworkFreeModuleTests
     // "RpgSim" is the assembly name of the RpgSim.DesktopGL executable.
     private static readonly string[] _higherLayers = ["RpgSim.Rendering", "RpgSim"];
 
-    public static TheoryData<string> FrameworkFreeModules => ["RpgSim.World"];
+    public static TheoryData<string> FrameworkFreeModules => ["RpgSim.World", "RpgSim.Simulation"];
 
     [Theory]
     [MemberData(nameof(FrameworkFreeModules))]

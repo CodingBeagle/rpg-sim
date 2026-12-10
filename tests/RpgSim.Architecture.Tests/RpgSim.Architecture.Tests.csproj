@@ -12,6 +12,7 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\RpgSim.Simulation\RpgSim.Simulation.csproj" />
     <ProjectReference Include="..\..\src\RpgSim.World\RpgSim.World.csproj" />
   </ItemGroup>
 </Project>

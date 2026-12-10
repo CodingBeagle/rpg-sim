@@ -26,14 +26,15 @@ pass locally.
 | Project | Layer | May use MonoGame | Depends on |
 | --- | --- | --- | --- |
 | `src/RpgSim.World` | World model: plain data for the world | No | nothing |
+| `src/RpgSim.Simulation` | World generation and history simulation | No | World |
 | `src/RpgSim.Rendering` | Renderer: draws the world model | Yes | World |
 | `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Rendering, World |
 | `src/RpgSim.Content` | Build tool: MonoGame Content Builder | Yes | nothing |
-| `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World |
+| `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World, Simulation |
 | `tests/RpgSim.World.Tests` | Unit tests for the world model | No | World |
+| `tests/RpgSim.Simulation.Tests` | Unit tests for generation and simulation | No | Simulation |
 
-Planned, and added when their first code arrives: `RpgSim.Simulation` (world
-generation and history, framework-free) and a game layer (gameplay rules,
+Planned, and added when its first code arrives: a game layer (gameplay rules,
 framework-free). Each project has a short `README.md` with its purpose and
 dependencies. Read it before changing the project, and update it when the
 purpose or dependencies change.
@@ -48,12 +49,13 @@ purpose or dependencies change.
    references MonoGame, even indirectly, fails to build (`RPG0001`, see
    `Directory.Build.targets`). Do not add that property to get around the
    error; move the code instead.
-2. **Dependencies point one way.** Platform → Rendering → World. The world
-   model never references the layers that read it. The architecture tests
-   check this.
+2. **Dependencies point one way.** Platform → Rendering → World, and
+   Simulation → World. The world model never references the layers that
+   read or write it. The architecture tests check this.
 3. **Deterministic by default.** Randomness takes an explicit seed or random
-   source as a parameter. No hidden global state, so any world or bug can be
-   reproduced from a seed.
+   source as a parameter; in simulation code that is always `SeededRandom`,
+   never `System.Random` (see `src/RpgSim.Simulation/README.md`). No hidden
+   global state, so any world or bug can be reproduced from a seed.
 4. **Data, not tiles.** The world model holds what the world *is*; the
    renderer decides what it looks like.
 
