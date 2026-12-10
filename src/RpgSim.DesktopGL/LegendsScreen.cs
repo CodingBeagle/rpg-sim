@@ -12,8 +12,10 @@ namespace RpgSim.DesktopGL;
 /// with a <see cref="LegendsView"/>.
 /// </summary>
 /// <remarks>
-/// Typing filters the list. Up and Down move through the list and Enter
-/// opens the highlighted entry. Clicking a name opens it. Backspace deletes
+/// The list's groups start collapsed; clicking a group's heading, or Enter
+/// on it, opens or collapses it. Typing filters the list and shows every
+/// group open. Up and Down move through the list and Enter opens the
+/// highlighted entry. Clicking a name opens it. Backspace deletes
 /// search text, or goes back when there is none, as do Alt+Left and the
 /// mouse's back button. Page Up, Page Down and the wheel scroll; Home opens
 /// the world overview.
@@ -73,9 +75,16 @@ internal sealed class LegendsScreen : IDisposable
             _view.MoveSelection(browser, -1);
         }
 
-        if (Pressed(Keys.Enter) && browser.Matches.ElementAtOrDefault(_view.SelectedIndex) is { } selected)
+        if (Pressed(Keys.Enter) && browser.Rows.ElementAtOrDefault(_view.SelectedIndex) is { } selected)
         {
-            browser.Open(selected.Ref);
+            if (selected.Entry is { } entry)
+            {
+                browser.Open(entry.Ref);
+            }
+            else
+            {
+                browser.ToggleGroup(selected.Category);
+            }
         }
 
         if ((alt && Pressed(Keys.Left)) || (mouse.XButton1 == ButtonState.Pressed && previousMouse.XButton1 == ButtonState.Released))
@@ -111,6 +120,10 @@ internal sealed class LegendsScreen : IDisposable
             if (click.Back)
             {
                 browser.Back();
+            }
+            else if (click.Toggle is { } group)
+            {
+                browser.ToggleGroup(group);
             }
             else if (click.Open is { } target)
             {

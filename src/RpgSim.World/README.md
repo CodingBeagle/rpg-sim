@@ -40,7 +40,8 @@ the renderer and the game layer read it.
   `LegendEntry` for the world, each people, each settlement and each figure, with a
   description and a timeline of every event it took part in. Names in the
   text are `LinkedLine`s that link to other entries (`LegendRef`).
-  `LegendsBrowser` is the reader's place in them (open entry, back, search),
+  `LegendsBrowser` is the reader's place in them (open entry, back, search,
+  and the list's `Rows`, whose groups start collapsed),
   kept here so the viewer's behaviour is testable without a window.
   `HistoryText.Sentence` writes each event as such a linked sentence.
 - `Regions/RegionMapText`: writes a region map's biomes as text, one
