@@ -1,4 +1,5 @@
 using System.Globalization;
+using RpgSim.World.Figures;
 using RpgSim.World.Legends;
 using RpgSim.World.Sites;
 
@@ -68,12 +69,72 @@ public static class HistoryText
             case SettlementAbandoned e:
                 text.Text("The last people of ").Settlement(world, e.Settlement).Text(" abandoned it.");
                 break;
+            case FigureEmerged e:
+                var emerged = world.FigureById(e.Figure);
+                text.Figure(world, e.Figure)
+                    .Text($", a {SexWord(emerged.Sex)} {emerged.Kind.Name.ToLowerInvariant()} aged ").Number(emerged.AgeInYears(e.Date))
+                    .Text(", rose to prominence in ").Settlement(world, e.Settlement).Text(".");
+                break;
+            case BecameLeader e:
+                Leader(text, world, e);
+                break;
+            case FigureDied e:
+                text.Figure(world, e.Figure).Text(" died of old age at ").Number(e.AgeYears).Text(".");
+                break;
+            case FriendshipFormed e:
+                text.Figure(world, e.First).Text(" and ").Figure(world, e.Second).Text(" became close friends.");
+                break;
+            case PartnersJoined e:
+                text.Figure(world, e.First).Text(" and ").Figure(world, e.Second).Text(" became partners.");
+                break;
+            case FigureBorn e:
+                text.Figure(world, e.Figure).Text(" was born to ").Figure(world, e.Mother).Text(" and ").Figure(world, e.Father).Text(".");
+                break;
+            case FigureMoved { To: { } to } e:
+                text.Figure(world, e.Figure).Text(" left ").Settlement(world, e.From).Text(" and settled in ").Settlement(world, to).Text(".");
+                break;
+            case FigureMoved e:
+                text.Figure(world, e.Figure).Text(" left ").Settlement(world, e.From).Text(" with nowhere to go.");
+                break;
             default:
                 throw new ArgumentException($"No description for {historyEvent.GetType().Name}.", nameof(historyEvent));
         }
 
         return text.Build();
     }
+
+    private static void Leader(LinkedLineBuilder text, WorldState world, BecameLeader e)
+    {
+        string their = world.FigureById(e.Figure).Sex == Sex.Male ? "his" : "her";
+        text.Figure(world, e.Figure);
+        switch (e.How, e.Predecessor)
+        {
+            case (_, null):
+                text.Text(" became the first leader of ").Settlement(world, e.Settlement).Text(".");
+                break;
+            case (Succession.Child, { } parent):
+                string parentWord = world.FigureById(parent).Sex == Sex.Male ? "father" : "mother";
+                text.Text(" inherited the leadership of ").Settlement(world, e.Settlement)
+                    .Text($" from {their} {parentWord} ").Figure(world, parent).Text(".");
+                break;
+            case (Succession.Partner, { } partner):
+                text.Text($" succeeded {their} late partner ").Figure(world, partner)
+                    .Text(" as leader of ").Settlement(world, e.Settlement).Text(".");
+                break;
+            case (Succession.Chosen, { } predecessor):
+                text.Text(" was chosen to lead ").Settlement(world, e.Settlement).Text(" after ").Figure(world, predecessor).Text(".");
+                break;
+            case (_, { } predecessor):
+                text.Text(" became the leader of ").Settlement(world, e.Settlement).Text(" after ").Figure(world, predecessor).Text(".");
+                break;
+        }
+    }
+
+    private static string SexWord(Sex sex) => sex == Sex.Male ? "male" : "female";
+
+    /// <summary>Adds a figure's name, linked to its entry.</summary>
+    private static LinkedLineBuilder Figure(this LinkedLineBuilder text, WorldState world, FigureId id) =>
+        text.Link(world.FigureById(id).Name, LegendRef.ForFigure(id));
 
     /// <summary>Adds a settlement's name, linked to its entry.</summary>
     private static LinkedLineBuilder Settlement(this LinkedLineBuilder text, WorldState world, SiteId id) =>

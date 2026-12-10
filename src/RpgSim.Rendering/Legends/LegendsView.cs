@@ -398,6 +398,7 @@ public sealed class LegendsView : IDisposable
     {
         LegendCategory.People => "PEOPLES",
         LegendCategory.Settlement => "SETTLEMENTS",
+        LegendCategory.Figure => "FIGURES",
         _ => category.ToString().ToUpperInvariant(),
     };
 

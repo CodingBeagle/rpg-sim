@@ -42,7 +42,7 @@ model. See the design document, Pillar 2, "History prototype specification".
 
 - `History/HistorySimulation`: runs history. `Begin` generates the world and
   founds each people's first settlements; `AdvanceMonth` runs one month
-  through the phases in a fixed order (so far only `SettlementPhase`);
+  through the phases in a fixed order (`SettlementPhase`, then `FigurePhase`);
   `Run` does the whole history. The full plan is in the design document's
   "History simulation design" tab.
 - `History/SettlementPhase`: each month every settlement harvests and eats
@@ -52,6 +52,16 @@ model. See the design document, Pillar 2, "History prototype specification".
   dice from its own stream (its id and the month), so one settlement's fate
   never depends on another being added.
 
+- `History/FigurePhase`: named figures. Each month figures die of old age
+  and leave abandoned settlements (to a trade partner, or homeless);
+  settlements without a leader fill the seat (the last leader's eldest adult
+  child, else the surviving partner, else the most ambitious and loyal
+  figure, else someone who rises from the people); and settlements short of
+  notables see one rise now and then. Each year figures make friends, pair
+  up (male and female only, at a rate set by their sociability) and have
+  children. `FigureCreation` rolls new figures' sex, name, lifespan and
+  personality; children inherit their parents' average traits.
+
 ## Changing world generation
 
 `tests/RpgSim.Simulation.Tests/WorldGeneration/Snapshots/seed-1-prototype.txt`
@@ -60,7 +70,9 @@ fails that test. If it was intended, regenerate the file (write
 `RegionMapText.Format(RegionMapGenerator.Generate(1, WorldGenSettings.Prototype))`
 to it) and check the map diff in the pull request.
 
-`tests/RpgSim.Simulation.Tests/History/Snapshots/seed-1-prototype-history.txt`
-does the same for history: it is the whole seed-1 event log after 200 years,
-from `HistoryText.DescribeAll(HistorySimulation.Run(1,
-WorldGenSettings.Prototype, HistorySettings.Prototype, KindLoader.LoadBundled()))`.
+`tests/RpgSim.Simulation.Tests/History/Snapshots/seed-1-ten-years.txt`
+does the same for history: it is the seed-1 event log for the first ten
+years, from `HistoryText.DescribeAll(HistorySimulation.Run(1,
+WorldGenSettings.Prototype, new HistorySettings(Years: 10),
+KindLoader.LoadBundled()))`. Keep history tests short: test rules on tiny
+hand-built worlds over a few months or years, not whole histories.

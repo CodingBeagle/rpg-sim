@@ -1,0 +1,52 @@
+#0 year 1, month 1: 157 humans founded Wolfby at (18, 44).
+#1 year 1, month 1: 118 humans founded Hollowham at (40, 43).
+#2 year 1, month 1: 129 humans founded Ironmere at (27, 32).
+#3 year 1, month 1: 129 humans founded Elmham at (51, 34).
+#4 year 1, month 1: 96 orcs founded Vog-Ghaz at (30, 51).
+#5 year 1, month 1: 156 orcs founded Mor-Nak at (16, 54).
+#6 year 1, month 1: 131 orcs founded Skar-Zar at (14, 24).
+#7 year 1, month 1: 153 orcs founded Bul-Dum at (49, 20).
+#8 year 1, month 1: Edric of Wolfby, a male human aged 24, rose to prominence in Wolfby. (because of #0)
+#9 year 1, month 1: Edric of Wolfby became the first leader of Wolfby. (because of #0, #8)
+#10 year 1, month 1: Wenric of Hollowham, a male human aged 26, rose to prominence in Hollowham. (because of #1)
+#11 year 1, month 1: Wenric of Hollowham became the first leader of Hollowham. (because of #1, #10)
+#12 year 1, month 1: Branwyn of Ironmere, a female human aged 27, rose to prominence in Ironmere. (because of #2)
+#13 year 1, month 1: Branwyn of Ironmere became the first leader of Ironmere. (because of #2, #12)
+#14 year 1, month 1: Branilda of Elmham, a female human aged 31, rose to prominence in Elmham. (because of #3)
+#15 year 1, month 1: Branilda of Elmham became the first leader of Elmham. (because of #3, #14)
+#16 year 1, month 1: Rokza of Vog-Ghaz, a female orc aged 16, rose to prominence in Vog-Ghaz. (because of #4)
+#17 year 1, month 1: Rokza of Vog-Ghaz became the first leader of Vog-Ghaz. (because of #4, #16)
+#18 year 1, month 1: Zagzug of Mor-Nak, a male orc aged 19, rose to prominence in Mor-Nak. (because of #5)
+#19 year 1, month 1: Zagzug of Mor-Nak became the first leader of Mor-Nak. (because of #5, #18)
+#20 year 1, month 1: Thoksha of Skar-Zar, a female orc aged 12, rose to prominence in Skar-Zar. (because of #6)
+#21 year 1, month 1: Thoksha of Skar-Zar became the first leader of Skar-Zar. (because of #6, #20)
+#22 year 1, month 1: Borsha of Bul-Dum, a female orc aged 17, rose to prominence in Bul-Dum. (because of #7)
+#23 year 1, month 1: Borsha of Bul-Dum became the first leader of Bul-Dum. (because of #7, #22)
+#24 year 1, month 7: Rokra of Vog-Ghaz, a female orc aged 16, rose to prominence in Vog-Ghaz.
+#25 year 1, month 7: Grusha of Skar-Zar, a female orc aged 13, rose to prominence in Skar-Zar.
+#26 year 1, month 10: Sigwin of Hollowham, a male human aged 30, rose to prominence in Hollowham.
+#27 year 1, month 11: Nargul of Vog-Ghaz, a male orc aged 20, rose to prominence in Vog-Ghaz.
+#28 year 2, month 1: Rokza of Vog-Ghaz and Nargul of Vog-Ghaz became close friends.
+#29 year 2, month 7: Nargul of Skar-Zar, a male orc aged 12, rose to prominence in Skar-Zar.
+#30 year 3, month 5: Dorda of Ironmere, a female human aged 26, rose to prominence in Ironmere.
+#31 year 3, month 6: Thokok of Bul-Dum, a male orc aged 12, rose to prominence in Bul-Dum.
+#32 year 4, month 1: Rokra of Vog-Ghaz and Nargul of Vog-Ghaz became close friends.
+#33 year 6, month 1: Rokza of Vog-Ghaz and Nargul of Vog-Ghaz became partners.
+#34 year 6, month 11: Sigric of Wolfby, a male human aged 27, rose to prominence in Wolfby.
+#35 year 7, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became close friends.
+#36 year 7, month 1: Borsha of Bul-Dum and Thokok of Bul-Dum became partners.
+#37 year 7, month 10: Jorulf of Hollowham, a male human aged 31, rose to prominence in Hollowham.
+#38 year 8, month 1: Grusha of Skar-Zar and Nargul of Skar-Zar became close friends.
+#39 year 8, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became partners.
+#40 year 8, month 1: Rokza of Skar-Zar was born to Thoksha of Skar-Zar and Nargul of Skar-Zar.
+#41 year 8, month 8: Haleth of Wolfby, a female human aged 30, rose to prominence in Wolfby.
+#42 year 8, month 9: Nargul of Bul-Dum, a male orc aged 20, rose to prominence in Bul-Dum.
+#43 year 8, month 12: Makzug of Mor-Nak, a male orc aged 18, rose to prominence in Mor-Nak.
+#44 year 9, month 9: Isbert of Elmham, a male human aged 25, rose to prominence in Elmham.
+#45 year 9, month 12: 41 settlers from Skar-Zar founded Mor-Gul at (11, 24).
+#46 year 9, month 12: Skar-Zar and Mor-Gul began to trade. (because of #45)
+#47 year 9, month 12: Grukh of Mor-Gul, a male orc aged 12, rose to prominence in Mor-Gul. (because of #45)
+#48 year 9, month 12: Grukh of Mor-Gul became the first leader of Mor-Gul. (because of #45, #47)
+#49 year 10, month 1: Wenric of Hollowham and Sigwin of Hollowham became close friends.
+#50 year 10, month 3: Dormund of Elmham, a male human aged 18, rose to prominence in Elmham.
+#51 year 10, month 6: Celbert of Ironmere, a male human aged 24, rose to prominence in Ironmere.

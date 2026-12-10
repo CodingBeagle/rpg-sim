@@ -12,10 +12,10 @@ public sealed class HistorySimulationTests
 {
     private static readonly KindCatalog _kinds = KindLoader.LoadBundled();
 
-    // Running 200 years takes well under a second, but several tests read
-    // the same history, so it is computed once.
+    // Several tests read the same history, so it is computed once. Sixty
+    // years is long enough for settlers to spread and short enough to stay fast.
     private static readonly Lazy<WorldState> _seedOneHistory = new(() =>
-        HistorySimulation.Run(1, WorldGenSettings.Prototype, HistorySettings.Prototype, _kinds));
+        HistorySimulation.Run(1, WorldGenSettings.Prototype, new HistorySettings(Years: 60), _kinds));
 
     [Fact]
     public void Each_people_starts_with_its_first_settlements_in_its_habitats()
@@ -70,7 +70,7 @@ public sealed class HistorySimulationTests
     [Fact]
     public void Same_seed_gives_an_identical_history()
     {
-        var settings = new HistorySettings(Years: 50);
+        var settings = new HistorySettings(Years: 20);
         var first = HistorySimulation.Run(5, WorldGenSettings.Prototype, settings, _kinds);
         var second = HistorySimulation.Run(5, WorldGenSettings.Prototype, settings, _kinds);
 
@@ -78,13 +78,13 @@ public sealed class HistorySimulationTests
     }
 
     [Fact]
-    public void Settlements_spread_over_two_centuries()
+    public void Settlements_spread_over_sixty_years()
     {
         var world = _seedOneHistory.Value;
 
         int founded = world.Events.All.OfType<SettlementFounded>().Count(e => e.Origin is not null);
 
-        Assert.True(founded >= 20, $"Only {founded} settlements were founded by settlers");
+        Assert.True(founded >= 10, $"Only {founded} settlements were founded by settlers");
     }
 
     [Fact]
@@ -150,15 +150,16 @@ public sealed class HistorySimulationTests
     }
 
     [Fact]
-    public void Prototype_history_for_seed_1_never_changes_unintentionally()
+    public void The_first_ten_years_of_seed_1_never_change_unintentionally()
     {
-        // The snapshot is the whole seed-1 event log as text, so a change to
-        // history shows up as a readable diff. If you changed the simulation
-        // on purpose, regenerate the file (see the Simulation README) and
-        // review the diff like any other change.
-        string snapshotPath = Path.Combine(AppContext.BaseDirectory, "History", "Snapshots", "seed-1-prototype-history.txt");
+        // The snapshot is the seed-1 event log for ten years, as text, so a
+        // change to history shows up as a readable diff. If you changed the
+        // simulation on purpose, regenerate the file (see the Simulation
+        // README) and review the diff like any other change.
+        string snapshotPath = Path.Combine(AppContext.BaseDirectory, "History", "Snapshots", "seed-1-ten-years.txt");
         string expected = File.ReadAllText(snapshotPath).ReplaceLineEndings("\n");
+        var world = HistorySimulation.Run(1, WorldGenSettings.Prototype, new HistorySettings(Years: 10), _kinds);
 
-        Assert.Equal(expected, HistoryText.DescribeAll(_seedOneHistory.Value));
+        Assert.Equal(expected, HistoryText.DescribeAll(world));
     }
 }

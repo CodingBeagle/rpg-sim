@@ -31,11 +31,15 @@ internal sealed class KindFile
     public Biome[]? Habitats { get; set; }
 
     public NamePartsFile? SettlementNames { get; set; }
+
+    public FigureNamesFile? FigureNames { get; set; }
 }
 
 internal sealed record RangeFile(int Min, int Max);
 
 internal sealed record NamePartsFile(string[]? Starts, string[]? Ends);
+
+internal sealed record FigureNamesFile(string[]? Starts, string[]? MaleEnds, string[]? FemaleEnds);
 
 [JsonSerializable(typeof(KindFile))]
 internal sealed partial class KindFileJsonContext : JsonSerializerContext;
