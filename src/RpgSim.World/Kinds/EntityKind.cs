@@ -1,0 +1,88 @@
+using RpgSim.World.Regions;
+
+namespace RpgSim.World.Kinds;
+
+/// <summary>
+/// A predefined kind of creature or people, such as humans, orcs or dragons.
+/// Kinds are data, loaded from definition files; every individual in the
+/// simulation belongs to one kind and gets its own personality rolled within
+/// the kind's ranges.
+/// </summary>
+public sealed class EntityKind
+{
+    // Indexed by (int)Trait. An array, not a dictionary, so iteration order is fixed.
+    private readonly TraitRange[] _traitRanges;
+
+    public EntityKind(
+        string id,
+        string name,
+        string pluralName,
+        KindCategory category,
+        YearRange lifespanYears,
+        int adultAgeYears,
+        int strength,
+        IReadOnlyList<TraitRange> traitRanges,
+        IReadOnlyList<Goal> goals,
+        IReadOnlyList<Biome> habitats)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluralName);
+        ArgumentNullException.ThrowIfNull(traitRanges);
+        ArgumentNullException.ThrowIfNull(goals);
+        ArgumentNullException.ThrowIfNull(habitats);
+        if (traitRanges.Count != Enum.GetValues<Trait>().Length)
+        {
+            throw new ArgumentException("There must be exactly one range per trait, in Trait order.", nameof(traitRanges));
+        }
+
+        Id = id;
+        Name = name;
+        PluralName = pluralName;
+        Category = category;
+        LifespanYears = lifespanYears;
+        AdultAgeYears = adultAgeYears;
+        Strength = strength;
+        _traitRanges = [.. traitRanges];
+        Goals = [.. goals];
+        Habitats = [.. habitats];
+    }
+
+    /// <summary>Stable identifier used in data and saves, such as <c>"dragon"</c>.</summary>
+    public string Id { get; }
+
+    /// <summary>Display name of one member, such as "Dragon".</summary>
+    public string Name { get; }
+
+    /// <summary>Display name of several members, such as "Dragons".</summary>
+    public string PluralName { get; }
+
+    public KindCategory Category { get; }
+
+    /// <summary>The age at which members die of old age, rolled per individual.</summary>
+    public YearRange LifespanYears { get; }
+
+    /// <summary>The age at which a member counts as an adult and can act on its own.</summary>
+    public int AdultAgeYears { get; }
+
+    /// <summary>
+    /// Fighting power of one adult member, on a scale where an adult human
+    /// is 10. Combat compares sums of strength, so a dragon of 600 is a match
+    /// for about sixty armed humans.
+    /// </summary>
+    public int Strength { get; }
+
+    /// <summary>The goals members of this kind can have.</summary>
+    public IReadOnlyList<Goal> Goals { get; }
+
+    /// <summary>
+    /// Biomes where this kind likes to live: where peoples found settlements
+    /// and where monsters make lairs.
+    /// </summary>
+    public IReadOnlyList<Biome> Habitats { get; }
+
+    /// <summary>The values <paramref name="trait"/> can roll for members of this kind.</summary>
+    public TraitRange RangeOf(Trait trait) => _traitRanges[(int)trait];
+
+    public override string ToString() => Id;
+}
