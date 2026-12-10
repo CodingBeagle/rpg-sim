@@ -1,0 +1,41 @@
+using System.Text.Json.Serialization;
+using RpgSim.World.Kinds;
+using RpgSim.World.Regions;
+
+namespace RpgSim.Simulation.Kinds;
+
+// The shape of a kind definition file, as read by KindLoader. Everything is
+// nullable so a missing field gets the loader's own clear message instead of
+// a serializer error. Not part of the public API.
+
+internal sealed class KindFile
+{
+    public string? Id { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? PluralName { get; set; }
+
+    public KindCategory? Category { get; set; }
+
+    public RangeFile? LifespanYears { get; set; }
+
+    public int? AdultAgeYears { get; set; }
+
+    public int? Strength { get; set; }
+
+    public Dictionary<Trait, RangeFile>? Traits { get; set; }
+
+    public Goal[]? Goals { get; set; }
+
+    public Biome[]? Habitats { get; set; }
+
+    public NamePartsFile? SettlementNames { get; set; }
+}
+
+internal sealed record RangeFile(int Min, int Max);
+
+internal sealed record NamePartsFile(string[]? Starts, string[]? Ends);
+
+[JsonSerializable(typeof(KindFile))]
+internal sealed partial class KindFileJsonContext : JsonSerializerContext;

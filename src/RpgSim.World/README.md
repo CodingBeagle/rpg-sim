@@ -24,6 +24,13 @@ the renderer and the game layer read it.
   dragon): lifespan, strength, the range each personality `Trait` can roll
   in, the `Goal`s its members can have and the biomes it lives in. Kinds are
   data; `RpgSim.Simulation` loads them from JSON.
+- `Sites/Settlement`: a village or town of one people: population, food,
+  wealth and trade partners. Its people are numbers, not individuals.
+- `History/WorldState`: everything the world is at one moment: the map, the
+  date (`GameDate`, counted in months), the settlements and the `EventLog`.
+- `History/HistoryEvent` and its subtypes: the true, append-only record of
+  what happened. Every event lists the earlier events that caused it.
+  `HistoryText` turns events into sentences.
 - `Regions/RegionMapText`: writes a region map's biomes as text, one
   character per region. Used for snapshot tests and for reading a world in a
   terminal or a pull request diff.
