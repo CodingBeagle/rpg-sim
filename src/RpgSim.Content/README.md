@@ -6,7 +6,9 @@ Game projects run it at build time through `BuildContent.targets`.
 
 - To add an asset: put the file under `Assets/` and add a rule for it in
   `Builder/Builder.cs`.
-- Current assets: `Textures/terrain.png` (the terrain tileset, 16x16 tiles)
-  and `Maps/demo.txt` (the demo map, copied as plain text; the characters
+- Current assets: `Textures/terrain.png` (the terrain tileset, 16x16 tiles),
+  `Fonts/*.spritefont` (Body, BodyBold and Title, built from the Inter font
+  files next to them; Inter is under the SIL Open Font License, see
+  `Fonts/OFL.txt`) and `Maps/demo.txt` (the demo map, copied as plain text; the characters
   are listed in `RpgSim.World/TileMapText.cs`).
 - **Allowed to use MonoGame:** yes (`<AllowMonoGame>true</AllowMonoGame>`).

@@ -3,6 +3,7 @@ using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.WorldGeneration;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Legends;
 using RpgSim.World.Sites;
 
 namespace RpgSim.Simulation.Tests.History;
@@ -130,6 +131,22 @@ public sealed class HistorySimulationTests
             Assert.True(settlement.Food >= 0.0, $"{settlement} has negative food");
             Assert.True(settlement.Wealth is >= 0.0 and < 100_000.0, $"{settlement} has wealth {settlement.Wealth}");
         }
+    }
+
+    [Fact]
+    public void Seed_1_legends_have_a_page_per_settlement_and_every_link_works()
+    {
+        var world = _seedOneHistory.Value;
+        var legends = WorldLegends.Build(world);
+
+        Assert.All(world.Settlements, s => Assert.True(legends.Contains(LegendRef.ForSettlement(s.Id)), $"{s} has no page"));
+        Assert.All(
+            legends.Entries.SelectMany(e => e.Description.Concat(e.Timeline.Select(item => item.Text))).SelectMany(line => line.Spans),
+            span => Assert.True(span.Link is null || legends.Contains(span.Link.Value), $"{span.Link} has no page"));
+
+        int sitesInEvents = world.Events.All.Sum(e => e.Sites.Distinct().Count());
+        int settlementTimelineItems = legends.Entries.Where(e => e.Ref.Category == LegendCategory.Settlement).Sum(e => e.Timeline.Count);
+        Assert.Equal(sitesInEvents, settlementTimelineItems);
     }
 
     [Fact]

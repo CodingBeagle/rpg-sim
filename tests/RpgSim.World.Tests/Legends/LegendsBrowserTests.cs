@@ -1,0 +1,63 @@
+using RpgSim.World.History;
+using RpgSim.World.Kinds;
+using RpgSim.World.Legends;
+using RpgSim.World.Regions;
+using RpgSim.World.Sites;
+
+namespace RpgSim.World.Tests.Legends;
+
+public sealed class LegendsBrowserTests
+{
+    private static LegendsBrowser NewBrowser()
+    {
+        var humans = new EntityKind(
+            "human", "Human", "Humans", KindCategory.People, new YearRange(55, 80), 16, 10,
+            [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Grassland]);
+        var world = new WorldState(new RegionMap(8, 8));
+        world.AddSettlement(new Settlement(new SiteId(0), "Ashford", humans, new RegionPosition(2, 3), 120, GameDate.Start));
+        world.Events.Add(new SettlementFounded(world.Events.NextId, GameDate.Start, [], new SiteId(0), null, 120));
+        return new LegendsBrowser(WorldLegends.Build(world));
+    }
+
+    [Fact]
+    public void Starts_at_the_world_overview_with_nowhere_to_go_back_to()
+    {
+        var browser = NewBrowser();
+
+        Assert.Equal(LegendRef.World, browser.Current.Ref);
+        Assert.False(browser.CanGoBack);
+    }
+
+    [Fact]
+    public void Back_retraces_the_pages_opened()
+    {
+        var browser = NewBrowser();
+        var ashford = LegendRef.ForSettlement(new SiteId(0));
+        var humans = new LegendRef(LegendCategory.People, "human");
+
+        browser.Open(ashford);
+        browser.Open(humans);
+        browser.Open(humans);
+
+        Assert.Equal(humans, browser.Current.Ref);
+        browser.Back();
+        Assert.Equal(ashford, browser.Current.Ref);
+        browser.Back();
+        Assert.Equal(LegendRef.World, browser.Current.Ref);
+        Assert.False(browser.CanGoBack);
+        browser.Back();
+        Assert.Equal(LegendRef.World, browser.Current.Ref);
+    }
+
+    [Fact]
+    public void The_query_filters_the_list()
+    {
+        var browser = NewBrowser();
+
+        browser.Query = "ash";
+
+        Assert.Equal(["Ashford"], browser.Matches.Select(e => e.Title));
+        browser.Query = string.Empty;
+        Assert.Equal(3, browser.Matches.Count);
+    }
+}

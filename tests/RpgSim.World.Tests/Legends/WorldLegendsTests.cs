@@ -1,0 +1,103 @@
+using RpgSim.World.History;
+using RpgSim.World.Kinds;
+using RpgSim.World.Legends;
+using RpgSim.World.Regions;
+using RpgSim.World.Sites;
+
+namespace RpgSim.World.Tests.Legends;
+
+public sealed class WorldLegendsTests
+{
+    private static readonly EntityKind _humans = new(
+        "human", "Human", "Humans", KindCategory.People, new YearRange(55, 80), 16, 10,
+        [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Grassland]);
+
+    private static readonly LegendRef _ashford = LegendRef.ForSettlement(new SiteId(0));
+    private static readonly LegendRef _elmby = LegendRef.ForSettlement(new SiteId(1));
+
+    // Ashford founds Elmby, they trade, and Elmby starves and is abandoned.
+    private static WorldState SmallHistory()
+    {
+        var world = new WorldState(new RegionMap(8, 8));
+        world.AddSettlement(new Settlement(new SiteId(0), "Ashford", _humans, new RegionPosition(2, 3), 120, GameDate.Start));
+        world.AddSettlement(new Settlement(new SiteId(1), "Elmby", _humans, new RegionPosition(4, 3), 30, new GameDate(28)));
+        world.SettlementById(new SiteId(0)).AddTradePartner(new SiteId(1));
+        world.SettlementById(new SiteId(1)).AddTradePartner(new SiteId(0));
+        world.SettlementById(new SiteId(1)).IsAbandoned = true;
+
+        var log = world.Events;
+        log.Add(new SettlementFounded(log.NextId, GameDate.Start, [], new SiteId(0), null, 120));
+        log.Add(new SettlementFounded(log.NextId, new GameDate(28), [], new SiteId(1), new SiteId(0), 30));
+        log.Add(new TradeBegan(log.NextId, new GameDate(28), [new EventId(1)], new SiteId(0), new SiteId(1)));
+        log.Add(new FamineStruck(log.NextId, new GameDate(40), [], new SiteId(1), 4));
+        log.Add(new SettlementAbandoned(log.NextId, new GameDate(50), [], new SiteId(1)));
+        world.Date = new GameDate(60);
+        return world;
+    }
+
+    [Fact]
+    public void Entries_are_the_world_then_peoples_then_settlements_by_name()
+    {
+        var legends = WorldLegends.Build(SmallHistory());
+
+        Assert.Equal(["The World", "Humans", "Ashford", "Elmby"], legends.Entries.Select(e => e.Title));
+        Assert.Equal(LegendRef.World, legends.Entries[0].Ref);
+    }
+
+    [Fact]
+    public void A_settlement_timeline_holds_every_event_it_took_part_in()
+    {
+        var legends = WorldLegends.Build(SmallHistory());
+
+        Assert.Equal([0, 1, 2], legends.Get(_ashford).Timeline.Select(item => item.Event.Value));
+        Assert.Equal([1, 2, 3, 4], legends.Get(_elmby).Timeline.Select(item => item.Event.Value));
+    }
+
+    [Fact]
+    public void The_world_and_people_timelines_leave_out_trade()
+    {
+        var legends = WorldLegends.Build(SmallHistory());
+
+        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.World).Timeline.Select(item => item.Event.Value));
+        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.ForPeople(_humans)).Timeline.Select(item => item.Event.Value));
+    }
+
+    [Fact]
+    public void An_abandoned_settlement_is_marked_gone_and_says_when()
+    {
+        var elmby = WorldLegends.Build(SmallHistory()).Get(_elmby);
+
+        Assert.True(elmby.IsGone);
+        Assert.Equal("Human settlement, abandoned", elmby.Subtitle);
+        Assert.Contains(elmby.Description, line => line.PlainText == "Abandoned in year 5, month 3.");
+        Assert.Contains(elmby.Description, line => line.PlainText == "Founded in year 3, month 5 by 30 settlers from Ashford.");
+    }
+
+    [Fact]
+    public void Names_in_descriptions_and_timelines_link_to_their_entries()
+    {
+        var legends = WorldLegends.Build(SmallHistory());
+        var ashford = legends.Get(_ashford);
+
+        var trades = ashford.Description.Single(line => line.PlainText == "Once traded with Elmby.");
+        Assert.Contains(trades.Spans, span => span is { Text: "Elmby", Link: { } link } && link == _elmby);
+
+        var famine = legends.Get(_elmby).Timeline.Single(item => item.Event.Value == 3).Text;
+        Assert.Equal("Famine struck Elmby; 4 starved.", famine.PlainText);
+        Assert.Contains(famine.Spans, span => span.Link == _elmby);
+
+        Assert.All(
+            legends.Entries.SelectMany(e => e.Description.Concat(e.Timeline.Select(item => item.Text))).SelectMany(line => line.Spans),
+            span => Assert.True(span.Link is null || legends.Contains(span.Link.Value), $"{span.Link} has no entry"));
+    }
+
+    [Fact]
+    public void Search_matches_titles_ignoring_case()
+    {
+        var legends = WorldLegends.Build(SmallHistory());
+
+        Assert.Equal(["Ashford"], legends.Search("ASH").Select(e => e.Title));
+        Assert.Equal(legends.Entries, legends.Search("  "));
+        Assert.Empty(legends.Search("zzz"));
+    }
+}
