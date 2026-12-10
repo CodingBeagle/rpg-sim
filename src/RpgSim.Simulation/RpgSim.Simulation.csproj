@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Simulation: world generation and history. Plain C#, no MonoGame, so it
+    runs headless and is deterministic from a seed. See README.md.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
+  </ItemGroup>
+</Project>
