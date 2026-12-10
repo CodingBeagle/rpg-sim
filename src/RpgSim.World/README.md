@@ -31,6 +31,13 @@ the renderer and the game layer read it.
 - `History/HistoryEvent` and its subtypes: the true, append-only record of
   what happened. Every event lists the earlier events that caused it.
   `HistoryText` turns events into sentences.
+- `Legends/WorldLegends`: the legends of a world after history has run: a
+  `LegendEntry` for the world, each people and each settlement, with a
+  description and a timeline of every event it took part in. Names in the
+  text are `LinkedLine`s that link to other entries (`LegendRef`).
+  `LegendsBrowser` is the reader's place in them (open entry, back, search),
+  kept here so the viewer's behaviour is testable without a window.
+  `HistoryText.Sentence` writes each event as such a linked sentence.
 - `Regions/RegionMapText`: writes a region map's biomes as text, one
   character per region. Used for snapshot tests and for reading a world in a
   terminal or a pull request diff.
