@@ -79,8 +79,13 @@ tool cannot check:
 - Tests live in `tests/`, one project per module named `<Module>.Tests`, using
   xUnit v3.
 - Name tests as sentences: `Generated_map_is_the_same_for_the_same_seed`.
-- Test world data, generation and simulation rules with unit tests, and seeded
-  output with snapshot tests. Check rendering by running the game.
+- Test world data, generation and simulation rules with small, fast unit tests.
+  Run history on very short spans (months or a few years), never the full
+  history, and keep the suite lean.
+- Seeded output may have a short snapshot test (for example the seed-1 world
+  map, or ten years of history) to catch accidental changes to determinism.
+  Do not add full-history snapshots.
+- Check rendering by running the game.
 
 ## Pull requests
 
@@ -94,6 +99,11 @@ tool cannot check:
 ## Notes for AI agents
 
 - Read this file, then the `README.md` of each project you touch.
+- Before implementing a new feature or a change in behaviour, follow
+  [analyze-before-implementing](.claude/skills/analyze-before-implementing/SKILL.md):
+  trace the knock-on effects and ask the maintainer the design questions they
+  raise, instead of deciding them yourself. Only banal choices are yours to
+  make.
 - Run `dotnet format`, `dotnet build` and `dotnet test` before you finish. Do
   not silence a warning or analyzer rule to get a green build; fix the cause,
   or explain in the pull request why a suppression is right.
