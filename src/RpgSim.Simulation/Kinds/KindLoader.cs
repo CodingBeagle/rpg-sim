@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RpgSim.World.Kinds;
-using RpgSim.World.Regions;
 
 namespace RpgSim.Simulation.Kinds;
 
@@ -26,6 +25,10 @@ public static class KindLoader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+
+        // Source-generated metadata instead of reflection, so loading also
+        // works in trimmed or ahead-of-time compiled builds.
+        TypeInfoResolver = KindFileJsonContext.Default,
     };
 
     /// <summary>Loads the kinds bundled with the game, from <see cref="BundledKindsFolder"/>.</summary>
@@ -94,6 +97,16 @@ public static class KindLoader
                 Fail($"adultAgeYears ({adultAge}) must be at least 0 and below the shortest lifespan ({lifespan.Min}).");
             }
 
+            var category = Required(file.Category, "category");
+            NameParts? settlementNames = null;
+            if (category == KindCategory.People)
+            {
+                var names = Required(file.SettlementNames, "settlementNames (every people needs them)");
+                settlementNames = new NameParts(
+                    NonEmptyDistinct(names.Starts, "settlementNames.starts"),
+                    NonEmptyDistinct(names.Ends, "settlementNames.ends"));
+            }
+
             int strength = Required(file.Strength, "strength");
             if (strength <= 0)
             {
@@ -104,13 +117,14 @@ public static class KindLoader
                 id,
                 Required(file.Name, "name"),
                 Required(file.PluralName, "pluralName"),
-                Required(file.Category, "category"),
+                category,
                 new YearRange(lifespan.Min, lifespan.Max),
                 adultAge,
                 strength,
                 TraitRanges(Required(file.Traits, "traits")),
                 NonEmptyDistinct(file.Goals, "goals"),
-                NonEmptyDistinct(file.Habitats, "habitats"));
+                NonEmptyDistinct(file.Habitats, "habitats"),
+                settlementNames);
         }
 
         private TraitRange[] TraitRanges(Dictionary<Trait, RangeFile> traits)
@@ -167,31 +181,4 @@ public static class KindLoader
         [System.Diagnostics.CodeAnalysis.DoesNotReturn]
         private T Fail<T>(string problem) => throw new KindDefinitionException($"{sourceName}: {problem}");
     }
-
-    // The file's shape. Everything is nullable so a missing field gets our
-    // own clear message instead of a serializer error.
-    private sealed class KindFile
-    {
-        public string? Id { get; set; }
-
-        public string? Name { get; set; }
-
-        public string? PluralName { get; set; }
-
-        public KindCategory? Category { get; set; }
-
-        public RangeFile? LifespanYears { get; set; }
-
-        public int? AdultAgeYears { get; set; }
-
-        public int? Strength { get; set; }
-
-        public Dictionary<Trait, RangeFile>? Traits { get; set; }
-
-        public Goal[]? Goals { get; set; }
-
-        public Biome[]? Habitats { get; set; }
-    }
-
-    private sealed record RangeFile(int Min, int Max);
 }

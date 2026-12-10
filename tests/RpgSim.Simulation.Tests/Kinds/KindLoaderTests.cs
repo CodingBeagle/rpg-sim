@@ -71,6 +71,20 @@ public sealed class KindLoaderTests
     }
 
     [Fact]
+    public void A_people_needs_settlement_names()
+    {
+        string people = ValidKind.Replace("\"monster\"", "\"people\"", StringComparison.Ordinal);
+
+        var error = Assert.Throws<KindDefinitionException>(() => KindLoader.Parse(people, "wolf.json"));
+        Assert.Contains("settlementNames", error.Message, StringComparison.Ordinal);
+
+        string named = people.Replace(
+            "\"habitats\"", "\"settlementNames\": { \"starts\": [\"Den\"], \"ends\": [\"hold\"] },\n  \"habitats\"",
+            StringComparison.Ordinal);
+        Assert.Equal(["Den"], KindLoader.Parse(named, "wolf.json").SettlementNames!.Starts);
+    }
+
+    [Fact]
     public void Invalid_json_fails_with_the_file_name()
     {
         var error = Assert.Throws<KindDefinitionException>(() => KindLoader.Parse("{ \"id\": ", "bad.json"));

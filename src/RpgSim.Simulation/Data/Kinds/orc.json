@@ -15,5 +15,9 @@
     "loyalty": { "min": 30, "max": 95 }
   },
   "goals": ["survive", "gainWealth", "gainGlory", "protectHome", "takeRevenge"],
-  "habitats": ["tundra", "taiga", "mountain", "savanna", "desert"]
+  "habitats": ["tundra", "taiga", "mountain", "savanna", "desert"],
+  "settlementNames": {
+    "starts": ["Gor", "Grak", "Mor", "Ruk", "Skar", "Thrag", "Urz", "Vog", "Zug", "Krag", "Bul", "Dur"],
+    "ends": ["-Tash", "-Dum", "-Gul", "-Mok", "-Rok", "-Zar", "-Ghaz", "-Nak"]
+  }
 }

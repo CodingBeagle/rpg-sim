@@ -40,6 +40,18 @@ model. See the design document, Pillar 2, "History prototype specification".
   rules are in `Data/Kinds/README.md`). The JSON files are copied next to
   every program that references this project.
 
+- `History/HistorySimulation`: runs history. `Begin` generates the world and
+  founds each people's first settlements; `AdvanceMonth` runs one month
+  through the phases in a fixed order (so far only `SettlementPhase`);
+  `Run` does the whole history. The full plan is in the design document's
+  "History simulation design" tab.
+- `History/SettlementPhase`: each month every settlement harvests and eats
+  (`RegionFood`), grows or starves, earns from crafts and trade, and
+  sometimes sends settlers to found a new settlement
+  (`SettlementPlacement`, `SettlementFounding`). Each settlement rolls its
+  dice from its own stream (its id and the month), so one settlement's fate
+  never depends on another being added.
+
 ## Changing world generation
 
 `tests/RpgSim.Simulation.Tests/WorldGeneration/Snapshots/seed-1-prototype.txt`
@@ -47,3 +59,8 @@ holds the seed-1 world as text. Any change to generation, intended or not,
 fails that test. If it was intended, regenerate the file (write
 `RegionMapText.Format(RegionMapGenerator.Generate(1, WorldGenSettings.Prototype))`
 to it) and check the map diff in the pull request.
+
+`tests/RpgSim.Simulation.Tests/History/Snapshots/seed-1-prototype-history.txt`
+does the same for history: it is the whole seed-1 event log after 200 years,
+from `HistoryText.DescribeAll(HistorySimulation.Run(1,
+WorldGenSettings.Prototype, HistorySettings.Prototype, KindLoader.LoadBundled()))`.

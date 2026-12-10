@@ -16,6 +16,7 @@ fields below.
 | `strength` | Fighting power of one adult; an adult human is 10 | Above 0 |
 | `traits` | `{ "min", "max" }` for each of `aggression`, `greed`, `courage`, `ambition`, `sociability`, `loyalty` | All six; 0 ≤ min ≤ max ≤ 100 |
 | `goals` | Goals members can have: `survive`, `gainWealth`, `gainGlory`, `protectHome`, `takeRevenge` | At least one, no repeats |
+| `settlementNames` | `{ "starts": [...], "ends": [...] }`; a settlement name is one start joined to one end, such as "Ash" + "ford" | Required for `people`, ignored for monsters; both lists non-empty, no repeats |
 | `habitats` | Biomes the kind likes to live in: `ocean`, `glacier`, `tundra`, `taiga`, `grassland`, `forest`, `desert`, `savanna`, `jungle`, `mountain` | At least one, no repeats |
 
 Unknown fields are an error, so a typo cannot silently do nothing.
