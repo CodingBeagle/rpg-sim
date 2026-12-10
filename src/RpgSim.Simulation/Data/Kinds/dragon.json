@@ -1,0 +1,19 @@
+{
+  "id": "dragon",
+  "name": "Dragon",
+  "pluralName": "Dragons",
+  "category": "monster",
+  "lifespanYears": { "min": 400, "max": 900 },
+  "adultAgeYears": 50,
+  "strength": 600,
+  "traits": {
+    "aggression": { "min": 40, "max": 95 },
+    "greed": { "min": 70, "max": 100 },
+    "courage": { "min": 50, "max": 100 },
+    "ambition": { "min": 30, "max": 80 },
+    "sociability": { "min": 0, "max": 15 },
+    "loyalty": { "min": 0, "max": 30 }
+  },
+  "goals": ["survive", "gainWealth", "gainGlory", "takeRevenge"],
+  "habitats": ["mountain", "glacier", "desert"]
+}
