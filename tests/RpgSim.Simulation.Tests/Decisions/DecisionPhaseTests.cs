@@ -73,6 +73,7 @@ public sealed class DecisionPhaseTests
             world.NextFigureId, "Ann", _homeId, "Ashford", _humans, born, 1000 * GameDate.MonthsPerYear, new Personality(traits), Sex.Female)
         {
             Home = _homeId,
+            Position = world.SettlementById(_homeId).Position,
         };
         world.AddFigure(figure);
         world.SettlementById(_homeId).AddResident(figure.Id);

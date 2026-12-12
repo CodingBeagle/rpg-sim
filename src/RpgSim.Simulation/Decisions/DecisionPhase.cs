@@ -10,6 +10,8 @@ namespace RpgSim.Simulation.Decisions;
 /// its kind's actions offer, scores them by how well they serve its goals,
 /// picks the best (with a small random nudge so similar figures differ),
 /// records the decision with its reasons, and carries out one month of it.
+/// Carrying on the trip it is on earns a bonus, so figures see plans
+/// through; a trip whose destination is gone is dropped first.
 /// </summary>
 public static class DecisionPhase
 {
@@ -19,8 +21,17 @@ public static class DecisionPhase
     /// <summary>How many passed-over options a decision keeps.</summary>
     public const int AlternativesKept = 2;
 
-    /// <summary>How many reasons a decision keeps.</summary>
+    /// <summary>How many goal reasons a decision keeps.</summary>
     public const int ReasonsKept = 2;
+
+    /// <summary>How many of the strongest holding-back factors a decision keeps among its reasons.</summary>
+    public const int FactorsKept = 2;
+
+    /// <summary>Added to the score of carrying on the current trip.</summary>
+    public const double CommitmentBonus = 0.15;
+
+    /// <summary>The reason given for the commitment bonus.</summary>
+    public const string CommitmentReason = "already on the way";
 
     /// <summary>Runs one month of decisions, figure by figure in id order.</summary>
     public static void Run(WorldState world, SeededRandom random)
@@ -43,11 +54,13 @@ public static class DecisionPhase
         ArgumentNullException.ThrowIfNull(figure);
         ArgumentNullException.ThrowIfNull(dice);
 
+        DropTripIfPointless(world, figure);
         var context = new DecisionContext(world, figure, GoalWeights.For(figure), dice);
         var scored = figure.Kind.Actions
             .Select(ActionCatalog.Find)
             .OfType<FigureAction>()
             .SelectMany(action => action.Options(context))
+            .Select(option => CarriesOn(figure, option) ? option with { Commitment = CommitmentBonus } : option)
             .Select(option => (Option: option, Score: option.Score + (dice.NextDouble() * Nudge)))
             .ToList();
         if (scored.Count == 0)
@@ -74,18 +87,48 @@ public static class DecisionPhase
             .ToList();
 
         var decision = chosen.Option.Action.ToDecision(context, chosen.Option, Round(chosen.Score), alternatives, Reasons(chosen.Option));
-        figure.Decisions.Record(decision);
-        chosen.Option.Action.Perform(context, decision);
+        var logged = figure.Decisions.Record(decision);
+        chosen.Option.Action.Perform(context, decision, logged);
         return decision;
     }
 
-    // The goals that contributed most, such as "protect home (loyalty 82)".
-    private static List<string> Reasons(ActionOption option) =>
-        [.. option.Contributions
+    // Rethinking: a trip to a settlement that has been abandoned, or home to
+    // a home the figure no longer has, is given up before deciding.
+    private static void DropTripIfPointless(WorldState world, Figure figure)
+    {
+        if (figure.Journey is not { } journey)
+        {
+            return;
+        }
+
+        bool destinationGone = journey.Destination is { } destination && world.SettlementById(destination).IsAbandoned;
+        bool homeChanged = journey.Action == TravelledHome.ActionId && journey.Destination != figure.Home;
+        if (destinationGone || homeChanged)
+        {
+            figure.Journey = null;
+        }
+    }
+
+    private static bool CarriesOn(Figure figure, ActionOption option) =>
+        figure.Journey is { } journey && journey.Action == option.Action.Id && journey.Destination == option.Target;
+
+    // The goals that contributed most, such as "protect home (loyalty 82)",
+    // then the commitment bonus, then what held the choice back most.
+    private static List<string> Reasons(ActionOption option)
+    {
+        var goals = option.Contributions
             .Where(c => c.Value > 0.0)
             .OrderByDescending(c => c.Value)
             .Take(ReasonsKept)
-            .Select(c => $"{GoalWeights.Phrase(c.Goal.Goal)} ({c.Goal.Because})")];
+            .Select(c => $"{GoalWeights.Phrase(c.Goal.Goal)} ({c.Goal.Because})");
+        var commitment = option.Commitment > 0.0 ? [CommitmentReason] : Array.Empty<string>();
+        var holding = option.Factors
+            .Where(f => f.Factor < 1.0)
+            .OrderBy(f => f.Factor)
+            .Take(FactorsKept)
+            .Select(f => f.Because);
+        return [.. goals, .. commitment, .. holding];
+    }
 
     private static double Round(double score) => Math.Round(score * 100.0) / 100.0;
 }

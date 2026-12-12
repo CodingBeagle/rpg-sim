@@ -47,7 +47,26 @@ public sealed partial class WorldLegends
                 living.Text(", with no home.");
             }
 
+            if (figure.Home is not { } homeId || world.SettlementById(homeId).Position != figure.Position)
+            {
+                living.Text($" Now travelling, at {figure.Position}.");
+            }
+
             description.Add(living.Build());
+        }
+
+        if (figure.Wealth > 0.0)
+        {
+            description.Add(new LinkedLineBuilder().Text("Owns ").Number((int)Math.Round(figure.Wealth)).Text(" gold from trading.").Build());
+        }
+
+        if (figure.KnownSites.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text("Knows of ")
+                .List(figure.KnownSites, (text, site) => text.Link(world.SettlementById(site).Name, LegendRef.ForSettlement(site)))
+                .Text(".")
+                .Build());
         }
 
         var led = world.Events.All.OfType<BecameLeader>().Where(e => e.Figure == figure.Id).ToList();
@@ -78,8 +97,10 @@ public sealed partial class WorldLegends
         return new LegendEntry(target, figure.Name, subtitle, description, LifeOf(world, figure, TimelineOf(timelines, target)), !figure.IsAlive);
     }
 
-    // The figure's events and decisions in date order; in the same month,
-    // events come first (they happen before the month's decisions are made).
+    // The figure's events and decisions in date order. In the same month,
+    // events come first (they happen before the month's decisions are made),
+    // except those that came of one of the figure's decisions, such as an
+    // arrival, which follow it.
     private static List<LegendTimelineItem> LifeOf(WorldState world, Figure figure, List<LegendTimelineItem> events)
     {
         var decisions = figure.Decisions.Entries
@@ -93,12 +114,16 @@ public sealed partial class WorldLegends
         while (e < events.Count || d < decisions.Count)
         {
             bool takeEvent = d == decisions.Count
-                || (e < events.Count && !decisions[d].Date.IsBefore(events[e].Date));
+                || (e < events.Count && !decisions[d].Date.IsBefore(events[e].Date) && !FollowsDecision(world, figure, events[e], d));
             life.Add(takeEvent ? events[e++] : decisions[d++]);
         }
 
         return life;
     }
+
+    // Whether the event came of the figure's decision number 'index' or a later one.
+    private static bool FollowsDecision(WorldState world, Figure figure, LegendTimelineItem item, int index) =>
+        item.Event is { } id && world.Events[id].Decisions.Any(r => r.Figure == figure.Id && r.Index >= index);
 
     private static void AddLeadership(WorldState world, Settlement settlement, List<LinkedLine> description)
     {

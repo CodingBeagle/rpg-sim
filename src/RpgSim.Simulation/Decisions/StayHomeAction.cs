@@ -6,7 +6,7 @@ namespace RpgSim.Simulation.Decisions;
 /// <summary>
 /// Stay home for the month and look after one's own. It serves protecting
 /// home fully and keeps the figure safe. It is open to any figure with a
-/// home, and changes nothing.
+/// home who is there, and changes nothing.
 /// </summary>
 public sealed class StayHomeAction : FigureAction
 {
@@ -18,7 +18,7 @@ public sealed class StayHomeAction : FigureAction
     public override IEnumerable<ActionOption> Options(DecisionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Figure.Home is not { } home)
+        if (!Trips.IsAtHome(context) || context.Figure.Home is not { } home)
         {
             return [];
         }

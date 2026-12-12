@@ -18,7 +18,8 @@ fields below.
 | `goals` | Goals members can have: `survive`, `gainWealth`, `gainGlory`, `protectHome`, `takeRevenge` | At least one, no repeats |
 | `settlementNames` | `{ "starts": [...], "ends": [...] }`; a settlement name is one start joined to one end, such as "Ash" + "ford" | Required for `people`, ignored for monsters; both lists non-empty, no repeats |
 | `figureNames` | `{ "starts": [...], "maleEnds": [...], "femaleEnds": [...] }`; a figure's given name is one start joined to one end for its sex, such as "Ed" + "ric" | Required for every kind; all three lists non-empty, no repeats |
-| `actions` | `["rest", ...]`; the actions members can choose between each month. Known actions are in `src/RpgSim.Simulation/Decisions/ActionCatalog.cs`: `rest` (stay home) | Required; non-empty, no repeats, every id must be a known action |
+| `actions` | `["rest", ...]`; the actions members can choose between each month. Known actions are in `src/RpgSim.Simulation/Decisions/ActionCatalog.cs`: `rest` (stay home), `explore`, `visit` (trade in a known settlement), `move-home`, `go-home` | Required; non-empty, no repeats, every id must be a known action |
+| `travel` | `{ "regionsPerMonth": 2, "flies": false }`; how many regions a member covers in a month, and whether it flies (fliers go straight over sea, walkers keep to land) | Required; regionsPerMonth above 0 |
 | `habitats` | Biomes the kind likes to live in: `ocean`, `glacier`, `tundra`, `taiga`, `grassland`, `forest`, `desert`, `savanna`, `jungle`, `mountain` | At least one, no repeats |
 
 Unknown fields are an error, so a typo cannot silently do nothing.

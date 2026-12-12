@@ -34,12 +34,18 @@ the renderer and the game layer read it.
 - `Figures/Figure`: a named individual (leaders, notables and their
   families): sex, kind, personality (`Personality`, the six trait values),
   birth, lifespan, home and two-sided `Relationship`s (parent, child,
-  partner, friend). Ordinary people stay as numbers in their settlement.
+  partner, friend), plus what changes as it acts: the region it is in, its
+  gold, the settlements it knows of (`KnownSites`) and the trip it is on
+  (`Journey`: goal, route ahead, the decision that began it). Ordinary
+  people stay as numbers in their settlement.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
-  subtypes such as `StayedHome`), with score, the two next-best options and
-  the reasons. The same choice for the same reasons in consecutive months
-  extends one entry's span. Events can cite a decision by `DecisionRef`, and
+  subtypes such as `StayedHome`, and the `TravelDecision`s `Explored`,
+  `TravelledToTrade`, `TravelledToSettle` and `TravelledHome`, which record
+  the regions passed and settlements seen that month), with score, the two
+  next-best options and the reasons. The same choice for the same reasons in
+  consecutive months extends one entry's span; months on the road never
+  merge. Events can cite a decision by `DecisionRef`, and
   a decision can list the events that caused it. `DecisionText` writes them
   as sentences.
 - `Legends/WorldLegends`: the legends of a world after history has run: a

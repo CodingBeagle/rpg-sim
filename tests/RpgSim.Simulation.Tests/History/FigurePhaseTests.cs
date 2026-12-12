@@ -193,6 +193,7 @@ public sealed class FigurePhaseTests
         var figure = new Figure(world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", _humans, born, lifespanMonths, new Personality(traits), sex)
         {
             Home = _ashfordId,
+            Position = world.SettlementById(_ashfordId).Position,
         };
         world.AddFigure(figure);
         world.SettlementById(_ashfordId).AddResident(figure.Id);

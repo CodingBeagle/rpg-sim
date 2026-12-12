@@ -13,6 +13,7 @@ public sealed class WorldState
 {
     private readonly List<Settlement> _settlements = [];
     private readonly List<Figure> _figures = [];
+    private readonly Dictionary<RegionPosition, SiteId> _settlementAt = [];
 
     public WorldState(RegionMap map)
     {
@@ -46,8 +47,18 @@ public sealed class WorldState
                 $"Settlement id {settlement.Id} is out of order; the next id is {NextSiteId}.", nameof(settlement));
         }
 
+        if (_settlementAt.ContainsKey(settlement.Position))
+        {
+            throw new ArgumentException($"There is already a settlement at {settlement.Position}.", nameof(settlement));
+        }
+
         _settlements.Add(settlement);
+        _settlementAt.Add(settlement.Position, settlement.Id);
     }
+
+    /// <summary>The settlement in region <paramref name="position"/>, abandoned or not, or null if there is none. A region holds at most one.</summary>
+    public Settlement? SettlementAt(RegionPosition position) =>
+        _settlementAt.TryGetValue(position, out var id) ? _settlements[id.Value] : null;
 
     /// <summary>All figures who ever lived, the dead included, in id order.</summary>
     public IReadOnlyList<Figure> Figures => _figures;

@@ -120,6 +120,15 @@ public static class KindLoader
                 Fail($"actions lists '{action}', which is not an action. Known actions: {string.Join(", ", ActionCatalog.All.Select(a => a.Id))}.");
             }
 
+            var travelFile = Required(file.Travel, "travel");
+            int regionsPerMonth = Required(travelFile.RegionsPerMonth, "travel.regionsPerMonth");
+            if (regionsPerMonth <= 0)
+            {
+                Fail($"travel.regionsPerMonth must be above 0, but is {regionsPerMonth}.");
+            }
+
+            var travel = new KindTravel(regionsPerMonth, Required(travelFile.Flies, "travel.flies"));
+
             int strength = Required(file.Strength, "strength");
             if (strength <= 0)
             {
@@ -139,7 +148,8 @@ public static class KindLoader
                 NonEmptyDistinct(file.Habitats, "habitats"),
                 settlementNames,
                 figureNames,
-                actions);
+                actions,
+                travel);
         }
 
         private TraitRange[] TraitRanges(Dictionary<Trait, RangeFile> traits)
