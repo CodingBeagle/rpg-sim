@@ -1,6 +1,7 @@
 using System.Globalization;
 using RpgSim.World.History;
 using RpgSim.World.Legends;
+using RpgSim.World.Sites;
 
 namespace RpgSim.World.Decisions;
 
@@ -20,14 +21,54 @@ public static class DecisionText
         switch (entry.Decision)
         {
             case StayedHome d:
-                text.Text("Stayed home in ").Link(world.SettlementById(d.Home).Name, LegendRef.ForSettlement(d.Home));
+                text.Text("Stayed home in ").Site(world, d.Home).Text(entry.IsSpan ? $" (until {entry.Until})." : ".");
+                break;
+            case Explored d:
+                text.Text(d.SetOut ? "Set out to explore toward " : "Kept exploring toward ").Text($"{d.Goal}; ");
+                Road(text, d, world, arrived: d.End == d.Goal);
+                break;
+            case TravelledToTrade d:
+                Heading(text, world, d.SetOut, d.Destination, "Set out for ", " to trade; ", "Travelled on toward ");
+                Road(text, d, world, Arrived(d, d.Destination, world));
+                break;
+            case TravelledToSettle d:
+                Heading(text, world, d.SetOut, d.NewHome, "Set out to make a new home in ", "; ", "Travelled on toward a new home in ");
+                Road(text, d, world, Arrived(d, d.NewHome, world));
+                break;
+            case TravelledHome d:
+                Heading(text, world, d.SetOut, d.Home, "Turned for home to ", "; ", "Travelled on toward home in ");
+                Road(text, d, world, Arrived(d, d.Home, world));
                 break;
             default:
                 throw new ArgumentException($"No description for {entry.Decision.GetType().Name}.", nameof(entry));
         }
 
-        text.Text(entry.IsSpan ? $" (until {entry.Until})." : ".");
         return text.Build();
+    }
+
+    // The month's movement and sightings, such as "went through (3, 4), (4, 5); saw [Redford]; arrived."
+    private static void Road(LinkedLineBuilder text, TravelDecision d, WorldState world, bool arrived)
+    {
+        text.Text(d.Path.Count == 0 ? $"stayed at {d.From}" : $"went through {string.Join(", ", d.Path)}");
+        if (d.Seen.Count > 0)
+        {
+            text.Text("; saw ").List(d.Seen, (t, site) => t.Site(world, site));
+        }
+
+        text.Text(arrived ? "; arrived." : ".");
+    }
+
+    private static bool Arrived(TravelDecision d, SiteId site, WorldState world) =>
+        d.Path.Count > 0 && d.End == world.SettlementById(site).Position;
+
+    private static LinkedLineBuilder Site(this LinkedLineBuilder text, WorldState world, SiteId site) =>
+        text.Link(world.SettlementById(site).Name, LegendRef.ForSettlement(site));
+
+    // "Set out for [Redford] to trade; " in the first month, "Travelled on toward [Redford]; " after.
+    private static void Heading(
+        LinkedLineBuilder text, WorldState world, bool setOut, SiteId site, string setOutText, string setOutAfter, string onwardText)
+    {
+        text.Text(setOut ? setOutText : onwardText).Site(world, site).Text(setOut ? setOutAfter : "; ");
     }
 
     /// <summary>
@@ -67,7 +108,11 @@ public static class DecisionText
         (option.Action, option.Target) switch
         {
             (StayedHome.ActionId, _) => text.Text("staying home"),
-            (_, { } site) => text.Text(option.Action + " ").Link(world.SettlementById(site).Name, LegendRef.ForSettlement(site)),
+            (TravelledHome.ActionId, _) => text.Text("heading home"),
+            (Explored.ActionId, _) => text.Text("exploring"),
+            (TravelledToTrade.ActionId, { } site) => text.Text("trading in ").Site(world, site),
+            (TravelledToSettle.ActionId, { } site) => text.Text("moving to ").Site(world, site),
+            (_, { } site) => text.Text(option.Action + " ").Site(world, site),
             _ => text.Text(option.Action),
         };
 

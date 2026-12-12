@@ -99,7 +99,9 @@ public static class FigureCreation
         var figure = new Figure(world.NextFigureId, givenName, settlement.Id, settlement.Name, kind, born, lifespanMonths, personality, sex)
         {
             Home = settlement.Id,
+            Position = settlement.Position,
         };
+        figure.Learn(settlement.Id);
         world.AddFigure(figure);
         settlement.AddResident(figure.Id);
         return figure;

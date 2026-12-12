@@ -57,6 +57,16 @@ Figures decide with utility AI: list the actions open to them, give each a score
 
 **Commitment.** Once a figure picks an action, it keeps at it until the action is done or something forces a rethink: being wounded, the target vanishing, a threat appearing nearby, or a yearly reconsideration. Without this, figures would dither from month to month.
 
+**Trips, as built in step 7.** A figure is always in some region, and travels its kind's `regionsPerMonth` along a route: walkers keep to land, fliers go straight. It knows of its home, its home's trade partners, and every settlement it has seen within one region of its way. The actions are:
+
+- *Stay home* (`rest`): only at home. Serves protecting home fully and surviving by half.
+- *Explore*: from home, toward a random land region one and a half to three months away. Serves glory (0.6) and wealth (0.2).
+- *Visit* (`visit`): travel to a known settlement of one's own people to trade. Serves wealth fully. On arrival the figure earns 1% of that settlement's wealth, and its home earns as much.
+- *Move home*: only figures without a partner. A richer settlement (wealth per head) serves wealth, a bigger one serves glory, by how much better it is than home; loyalty holds it back. A figure with no home may settle anywhere it knows.
+- *Go home*: open whenever the figure is away. Scores like staying home.
+
+What holds a figure back from setting out from home: a partner (×0.5), young children (×0.5), and having just come back (from ×0 to full over twelve months). Distance divides a destination's score by 1 + months away ÷ 6. Leaders and figures past three quarters of their kind's shortest lifespan never set out, but can come home. A trip is one goal and the way back: while outbound, a figure may switch to a settlement it has just seen; once it arrives, it heads home. Carrying on the current trip earns +0.15. A trip to a settlement that has been abandoned, or home to a home the figure no longer has, is given up. Figures at home when their settlement is abandoned move with the others at once; those away just have a new home to return to. These numbers are first guesses, to be tuned.
+
 **Every decision is explainable.** The chosen action and the next best two are stored with their scores, the goals and traits that drove it, and (from step 8) the facts they relied on, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The viewer will show this text.
 
 Utility AI suits this game better than the alternatives. Behaviour trees are close to scripting. GOAP planners are good at long plans but heavier to build and harder to read. If we later need multi-step plans (gather a warband, then attack), a small planner can sit under a single utility action.
@@ -172,7 +182,7 @@ Nothing here is scripted: each link happens only if the figures' goals, personal
 
 ## How this maps onto the build steps
 
-Steps 1 to 6 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, and figures. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 7 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
+Steps 1 to 7 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, and decisions with travel. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 8 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
 
 | Step | Adds | Story progress |
 | --- | --- | --- |

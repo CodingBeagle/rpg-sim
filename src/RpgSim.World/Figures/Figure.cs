@@ -1,6 +1,7 @@
 using RpgSim.World.Decisions;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.Figures;
@@ -9,12 +10,13 @@ namespace RpgSim.World.Figures;
 /// A named individual simulated in full: settlement leaders, notables and
 /// their families now, and adventurers and monsters in later steps. Ordinary
 /// people are not figures; they are population numbers in a settlement.
-/// The simulation changes a figure's home, death and relationships; the
-/// rest is fixed at birth.
+/// The simulation changes a figure's home, whereabouts, purse, knowledge,
+/// death and relationships; the rest is fixed at birth.
 /// </summary>
 public sealed class Figure
 {
     private readonly List<Relationship> _relationships = [];
+    private readonly List<SiteId> _knownSites = [];
 
     /// <param name="id">The figure's id, the next free one in the world.</param>
     /// <param name="givenName">The figure's own name, such as "Edda".</param>
@@ -81,6 +83,43 @@ public sealed class Figure
 
     /// <summary>The settlement the figure lives in, or null if it has none.</summary>
     public SiteId? Home { get; set; }
+
+    /// <summary>The region the figure is in.</summary>
+    public RegionPosition Position { get; set; }
+
+    /// <summary>Gold the figure owns, earned on trading trips.</summary>
+    public double Wealth { get; set; }
+
+    /// <summary>
+    /// The trip the figure is on, or null while it is at home or has nowhere
+    /// to go. Cleared when it arrives or gives the trip up.
+    /// </summary>
+    public Journey? Journey { get; set; }
+
+    /// <summary>
+    /// When the figure last came home from a trip, or null if it never went
+    /// on one. A figure just back is in no hurry to set out again.
+    /// </summary>
+    public GameDate? CameHome { get; set; }
+
+    /// <summary>
+    /// Settlements the figure knows of by its own experience, in the order it
+    /// learned of them: where it was born and lived, and what it saw on its
+    /// travels. Its home's trade partners are known too, through its home.
+    /// </summary>
+    public IReadOnlyList<SiteId> KnownSites => _knownSites;
+
+    /// <summary>Adds <paramref name="site"/> to what the figure knows. Returns whether it was new.</summary>
+    public bool Learn(SiteId site)
+    {
+        if (_knownSites.Contains(site))
+        {
+            return false;
+        }
+
+        _knownSites.Add(site);
+        return true;
+    }
 
     /// <summary>Every choice the figure made, with its reasons, oldest first.</summary>
     public DecisionLog Decisions { get; } = new();

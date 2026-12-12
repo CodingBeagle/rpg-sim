@@ -69,11 +69,22 @@ model. See the history prototype specification in
   `ActionCatalog`, allowed per kind in its JSON), picks the best with a small
   random nudge, records the typed decision with its reasons in the figure's
   decision log, and carries out one month of it. `GoalWeights` turns
-  personality into how much the figure wants each goal. So far the only
-  action is `StayHomeAction`. To add an action: write a `FigureAction`
-  subclass and its `FigureDecision` record (in `RpgSim.World/Decisions`,
-  with a sentence in `DecisionText`), add it to `ActionCatalog`, and list
-  its id in the kinds that may take it.
+  personality into how much the figure wants each goal. An option's score
+  is its goal contributions times its `ScoreFactor`s (distance, family at
+  home, just back from a trip), plus a commitment bonus for carrying on the
+  current trip. Actions: `StayHomeAction` (`rest`), and the `TravelAction`s
+  `ExploreAction`, `VisitAction` (trade, paying the figure and its home),
+  `MoveHomeAction` and `GoHomeAction`. `Trips` holds the rules they share:
+  who may travel (not leaders, not the old), what holds a figure back, which
+  settlements it knows of and what it sees on the way. To add an action:
+  write a `FigureAction` subclass (a `TravelAction` if it moves the figure)
+  and its `FigureDecision` record (in `RpgSim.World/Decisions`, with a
+  sentence in `DecisionText`), add it to `ActionCatalog`, and list its id in
+  the kinds that may take it.
+
+- `Travel/TravelMap`: routes between regions. Walkers keep to land and go
+  around the sea (shortest in steps, keeping close to the straight line);
+  fliers go straight. Built once per map.
 
 ## Changing world generation
 

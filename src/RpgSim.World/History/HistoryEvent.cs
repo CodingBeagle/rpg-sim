@@ -1,3 +1,4 @@
+using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.Sites;
 
@@ -21,6 +22,12 @@ public abstract record HistoryEvent(EventId Id, GameDate Date, IReadOnlyList<Eve
 
     /// <summary>The figures this event involves, for building a figure's life story. Empty for most settlement events.</summary>
     public virtual IEnumerable<FigureId> Figures => [];
+
+    /// <summary>
+    /// Figures' decisions that led to this event, such as the choice to set
+    /// out on the trip that ended in an arrival. Empty when no choice did.
+    /// </summary>
+    public IReadOnlyList<DecisionRef> Decisions { get; init; } = [];
 }
 
 /// <summary>

@@ -102,12 +102,39 @@ public sealed record FigureBorn(
     public override IEnumerable<FigureId> Figures => [Figure, Mother, Father];
 }
 
-/// <summary>A figure left <c>From</c> to live in <c>To</c>, or to wander with no home when <c>To</c> is null.</summary>
+/// <summary>
+/// A figure left <c>From</c> to live in <c>To</c>, or to wander with no home
+/// when <c>To</c> is null. <c>From</c> is null when a homeless figure
+/// settled down.
+/// </summary>
 public sealed record FigureMoved(
-    EventId Id, GameDate Date, IReadOnlyList<EventId> Causes, FigureId Figure, SiteId From, SiteId? To)
+    EventId Id, GameDate Date, IReadOnlyList<EventId> Causes, FigureId Figure, SiteId? From, SiteId? To)
     : HistoryEvent(Id, Date, Causes)
 {
-    public override IEnumerable<SiteId> Sites => To is { } to ? [From, to] : [From];
+    public override IEnumerable<SiteId> Sites => new[] { From, To }.OfType<SiteId>();
+
+    public override IEnumerable<FigureId> Figures => [Figure];
+}
+
+/// <summary>
+/// A figure on a trading trip arrived in <c>Settlement</c> and traded,
+/// earning <c>Gold</c> for itself and as much for its <c>Home</c>, if it has one.
+/// </summary>
+public sealed record FigureTraded(
+    EventId Id, GameDate Date, IReadOnlyList<EventId> Causes, FigureId Figure, SiteId Settlement, SiteId? Home, double Gold)
+    : HistoryEvent(Id, Date, Causes)
+{
+    public override IEnumerable<SiteId> Sites => Home is { } home ? [Settlement, home] : [Settlement];
+
+    public override IEnumerable<FigureId> Figures => [Figure];
+}
+
+/// <summary>A figure came back to its <c>Home</c> from a trip.</summary>
+public sealed record FigureReturned(
+    EventId Id, GameDate Date, IReadOnlyList<EventId> Causes, FigureId Figure, SiteId Home)
+    : HistoryEvent(Id, Date, Causes)
+{
+    public override IEnumerable<SiteId> Sites => [Home];
 
     public override IEnumerable<FigureId> Figures => [Figure];
 }
