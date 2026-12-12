@@ -49,8 +49,8 @@ public sealed class WorldLegendsTests
     {
         var legends = WorldLegends.Build(SmallHistory());
 
-        Assert.Equal([0, 1, 2], legends.Get(_ashford).Timeline.Select(item => item.Event.Value));
-        Assert.Equal([1, 2, 3, 4], legends.Get(_elmby).Timeline.Select(item => item.Event.Value));
+        Assert.Equal([0, 1, 2], legends.Get(_ashford).Timeline.Select(item => item.Event!.Value.Value));
+        Assert.Equal([1, 2, 3, 4], legends.Get(_elmby).Timeline.Select(item => item.Event!.Value.Value));
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class WorldLegendsTests
     {
         var legends = WorldLegends.Build(SmallHistory());
 
-        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.World).Timeline.Select(item => item.Event.Value));
-        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.ForPeople(_humans)).Timeline.Select(item => item.Event.Value));
+        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.World).Timeline.Select(item => item.Event!.Value.Value));
+        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.ForPeople(_humans)).Timeline.Select(item => item.Event!.Value.Value));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class WorldLegendsTests
         var trades = ashford.Description.Single(line => line.PlainText == "Once traded with Elmby.");
         Assert.Contains(trades.Spans, span => span is { Text: "Elmby", Link: { } link } && link == _elmby);
 
-        var famine = legends.Get(_elmby).Timeline.Single(item => item.Event.Value == 3).Text;
+        var famine = legends.Get(_elmby).Timeline.Single(item => item.Event == new EventId(3)).Text;
         Assert.Equal("Famine struck Elmby; 4 starved.", famine.PlainText);
         Assert.Contains(famine.Spans, span => span.Link == _elmby);
 

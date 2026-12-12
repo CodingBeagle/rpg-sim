@@ -51,9 +51,13 @@ Figures decide with utility AI: list the actions open to them, give each a score
 - *How much the action serves the goal*, using what the figure believes. A raid on a village believed to hold 4,000 gold serves gain wealth a lot.
 - *Whether it is worth the risk and the distance.* Each action has a believed chance of success, judged from the figure's own strength against the target's believed strength. Courage sets how much risk is acceptable. Distance lowers the score.
 
+**Every month, every adult decides, and every decision is kept (decided 2026-12-12).** Each living adult figure makes one decision per month, which covers that month's movement. Decisions live in the figure's own **decision log**, separate from the world event log: a trip is not one summary line but the decision made each month along the way. When a figure makes the same choice for the same reasons as the month before, the log extends the last entry's span instead of adding a new one ("Stayed home, year 12 month 3 to year 15 month 8"), so long quiet stretches stay one entry. A decision can list the events that caused it (the killing behind a grudge), and events can cite the decision that led to them, so causal chains run through decisions.
+
+**Actions are extendable.** Each action is its own class with one shape: which options it offers a figure this month (its targets), a score per option built from goal contributions with readable reasons, and what one month of it does. Each kind lists in its JSON the actions its members may take. Adding an action means one new class and adding its id to the kinds that may use it. Decisions are typed records, one type per action, each with its own sentence in the legends.
+
 **Commitment.** Once a figure picks an action, it keeps at it until the action is done or something forces a rethink: being wounded, the target vanishing, a threat appearing nearby, or a yearly reconsideration. Without this, figures would dither from month to month.
 
-**Every decision is explainable.** The chosen action and the next best two are stored with their scores and the facts they relied on, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The viewer will show this text.
+**Every decision is explainable.** The chosen action and the next best two are stored with their scores, the goals and traits that drove it, and (from step 8) the facts they relied on, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The viewer will show this text.
 
 Utility AI suits this game better than the alternatives. Behaviour trees are close to scripting. GOAP planners are good at long plans but heavier to build and harder to read. If we later need multi-step plans (gather a warband, then attack), a small planner can sit under a single utility action.
 
@@ -153,6 +157,19 @@ This is one way the reference story could come out of the rules. The names and y
 
 Edda's grudge also opens other branches: had she been bold, she might have hunted Vyrnax herself, and her children inherit a weaker form of the grudge (see Open questions).
 
+## Target scenario: a revenge hunt
+
+A second story the rules must be able to produce, agreed with Kasper on 2026-12-12. It exercises grudges, knowledge, travel decisions, meeting and combat together.
+
+1. **The grudge.** Figure B kills A's brother. The killing is an event; A gains a grudge against B that cites it. The take revenge goal gets weight from the grudge, scaled by A's aggression, loyalty and courage.
+2. **The choice.** Each month A scores a "hunt B" option against everything else. A revenge-minded figure picks it, and the decision is logged with its reasons, citing the grudge's event.
+3. **The search.** A heads for where it *believes* B is, from news and rumours (step 8). Every month on the road is its own logged decision: press on, follow a fresher rumour, ask around in a town, or give up and go home. If B has moved, A's belief is stale and the hunt goes on.
+4. **The meeting.** Figures are tracked per region. When A and B are in the same region in the same month, A's hunt resolves into a fight.
+5. **The fight.** Abstract combat (step 9) leaves one of them killed, wounded or fled. The fight event cites A's decision, so the legends can follow the chain: killed, because of the hunt, because of the grudge, because of the brother's death.
+6. **The echo.** If B dies, B's family may now hold a grudge against A.
+
+Nothing here is scripted: each link happens only if the figures' goals, personalities, knowledge and positions make it happen.
+
 ## How this maps onto the build steps
 
 Steps 1 to 6 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, and figures. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 7 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
@@ -161,7 +178,7 @@ Steps 1 to 6 are done: random numbers and noise, the region map, the map view, k
 | --- | --- | --- |
 | 5 | Calendar and monthly loop, event log with causes, sites and settlements (placement, food, growth, trade, founding), determinism snapshot | Goldmere exists, grows rich and trades |
 | 6 | Figures: birth, ageing, death, names, rolled traits, families, leaders, figures emerging from populations | Grukh and Edda can exist |
-| 7 | Utility AI with decision records, travel between regions, explore, visit, go home | Figures wander and discover places |
+| 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places |
 | 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows |
 | 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere |
 | 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax |

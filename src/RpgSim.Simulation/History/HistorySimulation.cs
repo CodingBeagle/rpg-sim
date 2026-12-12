@@ -1,3 +1,4 @@
+using RpgSim.Simulation.Decisions;
 using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.Randomness;
 using RpgSim.Simulation.WorldGeneration;
@@ -67,6 +68,7 @@ public sealed class HistorySimulation
     {
         SettlementPhase.Run(World, _random.Fork("settlements"));
         FigurePhase.Run(World, _random.Fork("figures"));
+        DecisionPhase.Run(World, _random.Fork("decisions"));
         World.Date = World.Date.Next();
     }
 

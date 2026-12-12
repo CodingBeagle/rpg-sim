@@ -43,7 +43,8 @@ model. See the history prototype specification in
 
 - `History/HistorySimulation`: runs history. `Begin` generates the world and
   founds each people's first settlements; `AdvanceMonth` runs one month
-  through the phases in a fixed order (`SettlementPhase`, then `FigurePhase`);
+  through the phases in a fixed order (`SettlementPhase`, `FigurePhase`,
+  then `DecisionPhase`);
   `Run` does the whole history. The full plan is in
   [History simulation](../../docs/design/history-simulation.md).
 - `History/SettlementPhase`: each month every settlement harvests and eats
@@ -62,6 +63,17 @@ model. See the history prototype specification in
   up (male and female only, at a rate set by their sociability) and have
   children. `FigureCreation` rolls new figures' sex, name, lifespan and
   personality; children inherit their parents' average traits.
+
+- `Decisions/DecisionPhase`: every month each living adult figure scores
+  the options its kind's actions offer (`FigureAction` subclasses, listed in
+  `ActionCatalog`, allowed per kind in its JSON), picks the best with a small
+  random nudge, records the typed decision with its reasons in the figure's
+  decision log, and carries out one month of it. `GoalWeights` turns
+  personality into how much the figure wants each goal. So far the only
+  action is `StayHomeAction`. To add an action: write a `FigureAction`
+  subclass and its `FigureDecision` record (in `RpgSim.World/Decisions`,
+  with a sentence in `DecisionText`), add it to `ActionCatalog`, and list
+  its id in the kinds that may take it.
 
 ## Changing world generation
 

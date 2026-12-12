@@ -1,3 +1,4 @@
+using RpgSim.World.Decisions;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
 using RpgSim.World.Sites;
@@ -80,6 +81,9 @@ public sealed class Figure
 
     /// <summary>The settlement the figure lives in, or null if it has none.</summary>
     public SiteId? Home { get; set; }
+
+    /// <summary>Every choice the figure made, with its reasons, oldest first.</summary>
+    public DecisionLog Decisions { get; } = new();
 
     /// <summary>Every tie to another figure, in the order they formed.</summary>
     public IReadOnlyList<Relationship> Relationships => _relationships;

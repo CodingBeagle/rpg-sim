@@ -16,6 +16,7 @@
   },
   "goals": ["survive", "gainWealth", "gainGlory", "takeRevenge"],
   "habitats": ["mountain", "glacier", "desert"],
+  "actions": ["rest"],
   "figureNames": {
     "starts": ["Vyr", "Ska", "Mor", "Ith", "Zal", "Kor", "Thar", "Ux"],
     "maleEnds": ["nax", "goth", "rion", "drim"],

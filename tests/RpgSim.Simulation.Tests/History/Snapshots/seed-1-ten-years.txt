@@ -50,3 +50,29 @@
 #49 year 10, month 1: Wenric of Hollowham and Sigwin of Hollowham became close friends.
 #50 year 10, month 3: Dormund of Elmham, a male human aged 18, rose to prominence in Elmham.
 #51 year 10, month 6: Celbert of Ironmere, a male human aged 24, rose to prominence in Ironmere.
+
+Decisions:
+figure 0 year 1, month 1: Stayed home in Wolfby (until year 10, month 12). Chosen (0.91): protect home (loyalty 71), survive (always).
+figure 1 year 1, month 1: Stayed home in Hollowham (until year 10, month 12). Chosen (0.59): protect home (loyalty 42), survive (always).
+figure 2 year 1, month 1: Stayed home in Ironmere (until year 10, month 12). Chosen (0.78): protect home (loyalty 60), survive (always).
+figure 3 year 1, month 1: Stayed home in Elmham (until year 10, month 12). Chosen (1.01): protect home (loyalty 81), survive (always).
+figure 4 year 1, month 1: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.78): protect home (loyalty 61), survive (always).
+figure 5 year 1, month 1: Stayed home in Mor-Nak (until year 10, month 12). Chosen (0.98): protect home (loyalty 82), survive (always).
+figure 6 year 1, month 1: Stayed home in Skar-Zar (until year 10, month 12). Chosen (0.50): protect home (loyalty 34), survive (always).
+figure 7 year 1, month 1: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.91): protect home (loyalty 74), survive (always).
+figure 8 year 1, month 7: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.79): protect home (loyalty 63), survive (always).
+figure 9 year 1, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (0.56): protect home (loyalty 41), survive (always).
+figure 10 year 1, month 10: Stayed home in Hollowham (until year 10, month 12). Chosen (0.38): protect home (loyalty 23), survive (always).
+figure 11 year 1, month 11: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.56): protect home (loyalty 37), survive (always).
+figure 12 year 2, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (1.10): protect home (loyalty 90), survive (always).
+figure 13 year 3, month 5: Stayed home in Ironmere (until year 10, month 12). Chosen (0.45): protect home (loyalty 30), survive (always).
+figure 14 year 3, month 6: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.53): protect home (loyalty 34), survive (always).
+figure 15 year 6, month 11: Stayed home in Wolfby (until year 10, month 12). Chosen (0.89): protect home (loyalty 72), survive (always).
+figure 16 year 7, month 10: Stayed home in Hollowham (until year 10, month 12). Chosen (0.50): protect home (loyalty 32), survive (always).
+figure 18 year 8, month 8: Stayed home in Wolfby (until year 10, month 12). Chosen (0.68): protect home (loyalty 52), survive (always).
+figure 19 year 8, month 9: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.73): protect home (loyalty 54), survive (always).
+figure 20 year 8, month 12: Stayed home in Mor-Nak (until year 10, month 12). Chosen (1.03): protect home (loyalty 84), survive (always).
+figure 21 year 9, month 9: Stayed home in Elmham (until year 10, month 12). Chosen (0.54): protect home (loyalty 39), survive (always).
+figure 22 year 9, month 12: Stayed home in Mor-Gul (until year 10, month 12). Chosen (1.00): protect home (loyalty 84), survive (always).
+figure 23 year 10, month 3: Stayed home in Elmham (until year 10, month 12). Chosen (0.60): protect home (loyalty 45), survive (always).
+figure 24 year 10, month 6: Stayed home in Ironmere (until year 10, month 12). Chosen (0.56): protect home (loyalty 36), survive (always).
