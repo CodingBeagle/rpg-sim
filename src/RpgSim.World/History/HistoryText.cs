@@ -1,4 +1,5 @@
 using System.Globalization;
+using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.Legends;
 using RpgSim.World.Sites;
@@ -28,11 +29,16 @@ public static class HistoryText
         return string.Create(CultureInfo.InvariantCulture, $"{historyEvent.Id} {historyEvent.Date}: {what}{causes}");
     }
 
-    /// <summary>Every event in the log, one line each, oldest first.</summary>
+    /// <summary>
+    /// Every event in the log, one line each, oldest first; then every
+    /// figure's decisions, figure by figure, each oldest first.
+    /// </summary>
     public static string DescribeAll(WorldState world)
     {
         ArgumentNullException.ThrowIfNull(world);
-        return string.Concat(world.Events.All.Select(e => Describe(e, world) + "\n"));
+        string events = string.Concat(world.Events.All.Select(e => Describe(e, world) + "\n"));
+        var decisions = world.Figures.SelectMany(f => f.Decisions.Entries).Select(entry => DecisionText.Describe(entry, world) + "\n").ToList();
+        return decisions.Count == 0 ? events : events + "\nDecisions:\n" + string.Concat(decisions);
     }
 
     /// <summary>
