@@ -25,7 +25,8 @@ public sealed class EntityKind
         IReadOnlyList<Goal> goals,
         IReadOnlyList<Biome> habitats,
         NameParts? settlementNames = null,
-        FigureNameParts? figureNames = null)
+        FigureNameParts? figureNames = null,
+        IReadOnlyList<string>? actions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -50,6 +51,7 @@ public sealed class EntityKind
         Habitats = [.. habitats];
         SettlementNames = settlementNames;
         FigureNames = figureNames;
+        Actions = actions is null ? [] : [.. actions];
     }
 
     /// <summary>Stable identifier used in data and saves, such as <c>"dragon"</c>.</summary>
@@ -90,6 +92,12 @@ public sealed class EntityKind
 
     /// <summary>Parts for naming individual members. Kinds loaded from files always have them.</summary>
     public FigureNameParts? FigureNames { get; }
+
+    /// <summary>
+    /// The ids of the actions members of this kind can choose between each
+    /// month, such as <c>"rest"</c>. The simulation defines what each does.
+    /// </summary>
+    public IReadOnlyList<string> Actions { get; }
 
     /// <summary>The values <paramref name="trait"/> can roll for members of this kind.</summary>
     public TraitRange RangeOf(Trait trait) => _traitRanges[(int)trait];

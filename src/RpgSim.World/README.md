@@ -36,6 +36,12 @@ the renderer and the game layer read it.
   birth, lifespan, home and two-sided `Relationship`s (parent, child,
   partner, friend). Ordinary people stay as numbers in their settlement.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
+- `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
+  subtypes such as `StayedHome`), with score, the two next-best options and
+  the reasons. The same choice for the same reasons in consecutive months
+  extends one entry's span. Events can cite a decision by `DecisionRef`, and
+  a decision can list the events that caused it. `DecisionText` writes them
+  as sentences.
 - `Legends/WorldLegends`: the legends of a world after history has run: a
   `LegendEntry` for the world, each people, each settlement and each figure, with a
   description and a timeline of every event it took part in. Names in the

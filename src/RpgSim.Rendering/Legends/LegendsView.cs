@@ -31,6 +31,7 @@ public sealed class LegendsView : IDisposable
     private static readonly Color _rowSelected = new(55, 62, 82);
     private static readonly Color _text = new(230, 225, 211);
     private static readonly Color _muted = new(140, 138, 128);
+    private static readonly Color _decision = new(190, 186, 172);
     private static readonly Color _gone = new(110, 108, 102);
     private static readonly Color _accent = new(217, 179, 106);
     private static readonly Color _link = new(127, 178, 229);
@@ -352,7 +353,14 @@ public sealed class LegendsView : IDisposable
         foreach (var item in entry.Timeline)
         {
             _page.Add(new PageText(DateText(item.Date), _fonts.Body, _muted, new Rectangle(0, y, dateColumn, _fonts.Body.LineSpacing), null));
-            y += AddLinked(item.Text, dateColumn, y, width - dateColumn, _text, entry.Ref) + TimelineGap;
+            // A decision reads quieter than an event, with why it was made underneath.
+            y += AddLinked(item.Text, dateColumn, y, width - dateColumn, item.IsDecision ? _decision : _text, entry.Ref);
+            if (item.Detail is { } detail)
+            {
+                y += AddLinked(detail, dateColumn + 16, y, width - dateColumn - 16, _muted, entry.Ref);
+            }
+
+            y += TimelineGap;
         }
 
         _pageHeight = y + Padding;

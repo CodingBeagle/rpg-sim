@@ -25,6 +25,7 @@ public sealed class KindLoaderTests
           },
           "goals": ["survive", "protectHome"],
           "habitats": ["forest", "taiga"],
+          "actions": ["rest"],
           "figureNames": { "starts": ["Gr"], "maleEnds": ["ar"], "femaleEnds": ["ey"] }
         }
         """;
@@ -60,6 +61,7 @@ public sealed class KindLoaderTests
     [InlineData("[\"forest\", \"taiga\"]", "[\"forest\", \"forest\"]", "habitats lists the same value twice")]
     [InlineData("\"strength\": 6,", "\"strength\": 6, \"strenght\": 7,", "wolf.json")]
     [InlineData("\"maleEnds\": [\"ar\"]", "\"maleEnds\": []", "figureNames.maleEnds")]
+    [InlineData("[\"rest\"]", "[\"rest\", \"fly\"]", "'fly', which is not an action")]
     public void Broken_definition_fails_with_a_message_naming_the_file_and_problem(
         string replace, string with, string expectedMessagePart)
     {
