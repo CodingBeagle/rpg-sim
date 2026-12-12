@@ -1,6 +1,7 @@
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 
 namespace RpgSim.World.Sites;
@@ -58,6 +59,15 @@ public sealed class Settlement
 
     /// <summary>Whether the settlement is currently in a famine (so a famine is logged once, not every month).</summary>
     public bool InFamine { get; set; }
+
+    /// <summary>The most facts a settlement remembers.</summary>
+    public const int KnowledgeCapacity = 40;
+
+    /// <summary>
+    /// What the settlement's people know of the world: news and places,
+    /// passed along trade links and by travellers. Lost when it is abandoned.
+    /// </summary>
+    public KnowledgeStore Knowledge { get; } = new(KnowledgeCapacity);
 
     /// <summary>Settlements this one trades with, in the order the trade began.</summary>
     public IReadOnlyList<SiteId> TradePartners => _tradePartners;

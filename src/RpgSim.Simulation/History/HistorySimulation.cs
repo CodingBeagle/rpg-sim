@@ -1,5 +1,6 @@
 using RpgSim.Simulation.Decisions;
 using RpgSim.Simulation.Kinds;
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.Simulation.WorldGeneration;
 using RpgSim.World.History;
@@ -16,6 +17,9 @@ namespace RpgSim.Simulation.History;
 public sealed class HistorySimulation
 {
     private readonly SeededRandom _random;
+
+    // The first event the knowledge phase has not yet had witnessed.
+    private EventId _firstUnwitnessed;
 
     private HistorySimulation(WorldState world, SeededRandom random)
     {
@@ -69,6 +73,8 @@ public sealed class HistorySimulation
         SettlementPhase.Run(World, _random.Fork("settlements"));
         FigurePhase.Run(World, _random.Fork("figures"));
         DecisionPhase.Run(World, _random.Fork("decisions"));
+        KnowledgePhase.Run(World, _firstUnwitnessed);
+        _firstUnwitnessed = World.Events.NextId;
         World.Date = World.Date.Next();
     }
 
