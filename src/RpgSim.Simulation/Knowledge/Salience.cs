@@ -1,0 +1,43 @@
+using RpgSim.World.History;
+
+namespace RpgSim.Simulation.Knowledge;
+
+/// <summary>
+/// How interesting each kind of news is, from 0 (not news) to 100. More
+/// interesting facts are passed on first and forgotten last, so they are
+/// the ones that survive for centuries. Later steps add raids and slain
+/// monsters at the top.
+/// </summary>
+public static class Salience
+{
+    /// <summary>How interesting it is that a place exists, and how big and rich it is.</summary>
+    public const int Place = 25;
+
+    /// <summary>How interesting <paramref name="historyEvent"/> is as news; 0 means nobody passes it on.</summary>
+    public static int Of(HistoryEvent historyEvent, WorldState world)
+    {
+        ArgumentNullException.ThrowIfNull(historyEvent);
+        ArgumentNullException.ThrowIfNull(world);
+        return historyEvent switch
+        {
+            SettlementAbandoned => 90,
+            FamineStruck => 60,
+            BecameLeader => 50,
+            SettlementFounded => 40,
+            FigureDied died when WasLeader(world, died) => 40,
+            TradeBegan => 20,
+            FigureDied => 15,
+            FigureMoved => 15,
+            PartnersJoined => 10,
+            FigureTraded => 10,
+            FigureEmerged => 10,
+            FigureBorn => 5,
+            FriendshipFormed => 3,
+            _ => 0,
+        };
+    }
+
+    // A leader's death leaves the seat to be filled, with the dead leader as the former one.
+    private static bool WasLeader(WorldState world, FigureDied died) =>
+        died.Home is { } home && world.SettlementById(home).FormerLeaderId == died.Figure;
+}
