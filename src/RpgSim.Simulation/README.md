@@ -85,8 +85,11 @@ model. See the history prototype specification in
 - `Knowledge/KnowledgePhase`: news. The settlements where the month's
   events happened learn them first-hand (and of the places involved; trade
   partners are pinned), then every settlement passes its 2 most interesting
-  new facts to each trade partner, one link a month. `Salience` says how
-  interesting each kind of event is. Nothing here is random.
+  new facts to each trade partner, one link a month, and figures at home
+  swap one with their settlement. `Salience` says how interesting each kind
+  of event is. `Gossip` tells news between two holders (travellers swap two
+  each way on arrival). `Beliefs` is what a figure's decisions may use: the
+  places it knows of and does not believe abandoned. Nothing here is random.
 
 - `Travel/TravelMap`: routes between regions. Walkers keep to land and go
   around the sea (shortest in steps, keeping close to the straight line);

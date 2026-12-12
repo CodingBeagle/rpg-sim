@@ -1,5 +1,7 @@
+using RpgSim.Simulation.Knowledge;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -11,7 +13,9 @@ namespace RpgSim.Simulation.Decisions;
 /// route as far as its kind travels in a month, and the decision records
 /// where it went and what it saw. Choosing the same action and target as
 /// the trip it is on carries the trip on; anything else sets out anew.
-/// When it arrives, <see cref="Arrive"/> says what happens.
+/// When it arrives, <see cref="Arrive"/> says what happens, and the figure
+/// and the settlement it arrived in swap news. It sees, and learns, every
+/// settlement near its way.
 /// </summary>
 public abstract class TravelAction : FigureAction
 {
@@ -26,7 +30,7 @@ public abstract class TravelAction : FigureAction
         var goal = carriesOn ? figure.Journey!.Goal : ChooseGoal(context, chosen);
         var ahead = carriesOn ? figure.Journey!.Remaining.ToArray() : RouteTo(context, goal);
         var path = ahead.Take(figure.Kind.Travel.RegionsPerMonth).ToList();
-        var seen = Trips.Sightings(context.World, figure, path);
+        var seen = Trips.Sightings(context, path);
 
         return Record(context, chosen, score, alternatives, reasons, !carriesOn, path, seen, goal);
     }
@@ -39,6 +43,8 @@ public abstract class TravelAction : FigureAction
 
         if (travel.SetOut)
         {
+            EndJourney(figure);
+            TakeKnowledgeOf(context, travel.Target);
             var goal = GoalOf(context, travel);
             figure.Journey = new Journey(Id, travel.Target, goal, RouteTo(context, goal), logged);
         }
@@ -46,15 +52,64 @@ public abstract class TravelAction : FigureAction
         var journey = figure.Journey!;
         journey.Advance(travel.Path.Count);
         figure.Position = travel.End;
-        foreach (var site in travel.Seen)
+        foreach (var settlement in Trips.InSight(context.World, travel.Path))
         {
-            figure.Learn(site);
+            Beliefs.Sees(context.World, figure, settlement);
         }
 
         if (journey.HasArrived)
         {
-            figure.Journey = null;
+            EndJourney(figure);
             Arrive(context, journey, logged);
+            SwapNews(context);
+        }
+    }
+
+    /// <summary>
+    /// Ends the figure's trip, if it is on one: it no longer needs to keep
+    /// its destination in mind (its home stays pinned).
+    /// </summary>
+    public static void EndJourney(Figure figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        if (figure.Journey?.Destination is { } destination && destination != figure.Home)
+        {
+            figure.Knowledge.Unpin(FactSubject.Of(destination));
+        }
+
+        figure.Journey = null;
+    }
+
+    // A figure setting out for a place keeps it in mind (pinned) until the
+    // trip ends; if it knew it only through its settlement, it takes that
+    // knowledge along.
+    private static void TakeKnowledgeOf(DecisionContext context, SiteId? target)
+    {
+        var figure = context.Figure;
+        if (target is not { } site || site == figure.Home)
+        {
+            return;
+        }
+
+        var told = figure.Home is { } home ? FactSource.From(home) : FactSource.FirstHand;
+        var place = figure.Knowledge.About(FactSubject.Of(site))
+            ?? context.KnownPlaces.FirstOrDefault(p => p.Site == site)?.RetoldBy(told, context.World.Date);
+        if (place is not null)
+        {
+            figure.Knowledge.LearnPinned(place);
+        }
+    }
+
+    // A traveller and the settlement it arrives in tell each other their news.
+    private static void SwapNews(DecisionContext context)
+    {
+        var figure = context.Figure;
+        if (context.World.SettlementAt(figure.Position) is { IsAbandoned: false } settlement)
+        {
+            Gossip.Swap(
+                figure.Knowledge, FactSource.From(figure.Id), null,
+                settlement.Knowledge, FactSource.From(settlement.Id), FactSubject.Of(settlement.Id),
+                KnowledgePhase.FactsSwappedOnArrival, context.World.Date);
         }
     }
 

@@ -1,9 +1,11 @@
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.Simulation.Travel;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Sites;
 
 namespace RpgSim.Simulation.Decisions;
@@ -11,8 +13,13 @@ namespace RpgSim.Simulation.Decisions;
 /// <summary>The figure deciding, its world and its dice for this month.</summary>
 public sealed record DecisionContext(WorldState World, Figure Figure, IReadOnlyList<GoalWeight> Goals, SeededRandom Dice)
 {
+    private IReadOnlyList<PlaceFact>? _knownPlaces;
+
     /// <summary>How figures get around this world's map.</summary>
     public TravelMap Travel { get; } = TravelMap.For(World.Map);
+
+    /// <summary>The places the figure believes stand this month (see <see cref="Beliefs.KnownPlaces"/>), worked out once.</summary>
+    public IReadOnlyList<PlaceFact> KnownPlaces => _knownPlaces ??= Beliefs.KnownPlaces(World, Figure);
 }
 
 /// <summary>How much an option serves one goal: <c>Weight</c> (how much the figure wants it) times <c>Serves</c>.</summary>

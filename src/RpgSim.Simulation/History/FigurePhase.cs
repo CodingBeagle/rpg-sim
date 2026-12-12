@@ -1,3 +1,4 @@
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
@@ -130,7 +131,7 @@ public static class FigurePhase
             destination?.AddResident(figure.Id);
             if (destination is not null)
             {
-                figure.Learn(destination.Id);
+                Beliefs.PinHome(world, figure, destination, home);
             }
             world.Events.Add(new FigureMoved(
                 world.Events.NextId, world.Date, [home.AbandonedBy.Value], figure.Id, home.Id, destination?.Id));

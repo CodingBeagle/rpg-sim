@@ -1,6 +1,7 @@
 using System.Globalization;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.Legends;
@@ -275,6 +276,7 @@ public sealed partial class WorldLegends
             .Select(e => world.SettlementById(e.Settlement))
             .ToList();
         AddSettlementList(description, "Settlers from here founded ", daughters);
+        description.AddRange(KnowledgeText.KnowsOf(settlement.Knowledge, world));
 
         var target = LegendRef.ForSettlement(settlement.Id);
         string subtitle = $"{people.Name} settlement" + (settlement.IsAbandoned ? ", abandoned" : string.Empty);

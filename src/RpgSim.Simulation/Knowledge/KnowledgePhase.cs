@@ -6,16 +6,24 @@ namespace RpgSim.Simulation.Knowledge;
 
 /// <summary>
 /// The monthly news phase, run last. First, the settlements where this
-/// month's events happened learn of them first-hand, and of the other places
-/// those events involved. Then every settlement passes its most interesting
-/// facts that a trade partner lacks to that partner, one link a month: news
-/// heard this month is passed on next month, not straight on. Nothing here
-/// is random.
+/// month's events happened, and the figures in them, learn of them
+/// first-hand, and of the other places those events involved. Then every
+/// settlement passes its most interesting facts that a trade partner lacks
+/// to that partner, and figures at home swap news with their settlement:
+/// news heard this month is passed on next month, not straight on.
+/// (Travellers swap news when they arrive somewhere, in the decision phase.)
+/// Nothing here is random.
 /// </summary>
 public static class KnowledgePhase
 {
     /// <summary>How many facts a settlement passes to each trade partner a month.</summary>
     public const int FactsPerTradeLink = 2;
+
+    /// <summary>How many facts a figure at home and its settlement tell each other a month, each way.</summary>
+    public const int FactsSwappedAtHome = 1;
+
+    /// <summary>How many facts a traveller and the settlement it arrives in tell each other, each way.</summary>
+    public const int FactsSwappedOnArrival = 2;
 
     /// <summary>
     /// Runs one month: witnesses learn the events from <paramref name="firstNewEvent"/>
@@ -69,9 +77,27 @@ public static class KnowledgePhase
                 }
             }
 
-            if (historyEvent is SettlementAbandoned gone)
+            foreach (var figure in historyEvent.Figures.Distinct().Select(world.FigureById).Where(f => f.IsAlive))
             {
-                world.SettlementById(gone.Settlement).Knowledge.Clear();
+                if (salience > 0)
+                {
+                    figure.Knowledge.Learn(new EventFact(world.Date, FactSource.FirstHand, 0, salience, historyEvent.Id, historyEvent.Date));
+                }
+
+                foreach (var site in sites.Where(site => site != figure.Home))
+                {
+                    figure.Knowledge.Learn(Seen(world, world.SettlementById(site)));
+                }
+            }
+
+            switch (historyEvent)
+            {
+                case SettlementAbandoned gone:
+                    world.SettlementById(gone.Settlement).Knowledge.Clear();
+                    break;
+                case FigureDied died:
+                    world.FigureById(died.Figure).Knowledge.Clear();
+                    break;
             }
         }
     }
@@ -79,40 +105,43 @@ public static class KnowledgePhase
     /// <summary>
     /// Every inhabited settlement, in id order, passes up to
     /// <see cref="FactsPerTradeLink"/> of its most interesting facts that a
-    /// trade partner would learn from to that partner. All tellings are
-    /// chosen before any is heard, so news crosses one link a month.
+    /// trade partner would learn from to that partner; then every living
+    /// adult figure at home and its settlement tell each other
+    /// <see cref="FactsSwappedAtHome"/>. All tellings are chosen before any
+    /// is heard, so news moves one step a month.
     /// </summary>
     public static void Share(WorldState world)
     {
         ArgumentNullException.ThrowIfNull(world);
 
-        var tellings = new List<(Settlement Listener, Fact Fact)>();
+        var tellings = new List<(KnowledgeStore Listener, Fact Fact)>();
         foreach (var teller in world.Settlements.Where(s => !s.IsAbandoned))
         {
             var source = FactSource.From(teller.Id);
             foreach (var listener in teller.TradePartners.Select(world.SettlementById).Where(s => !s.IsAbandoned))
             {
-                var listenerItself = FactSubject.Of(listener.Id);
-                int told = 0;
-                foreach (var fact in teller.Knowledge.MostInteresting())
-                {
-                    if (told == FactsPerTradeLink)
-                    {
-                        break;
-                    }
-
-                    if (fact.Subject != listenerItself && listener.Knowledge.WouldLearnFrom(fact))
-                    {
-                        tellings.Add((listener, fact.RetoldBy(source, world.Date)));
-                        told++;
-                    }
-                }
+                var told = Gossip.Tellings(teller.Knowledge, source, listener.Knowledge, FactSubject.Of(listener.Id), FactsPerTradeLink, world.Date);
+                tellings.AddRange(told.Select(fact => (listener.Knowledge, fact)));
             }
+        }
+
+        foreach (var figure in world.Figures.Where(f => f.IsAlive && f.IsAdult(world.Date) && f.Home is not null))
+        {
+            var home = world.SettlementById(figure.Home!.Value);
+            if (home.Position != figure.Position)
+            {
+                continue;
+            }
+
+            var toHome = Gossip.Tellings(figure.Knowledge, FactSource.From(figure.Id), home.Knowledge, FactSubject.Of(home.Id), FactsSwappedAtHome, world.Date);
+            var toFigure = Gossip.Tellings(home.Knowledge, FactSource.From(home.Id), figure.Knowledge, null, FactsSwappedAtHome, world.Date);
+            tellings.AddRange(toHome.Select(fact => (home.Knowledge, fact)));
+            tellings.AddRange(toFigure.Select(fact => (figure.Knowledge, fact)));
         }
 
         foreach (var (listener, fact) in tellings)
         {
-            listener.Knowledge.Learn(fact);
+            listener.Learn(fact);
         }
     }
 

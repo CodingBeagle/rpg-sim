@@ -1,10 +1,12 @@
 using RpgSim.Simulation.Decisions;
 using RpgSim.Simulation.Kinds;
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -82,31 +84,61 @@ public sealed class TripTests
 
         var month = Assert.IsType<TravelledToTrade>(Assert.Single(trader.Decisions.Entries).Decision);
         Assert.Equal([bogwater.Id], month.Seen);
-        Assert.Contains(bogwater.Id, trader.KnownSites);
+        Assert.True(trader.Knowledge.Knows(FactSubject.Of(bogwater.Id)));
     }
 
     [Fact]
-    public void A_trip_to_a_settlement_that_was_abandoned_is_given_up()
+    public void A_trader_who_has_not_heard_of_an_abandonment_travels_on_and_finds_ruins()
     {
         var world = NewWorld(redford: new RegionPosition(7, 4));
         var trader = AddFigure(world, greed: 100, glory: 0, loyalty: 0);
         RunMonths(world, 1);
+        var abandoned = Abandon(world, _redfordId);
 
-        var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, [], _redfordId));
-        world.SettlementById(_redfordId).Abandon(abandoned.Id);
-        world.Date = world.Date.Next();
-        DecisionPhase.Run(world, new SeededRandom(1));
+        RunMonths(world, 3, from: 1);
+
+        Assert.Empty(world.Events.All.OfType<FigureTraded>());
+        Assert.True(trader.Knowledge.Knows(FactSubject.Of(abandoned.Id)));
+        Assert.Equal(
+            "Travelled on toward Redford; went through (6, 4), (7, 4); arrived to find it abandoned.",
+            DecisionText.Sentence(trader.Decisions.Entries[2], world).PlainText);
+        Assert.IsType<TravelledHome>(trader.Decisions.Entries[3].Decision);
+    }
+
+    [Fact]
+    public void A_trip_is_given_up_once_the_figure_hears_its_destination_was_abandoned()
+    {
+        var world = NewWorld(redford: new RegionPosition(7, 4));
+        var trader = AddFigure(world, greed: 100, glory: 0, loyalty: 0);
+        RunMonths(world, 1);
+        var abandoned = Abandon(world, _redfordId);
+        trader.Knowledge.Learn(new EventFact(world.Date, FactSource.From(new FigureId(9)), 1, 90, abandoned.Id, abandoned.Date));
+
+        RunMonths(world, 1, from: 1);
 
         var turned = Assert.IsType<TravelledHome>(trader.Decisions.Entries[^1].Decision);
         Assert.True(turned.SetOut);
     }
 
     [Fact]
+    public void A_traveller_and_the_settlement_it_arrives_in_swap_news()
+    {
+        var world = NewWorld(redford: new RegionPosition(7, 4));
+        var trader = AddFigure(world, greed: 100, glory: 0, loyalty: 0);
+        var famine = world.Events.Add(new FamineStruck(world.Events.NextId, world.Date, [], _redfordId, 10));
+        world.SettlementById(_redfordId).Knowledge.Learn(new EventFact(world.Date, FactSource.FirstHand, 0, 60, famine.Id, famine.Date));
+
+        RunMonths(world, 3);
+
+        var heard = Assert.IsType<EventFact>(trader.Knowledge.About(FactSubject.Of(famine.Id)));
+        Assert.Equal(FactSource.From(_redfordId), heard.Source);
+        Assert.True(world.SettlementById(_redfordId).Knowledge.Knows(FactSubject.Of(_ashfordId)));
+    }
+
+    [Fact]
     public void A_restless_figure_without_a_partner_moves_to_a_bigger_richer_settlement_it_knows()
     {
-        var world = NewWorld(redford: new RegionPosition(3, 4));
-        world.SettlementById(_redfordId).Population = 300;
-        world.SettlementById(_redfordId).Wealth = 3000;
+        var world = NewWorld(redford: new RegionPosition(3, 4), redfordPopulation: 300, redfordWealth: 3000);
         var mover = AddFigure(world, greed: 100, glory: 100, loyalty: 0);
 
         RunMonths(world, 1);
@@ -133,16 +165,17 @@ public sealed class TripTests
         Assert.NotEmpty(new VisitAction().Options(context));
     }
 
-    // Ashford at (1, 4), where figures live, and Redford, its trade partner; all land.
-    private static WorldState NewWorld(RegionPosition redford)
+    // Ashford at (1, 4), where figures live, and Redford, its trade partner, which Ashford knows of; all land.
+    private static WorldState NewWorld(RegionPosition redford, int redfordPopulation = 100, double redfordWealth = 1000)
     {
         var world = new WorldState(new RegionMap(16, 8));
         var ashford = new Settlement(_ashfordId, "Ashford", _humans, _ashford, 100, GameDate.Start) { Wealth = 500 };
-        var other = new Settlement(_redfordId, "Redford", _humans, redford, 100, GameDate.Start) { Wealth = 1000 };
+        var other = new Settlement(_redfordId, "Redford", _humans, redford, redfordPopulation, GameDate.Start) { Wealth = redfordWealth };
         world.AddSettlement(ashford);
         world.AddSettlement(other);
         ashford.AddTradePartner(other.Id);
         other.AddTradePartner(ashford.Id);
+        ashford.Knowledge.LearnPinned(KnowledgePhase.Seen(world, other));
         return world;
     }
 
@@ -157,16 +190,23 @@ public sealed class TripTests
             Home = _ashfordId,
             Position = _ashford,
         };
-        figure.Learn(_ashfordId);
         world.AddFigure(figure);
+        Beliefs.PinHome(world, figure, world.SettlementById(_ashfordId));
         world.SettlementById(_ashfordId).AddResident(figure.Id);
         return figure;
     }
 
-    // Runs the decision phase alone, one month at a time from the start.
-    private static void RunMonths(WorldState world, int months)
+    private static SettlementAbandoned Abandon(WorldState world, SiteId site)
     {
-        for (int month = 0; month < months; month++)
+        var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, [], site));
+        world.SettlementById(site).Abandon(abandoned.Id);
+        return abandoned;
+    }
+
+    // Runs the decision phase alone, one month at a time, from month 'from'.
+    private static void RunMonths(WorldState world, int months, int from = 0)
+    {
+        for (int month = from; month < from + months; month++)
         {
             world.Date = new GameDate(month);
             DecisionPhase.Run(world, new SeededRandom(1));

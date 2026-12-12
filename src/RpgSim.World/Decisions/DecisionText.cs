@@ -29,11 +29,11 @@ public static class DecisionText
                 break;
             case TravelledToTrade d:
                 Heading(text, world, d.SetOut, d.Destination, "Set out for ", " to trade; ", "Travelled on toward ");
-                Road(text, d, world, Arrived(d, d.Destination, world));
+                Road(text, d, world, Arrived(d, d.Destination, world), d.Destination);
                 break;
             case TravelledToSettle d:
                 Heading(text, world, d.SetOut, d.NewHome, "Set out to make a new home in ", "; ", "Travelled on toward a new home in ");
-                Road(text, d, world, Arrived(d, d.NewHome, world));
+                Road(text, d, world, Arrived(d, d.NewHome, world), d.NewHome);
                 break;
             case TravelledHome d:
                 Heading(text, world, d.SetOut, d.Home, "Turned for home to ", "; ", "Travelled on toward home in ");
@@ -47,7 +47,8 @@ public static class DecisionText
     }
 
     // The month's movement and sightings, such as "went through (3, 4), (4, 5); saw [Redford]; arrived."
-    private static void Road(LinkedLineBuilder text, TravelDecision d, WorldState world, bool arrived)
+    // A destination abandoned by then is found empty: "arrived to find it abandoned."
+    private static void Road(LinkedLineBuilder text, TravelDecision d, WorldState world, bool arrived, SiteId? destination = null)
     {
         text.Text(d.Path.Count == 0 ? $"stayed at {d.From}" : $"went through {string.Join(", ", d.Path)}");
         if (d.Seen.Count > 0)
@@ -55,7 +56,10 @@ public static class DecisionText
             text.Text("; saw ").List(d.Seen, (t, site) => t.Site(world, site));
         }
 
-        text.Text(arrived ? "; arrived." : ".");
+        bool ruined = destination is { } site
+            && world.SettlementById(site).AbandonedBy is { } abandonment
+            && !d.Date.IsBefore(world.Events[abandonment].Date);
+        text.Text(!arrived ? "." : ruined ? "; arrived to find it abandoned." : "; arrived.");
     }
 
     private static bool Arrived(TravelDecision d, SiteId site, WorldState world) =>
