@@ -1,0 +1,91 @@
+using RpgSim.Simulation.Randomness;
+using RpgSim.World.Decisions;
+using RpgSim.World.Figures;
+using RpgSim.World.History;
+
+namespace RpgSim.Simulation.Decisions;
+
+/// <summary>
+/// The monthly decision phase: every living adult figure lists the options
+/// its kind's actions offer, scores them by how well they serve its goals,
+/// picks the best (with a small random nudge so similar figures differ),
+/// records the decision with its reasons, and carries out one month of it.
+/// </summary>
+public static class DecisionPhase
+{
+    /// <summary>The largest random nudge added to a score.</summary>
+    public const double Nudge = 0.05;
+
+    /// <summary>How many passed-over options a decision keeps.</summary>
+    public const int AlternativesKept = 2;
+
+    /// <summary>How many reasons a decision keeps.</summary>
+    public const int ReasonsKept = 2;
+
+    /// <summary>Runs one month of decisions, figure by figure in id order.</summary>
+    public static void Run(WorldState world, SeededRandom random)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(random);
+
+        foreach (var figure in world.Figures.Where(f => f.IsAlive && f.IsAdult(world.Date)))
+        {
+            // Each figure's dice depend only on its id and the month.
+            var dice = random.Fork(StableHash.Combine((ulong)figure.Id.Value, (ulong)world.Date.MonthsSinceStart));
+            Decide(world, figure, dice);
+        }
+    }
+
+    /// <summary>Makes, records and carries out one figure's decision for this month. Returns it, or null if no action was open.</summary>
+    public static FigureDecision? Decide(WorldState world, Figure figure, SeededRandom dice)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(figure);
+        ArgumentNullException.ThrowIfNull(dice);
+
+        var context = new DecisionContext(world, figure, GoalWeights.For(figure), dice);
+        var scored = figure.Kind.Actions
+            .Select(ActionCatalog.Find)
+            .OfType<FigureAction>()
+            .SelectMany(action => action.Options(context))
+            .Select(option => (Option: option, Score: option.Score + (dice.NextDouble() * Nudge)))
+            .ToList();
+        if (scored.Count == 0)
+        {
+            return null;
+        }
+
+        // Highest score wins; on an exact tie the option offered first wins.
+        int best = 0;
+        for (int i = 1; i < scored.Count; i++)
+        {
+            if (scored[i].Score > scored[best].Score)
+            {
+                best = i;
+            }
+        }
+
+        var chosen = scored[best];
+        var alternatives = scored
+            .Where((_, i) => i != best)
+            .OrderByDescending(s => s.Score)
+            .Take(AlternativesKept)
+            .Select(s => new ConsideredOption(s.Option.Action.Id, s.Option.Target, Round(s.Score)))
+            .ToList();
+
+        var decision = chosen.Option.Action.ToDecision(context, chosen.Option, Round(chosen.Score), alternatives, Reasons(chosen.Option));
+        figure.Decisions.Record(decision);
+        chosen.Option.Action.Perform(context, decision);
+        return decision;
+    }
+
+    // The goals that contributed most, such as "protect home (loyalty 82)".
+    private static List<string> Reasons(ActionOption option) =>
+        [.. option.Contributions
+            .Where(c => c.Value > 0.0)
+            .OrderByDescending(c => c.Value)
+            .Take(ReasonsKept)
+            .Select(c => $"{GoalWeights.Phrase(c.Goal.Goal)} ({c.Goal.Because})")];
+
+    private static double Round(double score) => Math.Round(score * 100.0) / 100.0;
+}

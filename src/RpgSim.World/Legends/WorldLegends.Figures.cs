@@ -1,4 +1,5 @@
 using System.Globalization;
+using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
@@ -74,7 +75,29 @@ public sealed partial class WorldLegends
 
         var target = LegendRef.ForFigure(figure.Id);
         string subtitle = $"{(figure.Sex == Sex.Male ? "Male" : "Female")} {kind}" + (figure.IsAlive ? string.Empty : ", dead");
-        return new LegendEntry(target, figure.Name, subtitle, description, TimelineOf(timelines, target), !figure.IsAlive);
+        return new LegendEntry(target, figure.Name, subtitle, description, LifeOf(world, figure, TimelineOf(timelines, target)), !figure.IsAlive);
+    }
+
+    // The figure's events and decisions in date order; in the same month,
+    // events come first (they happen before the month's decisions are made).
+    private static List<LegendTimelineItem> LifeOf(WorldState world, Figure figure, List<LegendTimelineItem> events)
+    {
+        var decisions = figure.Decisions.Entries
+            .Select(entry => new LegendTimelineItem(
+                entry.From, null, DecisionText.Sentence(entry, world), DecisionText.Why(entry.Decision, world)))
+            .ToList();
+
+        var life = new List<LegendTimelineItem>(events.Count + decisions.Count);
+        int e = 0;
+        int d = 0;
+        while (e < events.Count || d < decisions.Count)
+        {
+            bool takeEvent = d == decisions.Count
+                || (e < events.Count && !decisions[d].Date.IsBefore(events[e].Date));
+            life.Add(takeEvent ? events[e++] : decisions[d++]);
+        }
+
+        return life;
     }
 
     private static void AddLeadership(WorldState world, Settlement settlement, List<LinkedLine> description)

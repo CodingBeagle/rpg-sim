@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using RpgSim.Simulation.Decisions;
 using RpgSim.World.Kinds;
 
 namespace RpgSim.Simulation.Kinds;
@@ -113,6 +114,12 @@ public static class KindLoader
                 NonEmptyDistinct(figureNamesFile.MaleEnds, "figureNames.maleEnds"),
                 NonEmptyDistinct(figureNamesFile.FemaleEnds, "figureNames.femaleEnds"));
 
+            var actions = NonEmptyDistinct(file.Actions, "actions");
+            foreach (string action in actions.Where(a => ActionCatalog.Find(a) is null))
+            {
+                Fail($"actions lists '{action}', which is not an action. Known actions: {string.Join(", ", ActionCatalog.All.Select(a => a.Id))}.");
+            }
+
             int strength = Required(file.Strength, "strength");
             if (strength <= 0)
             {
@@ -131,7 +138,8 @@ public static class KindLoader
                 NonEmptyDistinct(file.Goals, "goals"),
                 NonEmptyDistinct(file.Habitats, "habitats"),
                 settlementNames,
-                figureNames);
+                figureNames,
+                actions);
         }
 
         private TraitRange[] TraitRanges(Dictionary<Trait, RangeFile> traits)

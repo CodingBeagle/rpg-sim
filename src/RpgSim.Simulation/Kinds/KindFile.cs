@@ -33,6 +33,8 @@ internal sealed class KindFile
     public NamePartsFile? SettlementNames { get; set; }
 
     public FigureNamesFile? FigureNames { get; set; }
+
+    public string[]? Actions { get; set; }
 }
 
 internal sealed record RangeFile(int Min, int Max);

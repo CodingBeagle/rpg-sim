@@ -1,0 +1,13 @@
+namespace RpgSim.Simulation.Decisions;
+
+/// <summary>Every action figures can take, by id. Kind files may only list ids found here.</summary>
+public static class ActionCatalog
+{
+    private static readonly FigureAction[] _all = [new StayHomeAction()];
+
+    /// <summary>All actions, in the order they are offered (which settles exact ties).</summary>
+    public static IReadOnlyList<FigureAction> All => _all;
+
+    /// <summary>The action with id <paramref name="id"/>, if there is one.</summary>
+    public static FigureAction? Find(string id) => _all.FirstOrDefault(action => action.Id == id);
+}
