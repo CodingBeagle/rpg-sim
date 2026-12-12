@@ -1,3 +1,4 @@
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
@@ -92,8 +93,8 @@ public static class DecisionPhase
         return decision;
     }
 
-    // Rethinking: a trip to a settlement that has been abandoned, or home to
-    // a home the figure no longer has, is given up before deciding.
+    // Rethinking: a trip to a settlement the figure has heard was abandoned,
+    // or home to a home it no longer has, is given up before deciding.
     private static void DropTripIfPointless(WorldState world, Figure figure)
     {
         if (figure.Journey is not { } journey)
@@ -101,11 +102,13 @@ public static class DecisionPhase
             return;
         }
 
-        bool destinationGone = journey.Destination is { } destination && world.SettlementById(destination).IsAbandoned;
+        bool destinationGone = journey.Destination is { } destination
+            && journey.Action != TravelledHome.ActionId
+            && Beliefs.BelievesAbandoned(world, figure, destination);
         bool homeChanged = journey.Action == TravelledHome.ActionId && journey.Destination != figure.Home;
         if (destinationGone || homeChanged)
         {
-            figure.Journey = null;
+            TravelAction.EndJourney(figure);
         }
     }
 

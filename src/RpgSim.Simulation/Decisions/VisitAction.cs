@@ -12,7 +12,8 @@ namespace RpgSim.Simulation.Decisions;
 /// home. It serves gaining wealth, less the farther away the settlement is.
 /// On arrival the figure earns a share of the settlement's wealth, and its
 /// home earns as much. A figure already out exploring or visiting can turn
-/// toward a settlement it has just seen.
+/// toward a settlement it has just seen. A settlement abandoned since the
+/// figure last heard of it is found empty, and nothing is traded.
 /// </summary>
 public sealed class VisitAction : TravelAction
 {
@@ -34,9 +35,9 @@ public sealed class VisitAction : TravelAction
 
         var contributions = Serving(context, Goal.GainWealth, ServesWealth).ToList();
         var settingOut = Trips.SettingOutFactors(context).ToList();
-        return Trips.ReachableKin(context).Select(settlement => new ActionOption(this, settlement.Id, contributions)
+        return Trips.ReachableKin(context).Select(place => new ActionOption(this, place.Site, contributions)
         {
-            Factors = [Trips.Distance(context, settlement.Position), .. settingOut],
+            Factors = [Trips.Distance(context, place.Position), .. settingOut],
         });
     }
 
@@ -65,6 +66,12 @@ public sealed class VisitAction : TravelAction
         var world = context.World;
         var figure = context.Figure;
         var visited = world.SettlementById(journey.Destination!.Value);
+        if (visited.IsAbandoned)
+        {
+            // It was not known to be abandoned when the figure set out; now it has seen the ruins.
+            return;
+        }
+
         double gold = visited.Wealth * TradeShareOfWealth;
         figure.Wealth += gold;
 

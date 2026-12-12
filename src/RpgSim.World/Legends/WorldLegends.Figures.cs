@@ -3,6 +3,7 @@ using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.Legends;
@@ -60,15 +61,6 @@ public sealed partial class WorldLegends
             description.Add(new LinkedLineBuilder().Text("Owns ").Number((int)Math.Round(figure.Wealth)).Text(" gold from trading.").Build());
         }
 
-        if (figure.KnownSites.Count > 0)
-        {
-            description.Add(new LinkedLineBuilder()
-                .Text("Knows of ")
-                .List(figure.KnownSites, (text, site) => text.Link(world.SettlementById(site).Name, LegendRef.ForSettlement(site)))
-                .Text(".")
-                .Build());
-        }
-
         var led = world.Events.All.OfType<BecameLeader>().Where(e => e.Figure == figure.Id).ToList();
         if (led.Count > 0 && !(figure.IsAlive && figure.Home is { } current && world.SettlementById(current).LeaderId == figure.Id))
         {
@@ -91,6 +83,7 @@ public sealed partial class WorldLegends
         AddFigureList(world, description, "Partner: ", figure.Related(RelationshipType.Partner));
         AddFigureList(world, description, "Children: ", figure.Related(RelationshipType.Child));
         AddFigureList(world, description, "Close friends: ", figure.Related(RelationshipType.Friend));
+        description.AddRange(KnowledgeText.KnowsOf(figure.Knowledge, world));
 
         var target = LegendRef.ForFigure(figure.Id);
         string subtitle = $"{(figure.Sex == Sex.Male ? "Male" : "Female")} {kind}" + (figure.IsAlive ? string.Empty : ", dead");
