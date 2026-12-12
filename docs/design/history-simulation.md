@@ -93,6 +93,8 @@ Nobody knows everything. Every fact an entity holds came from somewhere.
 
 With distortion, myths would appear on their own: after 80 years and 15 hops, *"a dragon burned Goldmere and took 1,200 gold"* could become *"a beast the size of a mountain sleeps on ten thousand gold somewhere in the east"*.
 
+**As built in step 8 (first part).** Every settlement holds up to 40 facts, plus pinned place facts about its trade partners, which it never forgets. Facts rank by salience, then by how recent the news is, so old news that was forgotten cannot come back and push out newer news. After the month's other phases, the settlements where each new event happened learn it first-hand, along with place facts about the other settlements it involved. An abandonment is seen by the abandoned settlement's trade partners, where its survivors go, and the abandoned settlement forgets everything. Then each settlement passes its 2 most interesting facts that a trade partner would learn from to that partner. All tellings are chosen before any is heard, so news crosses one trade link a month. Nothing in this phase is random. Figures' own knowledge, travellers carrying news, and decisions based on beliefs come in the second part.
+
 **Rumors change behaviour.** Decisions use only what a figure knows. Until the story of Goldmere reaches an orc town, no orc there can hunt its dragon. Once distortion exists, believed numbers will also differ from the true ones, so an inflated dragon will scare off the timid and attract the brave.
 
 ## Conflict
@@ -182,7 +184,7 @@ Nothing here is scripted: each link happens only if the figures' goals, personal
 
 ## How this maps onto the build steps
 
-Steps 1 to 7 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, and decisions with travel. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 8 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
+Steps 1 to 7 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, and decisions with travel. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 8 is in progress: settlement news is built, and figures' knowledge comes next. The remaining steps each add one layer, and the story becomes possible piece by piece.
 
 | Step | Adds | Story progress |
 | --- | --- | --- |
