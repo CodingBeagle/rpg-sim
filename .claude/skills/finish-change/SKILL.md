@@ -41,7 +41,8 @@ dotnet format && dotnet build && dotnet test
 ## 3. Tests for the change
 
 - New behaviour has at least one small, fast test that fails without the
-  change.
+  change. See [write-sim-tests](../write-sim-tests/SKILL.md) for simulation
+  code.
 - The suite is still fast. Do not add full-history runs or big snapshots.
 
 ## 4. Docs in step
