@@ -86,6 +86,8 @@ tool cannot check:
   map, or ten years of history) to catch accidental changes to determinism.
   Do not add full-history snapshots.
 - Check rendering by running the game.
+- Agents writing simulation tests follow
+  [write-sim-tests](.claude/skills/write-sim-tests/SKILL.md).
 
 ## Pull requests
 
