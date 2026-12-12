@@ -104,6 +104,8 @@ tool cannot check:
   trace the knock-on effects and ask the maintainer the design questions they
   raise, instead of deciding them yourself. Only banal choices are yours to
   make.
+- Before opening or updating a pull request, follow
+  [finish-change](.claude/skills/finish-change/SKILL.md).
 - Run `dotnet format`, `dotnet build` and `dotnet test` before you finish. Do
   not silence a warning or analyzer rule to get a green build; fix the cause,
   or explain in the pull request why a suppression is right.

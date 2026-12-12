@@ -10,6 +10,9 @@ skill: trace the knock-on effects and ask the maintainer the design questions
 they raise. Do not make assumptions or automatic decisions about them unless
 they are banal.
 
+Before opening or updating a pull request, follow the
+[finish-change](.claude/skills/finish-change/SKILL.md) checklist.
+
 Quick reference:
 
 ```sh
