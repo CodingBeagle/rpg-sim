@@ -26,6 +26,7 @@ public sealed class KindLoaderTests
           "goals": ["survive", "protectHome"],
           "habitats": ["forest", "taiga"],
           "actions": ["rest"],
+          "travel": { "regionsPerMonth": 3, "flies": false },
           "figureNames": { "starts": ["Gr"], "maleEnds": ["ar"], "femaleEnds": ["ey"] }
         }
         """;
@@ -46,6 +47,7 @@ public sealed class KindLoaderTests
         Assert.Equal(new TraitRange(50, 100), kind.RangeOf(Trait.Loyalty));
         Assert.Equal([Goal.Survive, Goal.ProtectHome], kind.Goals);
         Assert.Equal([Biome.Forest, Biome.Taiga], kind.Habitats);
+        Assert.Equal(new KindTravel(3, Flies: false), kind.Travel);
     }
 
     [Theory]
@@ -55,6 +57,7 @@ public sealed class KindLoaderTests
     [InlineData("\"min\": 8, \"max\": 14", "\"min\": 14, \"max\": 8", "lifespanYears must have")]
     [InlineData("\"adultAgeYears\": 2", "\"adultAgeYears\": 8", "adultAgeYears (8) must be")]
     [InlineData("\"strength\": 6", "\"strength\": 0", "strength must be above 0")]
+    [InlineData("\"regionsPerMonth\": 3", "\"regionsPerMonth\": 0", "travel.regionsPerMonth must be above 0")]
     [InlineData("\"greed\": { \"min\": 0, \"max\": 10 },", "", "traits is missing 'greed'")]
     [InlineData("\"min\": 60, \"max\": 100", "\"min\": 60, \"max\": 101", "traits.sociability must have")]
     [InlineData("[\"survive\", \"protectHome\"]", "[]", "goals must list at least one value")]

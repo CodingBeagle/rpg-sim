@@ -35,11 +35,15 @@ internal sealed class KindFile
     public FigureNamesFile? FigureNames { get; set; }
 
     public string[]? Actions { get; set; }
+
+    public TravelFile? Travel { get; set; }
 }
 
 internal sealed record RangeFile(int Min, int Max);
 
 internal sealed record NamePartsFile(string[]? Starts, string[]? Ends);
+
+internal sealed record TravelFile(int? RegionsPerMonth, bool? Flies);
 
 internal sealed record FigureNamesFile(string[]? Starts, string[]? MaleEnds, string[]? FemaleEnds);
 

@@ -31,25 +31,31 @@
 #30 year 3, month 5: Dorda of Ironmere, a female human aged 26, rose to prominence in Ironmere.
 #31 year 3, month 6: Thokok of Bul-Dum, a male orc aged 12, rose to prominence in Bul-Dum.
 #32 year 4, month 1: Rokra of Vog-Ghaz and Nargul of Vog-Ghaz became close friends.
-#33 year 6, month 1: Rokza of Vog-Ghaz and Nargul of Vog-Ghaz became partners.
-#34 year 6, month 11: Sigric of Wolfby, a male human aged 27, rose to prominence in Wolfby.
-#35 year 7, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became close friends.
-#36 year 7, month 1: Borsha of Bul-Dum and Thokok of Bul-Dum became partners.
-#37 year 7, month 10: Jorulf of Hollowham, a male human aged 31, rose to prominence in Hollowham.
-#38 year 8, month 1: Grusha of Skar-Zar and Nargul of Skar-Zar became close friends.
-#39 year 8, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became partners.
-#40 year 8, month 1: Rokza of Skar-Zar was born to Thoksha of Skar-Zar and Nargul of Skar-Zar.
-#41 year 8, month 8: Haleth of Wolfby, a female human aged 30, rose to prominence in Wolfby.
-#42 year 8, month 9: Nargul of Bul-Dum, a male orc aged 20, rose to prominence in Bul-Dum.
-#43 year 8, month 12: Makzug of Mor-Nak, a male orc aged 18, rose to prominence in Mor-Nak.
-#44 year 9, month 9: Isbert of Elmham, a male human aged 25, rose to prominence in Elmham.
-#45 year 9, month 12: 41 settlers from Skar-Zar founded Mor-Gul at (11, 24).
-#46 year 9, month 12: Skar-Zar and Mor-Gul began to trade. (because of #45)
-#47 year 9, month 12: Grukh of Mor-Gul, a male orc aged 12, rose to prominence in Mor-Gul. (because of #45)
-#48 year 9, month 12: Grukh of Mor-Gul became the first leader of Mor-Gul. (because of #45, #47)
-#49 year 10, month 1: Wenric of Hollowham and Sigwin of Hollowham became close friends.
-#50 year 10, month 3: Dormund of Elmham, a male human aged 18, rose to prominence in Elmham.
-#51 year 10, month 6: Celbert of Ironmere, a male human aged 24, rose to prominence in Ironmere.
+#33 year 4, month 1: Thokok of Bul-Dum came home to Bul-Dum. (decided in figure 14 decision 4, figure 14 decision 6)
+#34 year 5, month 7: Thokok of Bul-Dum came home to Bul-Dum. (decided in figure 14 decision 11, figure 14 decision 13)
+#35 year 6, month 1: Rokza of Vog-Ghaz and Nargul of Vog-Ghaz became partners.
+#36 year 6, month 10: Thokok of Bul-Dum came home to Bul-Dum. (decided in figure 14 decision 17, figure 14 decision 18)
+#37 year 6, month 11: Sigric of Wolfby, a male human aged 27, rose to prominence in Wolfby.
+#38 year 7, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became close friends.
+#39 year 7, month 1: Borsha of Bul-Dum and Thokok of Bul-Dum became partners.
+#40 year 7, month 10: Jorulf of Hollowham, a male human aged 31, rose to prominence in Hollowham.
+#41 year 8, month 1: Grusha of Skar-Zar and Nargul of Skar-Zar became close friends.
+#42 year 8, month 1: Thoksha of Skar-Zar and Nargul of Skar-Zar became partners.
+#43 year 8, month 1: Rokza of Skar-Zar was born to Thoksha of Skar-Zar and Nargul of Skar-Zar.
+#44 year 8, month 4: Jorulf of Hollowham came home to Hollowham. (decided in figure 16 decision 4, figure 16 decision 6)
+#45 year 8, month 8: Haleth of Wolfby, a female human aged 30, rose to prominence in Wolfby.
+#46 year 8, month 9: Nargul of Bul-Dum, a male orc aged 20, rose to prominence in Bul-Dum.
+#47 year 8, month 12: Makzug of Mor-Nak, a male orc aged 18, rose to prominence in Mor-Nak.
+#48 year 9, month 9: Isbert of Elmham, a male human aged 25, rose to prominence in Elmham.
+#49 year 9, month 11: Jorulf of Hollowham came home to Hollowham. (decided in figure 16 decision 11, figure 16 decision 13)
+#50 year 9, month 12: 41 settlers from Skar-Zar founded Mor-Gul at (11, 24).
+#51 year 9, month 12: Skar-Zar and Mor-Gul began to trade. (because of #50)
+#52 year 9, month 12: Grukh of Mor-Gul, a male orc aged 12, rose to prominence in Mor-Gul. (because of #50)
+#53 year 9, month 12: Grukh of Mor-Gul became the first leader of Mor-Gul. (because of #50, #52)
+#54 year 10, month 1: Wenric of Hollowham and Sigwin of Hollowham became close friends.
+#55 year 10, month 3: Dormund of Elmham, a male human aged 18, rose to prominence in Elmham.
+#56 year 10, month 6: Celbert of Ironmere, a male human aged 24, rose to prominence in Ironmere.
+#57 year 10, month 11: Celbert of Ironmere came home to Ironmere. (decided in figure 24 decision 3, figure 24 decision 5)
 
 Decisions:
 figure 0 year 1, month 1: Stayed home in Wolfby (until year 10, month 12). Chosen (0.91): protect home (loyalty 71), survive (always).
@@ -60,19 +66,61 @@ figure 4 year 1, month 1: Stayed home in Vog-Ghaz (until year 10, month 12). Cho
 figure 5 year 1, month 1: Stayed home in Mor-Nak (until year 10, month 12). Chosen (0.98): protect home (loyalty 82), survive (always).
 figure 6 year 1, month 1: Stayed home in Skar-Zar (until year 10, month 12). Chosen (0.50): protect home (loyalty 34), survive (always).
 figure 7 year 1, month 1: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.91): protect home (loyalty 74), survive (always).
-figure 8 year 1, month 7: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.79): protect home (loyalty 63), survive (always).
-figure 9 year 1, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (0.56): protect home (loyalty 41), survive (always).
-figure 10 year 1, month 10: Stayed home in Hollowham (until year 10, month 12). Chosen (0.38): protect home (loyalty 23), survive (always).
-figure 11 year 1, month 11: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.56): protect home (loyalty 37), survive (always).
-figure 12 year 2, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (1.10): protect home (loyalty 90), survive (always).
-figure 13 year 3, month 5: Stayed home in Ironmere (until year 10, month 12). Chosen (0.45): protect home (loyalty 30), survive (always).
-figure 14 year 3, month 6: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.53): protect home (loyalty 34), survive (always).
-figure 15 year 6, month 11: Stayed home in Wolfby (until year 10, month 12). Chosen (0.89): protect home (loyalty 72), survive (always).
-figure 16 year 7, month 10: Stayed home in Hollowham (until year 10, month 12). Chosen (0.50): protect home (loyalty 32), survive (always).
-figure 18 year 8, month 8: Stayed home in Wolfby (until year 10, month 12). Chosen (0.68): protect home (loyalty 52), survive (always).
-figure 19 year 8, month 9: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.73): protect home (loyalty 54), survive (always).
-figure 20 year 8, month 12: Stayed home in Mor-Nak (until year 10, month 12). Chosen (1.03): protect home (loyalty 84), survive (always).
-figure 21 year 9, month 9: Stayed home in Elmham (until year 10, month 12). Chosen (0.54): protect home (loyalty 39), survive (always).
+figure 8 year 1, month 7: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.79) over exploring (0.49): protect home (loyalty 63), survive (always).
+figure 9 year 1, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (0.56) over exploring (0.52): protect home (loyalty 41), survive (always).
+figure 10 year 1, month 10: Stayed home in Hollowham (until year 10, month 12). Chosen (0.38) over exploring (0.23): protect home (loyalty 23), survive (always).
+figure 11 year 1, month 11: Stayed home in Vog-Ghaz (until year 10, month 12). Chosen (0.56) over exploring (0.45): protect home (loyalty 37), survive (always).
+figure 12 year 2, month 7: Stayed home in Skar-Zar (until year 10, month 12). Chosen (1.10) over exploring (0.41): protect home (loyalty 90), survive (always).
+figure 13 year 3, month 5: Stayed home in Ironmere (until year 10, month 12). Chosen (0.45) over exploring (0.40): protect home (loyalty 30), survive (always).
+figure 14 year 3, month 6: Stayed home in Bul-Dum (until year 3, month 7). Chosen (0.53) over exploring (0.50): protect home (loyalty 34), survive (always).
+figure 14 year 3, month 8: Set out to explore toward (52, 15); went through (50, 19), (51, 18). Chosen (0.53) over staying home (0.51): gain glory (ambition 85, courage 52), gain wealth (greed 43).
+figure 14 year 3, month 9: Kept exploring toward (52, 15); went through (52, 17), (52, 16). Chosen (0.65) over heading home (0.51): gain glory (ambition 85, courage 52), gain wealth (greed 43), already on the way.
+figure 14 year 3, month 10: Kept exploring toward (52, 15); went through (52, 15); arrived. Chosen (0.69) over heading home (0.50): gain glory (ambition 85, courage 52), gain wealth (greed 43), already on the way.
+figure 14 year 3, month 11: Turned for home to Bul-Dum; went through (51, 16), (50, 17). Chosen (0.51): protect home (loyalty 34), survive (always).
+figure 14 year 3, month 12: Travelled on toward home in Bul-Dum; went through (49, 18), (49, 19). Chosen (0.68): protect home (loyalty 34), survive (always), already on the way.
+figure 14 year 4, month 1: Travelled on toward home in Bul-Dum; went through (49, 20); arrived. Chosen (0.66): protect home (loyalty 34), survive (always), already on the way.
+figure 14 year 4, month 2: Stayed home in Bul-Dum (until year 5, month 1). Chosen (0.52) over exploring (0.05): protect home (loyalty 34), survive (always).
+figure 14 year 5, month 2: Set out to explore toward (53, 15); went through (50, 19), (51, 18). Chosen (0.53) over staying home (0.52): gain glory (ambition 85, courage 52), gain wealth (greed 43).
+figure 14 year 5, month 3: Kept exploring toward (53, 15); went through (52, 17), (53, 16). Chosen (0.69) over heading home (0.50): gain glory (ambition 85, courage 52), gain wealth (greed 43), already on the way.
+figure 14 year 5, month 4: Kept exploring toward (53, 15); went through (53, 15); arrived. Chosen (0.65) over heading home (0.52): gain glory (ambition 85, courage 52), gain wealth (greed 43), already on the way.
+figure 14 year 5, month 5: Turned for home to Bul-Dum; went through (52, 16), (51, 17). Chosen (0.53): protect home (loyalty 34), survive (always).
+figure 14 year 5, month 6: Travelled on toward home in Bul-Dum; went through (50, 18), (49, 19). Chosen (0.65): protect home (loyalty 34), survive (always), already on the way.
+figure 14 year 5, month 7: Travelled on toward home in Bul-Dum; went through (49, 20); arrived. Chosen (0.68): protect home (loyalty 34), survive (always), already on the way.
+figure 14 year 5, month 8: Stayed home in Bul-Dum (until year 6, month 6). Chosen (0.51) over exploring (0.05): protect home (loyalty 34), survive (always).
+figure 14 year 6, month 7: Set out to explore toward (52, 17); went through (50, 19), (51, 18). Chosen (0.54) over staying home (0.52): gain glory (ambition 85, courage 52), gain wealth (greed 43).
+figure 14 year 6, month 8: Kept exploring toward (52, 17); went through (52, 17); arrived. Chosen (0.67) over heading home (0.53): gain glory (ambition 85, courage 52), gain wealth (greed 43), already on the way.
+figure 14 year 6, month 9: Turned for home to Bul-Dum; went through (51, 18), (50, 19). Chosen (0.51): protect home (loyalty 34), survive (always).
+figure 14 year 6, month 10: Travelled on toward home in Bul-Dum; went through (49, 20); arrived. Chosen (0.67): protect home (loyalty 34), survive (always), already on the way.
+figure 14 year 6, month 11: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.50) over exploring (0.09): protect home (loyalty 34), survive (always).
+figure 15 year 6, month 11: Stayed home in Wolfby (until year 10, month 12). Chosen (0.89) over exploring (0.57): protect home (loyalty 72), survive (always).
+figure 16 year 7, month 10: Stayed home in Hollowham. Chosen (0.50) over exploring (0.49): protect home (loyalty 32), survive (always).
+figure 16 year 7, month 11: Set out to explore toward (46, 47); went through (41, 44), (42, 45). Chosen (0.50) over staying home (0.48): gain glory (ambition 60, courage 72), gain wealth (greed 40).
+figure 16 year 7, month 12: Kept exploring toward (46, 47); went through (43, 46), (44, 47). Chosen (0.66) over heading home (0.49): gain glory (ambition 60, courage 72), gain wealth (greed 40), already on the way.
+figure 16 year 8, month 1: Kept exploring toward (46, 47); went through (45, 47), (46, 47); arrived. Chosen (0.64) over heading home (0.51): gain glory (ambition 60, courage 72), gain wealth (greed 40), already on the way.
+figure 16 year 8, month 2: Turned for home to Hollowham; went through (45, 46), (44, 45). Chosen (0.52): protect home (loyalty 32), survive (always).
+figure 16 year 8, month 3: Travelled on toward home in Hollowham; went through (43, 44), (42, 43). Chosen (0.63): protect home (loyalty 32), survive (always), already on the way.
+figure 16 year 8, month 4: Travelled on toward home in Hollowham; went through (41, 43), (40, 43); arrived. Chosen (0.66): protect home (loyalty 32), survive (always), already on the way.
+figure 16 year 8, month 5: Stayed home in Hollowham (until year 9, month 5). Chosen (0.47) over exploring (0.05): protect home (loyalty 32), survive (always).
+figure 16 year 9, month 6: Set out to explore toward (42, 48); went through (41, 44), (42, 45). Chosen (0.50) over staying home (0.47): gain glory (ambition 60, courage 72), gain wealth (greed 40).
+figure 16 year 9, month 7: Kept exploring toward (42, 48); went through (42, 46), (42, 47). Chosen (0.65) over heading home (0.51): gain glory (ambition 60, courage 72), gain wealth (greed 40), already on the way.
+figure 16 year 9, month 8: Kept exploring toward (42, 48); went through (42, 48); arrived. Chosen (0.65) over heading home (0.49): gain glory (ambition 60, courage 72), gain wealth (greed 40), already on the way.
+figure 16 year 9, month 9: Turned for home to Hollowham; went through (41, 47), (40, 46). Chosen (0.50): protect home (loyalty 32), survive (always).
+figure 16 year 9, month 10: Travelled on toward home in Hollowham; went through (40, 45), (40, 44). Chosen (0.67): protect home (loyalty 32), survive (always), already on the way.
+figure 16 year 9, month 11: Travelled on toward home in Hollowham; went through (40, 43); arrived. Chosen (0.66): protect home (loyalty 32), survive (always), already on the way.
+figure 16 year 9, month 12: Stayed home in Hollowham (until year 10, month 9). Chosen (0.49) over exploring (0.06): protect home (loyalty 32), survive (always).
+figure 16 year 10, month 10: Set out to explore toward (37, 41); went through (39, 42), (38, 41). Chosen (0.48) over staying home (0.47): gain glory (ambition 60, courage 72), gain wealth (greed 40), back home only 11 months.
+figure 16 year 10, month 11: Kept exploring toward (37, 41); went through (37, 41); arrived. Chosen (0.67) over heading home (0.50): gain glory (ambition 60, courage 72), gain wealth (greed 40), already on the way.
+figure 16 year 10, month 12: Turned for home to Hollowham; went through (38, 42), (39, 43). Chosen (0.51): protect home (loyalty 32), survive (always).
+figure 18 year 8, month 8: Stayed home in Wolfby (until year 10, month 12). Chosen (0.68) over exploring (0.42): protect home (loyalty 52), survive (always).
+figure 19 year 8, month 9: Stayed home in Bul-Dum (until year 10, month 12). Chosen (0.73) over exploring (0.41): protect home (loyalty 54), survive (always).
+figure 20 year 8, month 12: Stayed home in Mor-Nak (until year 10, month 12). Chosen (1.03) over exploring (0.55): protect home (loyalty 84), survive (always).
+figure 21 year 9, month 9: Stayed home in Elmham (until year 10, month 12). Chosen (0.54) over exploring (0.36): protect home (loyalty 39), survive (always).
 figure 22 year 9, month 12: Stayed home in Mor-Gul (until year 10, month 12). Chosen (1.00): protect home (loyalty 84), survive (always).
-figure 23 year 10, month 3: Stayed home in Elmham (until year 10, month 12). Chosen (0.60): protect home (loyalty 45), survive (always).
-figure 24 year 10, month 6: Stayed home in Ironmere (until year 10, month 12). Chosen (0.56): protect home (loyalty 36), survive (always).
+figure 23 year 10, month 3: Stayed home in Elmham (until year 10, month 12). Chosen (0.60) over exploring (0.46): protect home (loyalty 45), survive (always).
+figure 24 year 10, month 6: Set out to explore toward (26, 27); went through (26, 31), (26, 30). Chosen (0.57) over staying home (0.56): gain glory (ambition 84, courage 66), gain wealth (greed 60).
+figure 24 year 10, month 7: Kept exploring toward (26, 27); went through (27, 29), (27, 28). Chosen (0.73) over heading home (0.56): gain glory (ambition 84, courage 66), gain wealth (greed 60), already on the way.
+figure 24 year 10, month 8: Kept exploring toward (26, 27); went through (26, 27); arrived. Chosen (0.75) over heading home (0.54): gain glory (ambition 84, courage 66), gain wealth (greed 60), already on the way.
+figure 24 year 10, month 9: Turned for home to Ironmere; went through (27, 28), (27, 29). Chosen (0.56): protect home (loyalty 36), survive (always).
+figure 24 year 10, month 10: Travelled on toward home in Ironmere; went through (27, 30), (27, 31). Chosen (0.69): protect home (loyalty 36), survive (always), already on the way.
+figure 24 year 10, month 11: Travelled on toward home in Ironmere; went through (27, 32); arrived. Chosen (0.69): protect home (loyalty 36), survive (always), already on the way.
+figure 24 year 10, month 12: Stayed home in Ironmere. Chosen (0.55) over exploring (0.07): protect home (loyalty 36), survive (always).

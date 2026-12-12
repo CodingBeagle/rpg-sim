@@ -26,7 +26,8 @@ public sealed class EntityKind
         IReadOnlyList<Biome> habitats,
         NameParts? settlementNames = null,
         FigureNameParts? figureNames = null,
-        IReadOnlyList<string>? actions = null)
+        IReadOnlyList<string>? actions = null,
+        KindTravel? travel = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -52,6 +53,11 @@ public sealed class EntityKind
         SettlementNames = settlementNames;
         FigureNames = figureNames;
         Actions = actions is null ? [] : [.. actions];
+        Travel = travel ?? KindTravel.Default;
+        if (Travel.RegionsPerMonth <= 0)
+        {
+            throw new ArgumentException("Members must cover at least one region a month.", nameof(travel));
+        }
     }
 
     /// <summary>Stable identifier used in data and saves, such as <c>"dragon"</c>.</summary>
@@ -98,6 +104,9 @@ public sealed class EntityKind
     /// month, such as <c>"rest"</c>. The simulation defines what each does.
     /// </summary>
     public IReadOnlyList<string> Actions { get; }
+
+    /// <summary>How fast members travel, and whether they fly.</summary>
+    public KindTravel Travel { get; }
 
     /// <summary>The values <paramref name="trait"/> can roll for members of this kind.</summary>
     public TraitRange RangeOf(Trait trait) => _traitRanges[(int)trait];
