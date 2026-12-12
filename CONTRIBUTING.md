@@ -3,7 +3,7 @@
 This guide is for every contributor, human or AI agent. It covers how the code
 is organized, the rules that keep it that way, and how a change gets in.
 The game's design (what we are building and why) lives in the
-[design document](https://claude.ai/artifact/2WMLESwkidK3jAteueGP1B).
+[design documents](docs/design/README.md) in `docs/design/`.
 
 ## Build, test, format
 
