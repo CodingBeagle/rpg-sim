@@ -25,8 +25,11 @@ public static class HistoryText
         string causes = historyEvent.Causes.Count == 0
             ? string.Empty
             : $" (because of {string.Join(", ", historyEvent.Causes)})";
+        string decisions = historyEvent.Decisions.Count == 0
+            ? string.Empty
+            : $" (decided in {string.Join(", ", historyEvent.Decisions)})";
 
-        return string.Create(CultureInfo.InvariantCulture, $"{historyEvent.Id} {historyEvent.Date}: {what}{causes}");
+        return string.Create(CultureInfo.InvariantCulture, $"{historyEvent.Id} {historyEvent.Date}: {what}{causes}{decisions}");
     }
 
     /// <summary>
@@ -96,11 +99,27 @@ public static class HistoryText
             case FigureBorn e:
                 text.Figure(world, e.Figure).Text(" was born to ").Figure(world, e.Mother).Text(" and ").Figure(world, e.Father).Text(".");
                 break;
-            case FigureMoved { To: { } to } e:
-                text.Figure(world, e.Figure).Text(" left ").Settlement(world, e.From).Text(" and settled in ").Settlement(world, to).Text(".");
+            case FigureMoved { From: { } from, To: { } to } e:
+                text.Figure(world, e.Figure).Text(" left ").Settlement(world, from).Text(" and settled in ").Settlement(world, to).Text(".");
                 break;
-            case FigureMoved e:
-                text.Figure(world, e.Figure).Text(" left ").Settlement(world, e.From).Text(" with nowhere to go.");
+            case FigureMoved { To: { } to } e:
+                text.Figure(world, e.Figure).Text(" settled in ").Settlement(world, to).Text(".");
+                break;
+            case FigureMoved { From: { } from } e:
+                text.Figure(world, e.Figure).Text(" left ").Settlement(world, from).Text(" with nowhere to go.");
+                break;
+            case FigureTraded e:
+                text.Figure(world, e.Figure).Text(" arrived in ").Settlement(world, e.Settlement).Text(" and traded, earning ")
+                    .Number((int)Math.Round(e.Gold)).Text(" gold");
+                if (e.Home is { } home)
+                {
+                    text.Text(" and as much for ").Settlement(world, home);
+                }
+
+                text.Text(".");
+                break;
+            case FigureReturned e:
+                text.Figure(world, e.Figure).Text(" came home to ").Settlement(world, e.Home).Text(".");
                 break;
             default:
                 throw new ArgumentException($"No description for {historyEvent.GetType().Name}.", nameof(historyEvent));

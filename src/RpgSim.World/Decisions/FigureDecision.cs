@@ -1,5 +1,6 @@
 using RpgSim.World.Figures;
 using RpgSim.World.History;
+using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
 namespace RpgSim.World.Decisions;
@@ -57,6 +58,119 @@ public sealed record StayedHome(
 {
     /// <summary>The id of the stay-home action.</summary>
     public const string ActionId = "rest";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => Home;
+}
+
+/// <summary>
+/// A month on the road: the figure chose to travel toward somewhere, and
+/// went from <c>From</c> through the regions in <c>Path</c> (the last one is
+/// where it stopped), seeing the settlements in <c>Seen</c> for the first
+/// time. <c>SetOut</c> is true in the month it set out for this goal, false
+/// while it kept going. Every month on the road is its own entry, since the
+/// figure is somewhere new each time.
+/// </summary>
+public abstract record TravelDecision(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen)
+    : FigureDecision(Figure, Date, Score, Alternatives, Reasons)
+{
+    /// <summary>Where the figure was at the end of the month.</summary>
+    public RegionPosition End => Path.Count > 0 ? Path[^1] : From;
+
+    /// <summary>Never: a figure on the road is somewhere new every month, so each month is its own entry.</summary>
+    public override bool IsSameChoiceAs(FigureDecision other) => false;
+}
+
+/// <summary>The figure travelled to explore, heading for the region <c>Goal</c>.</summary>
+public sealed record Explored(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    RegionPosition Goal)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the explore action.</summary>
+    public const string ActionId = "explore";
+
+    public override string Action => ActionId;
+}
+
+/// <summary>The figure travelled toward <c>Destination</c> to trade there.</summary>
+public sealed record TravelledToTrade(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    SiteId Destination)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the visit action.</summary>
+    public const string ActionId = "visit";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => Destination;
+}
+
+/// <summary>The figure travelled toward <c>NewHome</c> to live there.</summary>
+public sealed record TravelledToSettle(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    SiteId NewHome)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the move home action.</summary>
+    public const string ActionId = "move-home";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => NewHome;
+}
+
+/// <summary>The figure travelled back toward its <c>Home</c>.</summary>
+public sealed record TravelledHome(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    SiteId Home)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the go home action.</summary>
+    public const string ActionId = "go-home";
 
     public override string Action => ActionId;
 

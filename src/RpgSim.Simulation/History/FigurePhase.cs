@@ -111,6 +111,8 @@ public static class FigurePhase
 
     // Figures of a settlement abandoned this month move to a living trade
     // partner, the first one it began trading with, or become homeless.
+    // Those at home go with the others at once; those away on a trip only
+    // have a new home to head back to.
     private static void LeaveAbandonedHomes(WorldState world, List<Figure> living)
     {
         foreach (var figure in living.Where(f => f.IsAlive && f.Home is { } home && world.SettlementById(home).IsAbandoned))
@@ -119,8 +121,17 @@ public static class FigurePhase
             var destination = home.TradePartners.Select(world.SettlementById).FirstOrDefault(s => !s.IsAbandoned);
 
             home.RemoveResident(figure.Id, home.AbandonedBy!.Value);
+            if (destination is not null && figure.Position == home.Position)
+            {
+                figure.Position = destination.Position;
+            }
+
             figure.Home = destination?.Id;
             destination?.AddResident(figure.Id);
+            if (destination is not null)
+            {
+                figure.Learn(destination.Id);
+            }
             world.Events.Add(new FigureMoved(
                 world.Events.NextId, world.Date, [home.AbandonedBy.Value], figure.Id, home.Id, destination?.Id));
         }
