@@ -48,6 +48,12 @@ the renderer and the game layer read it.
   merge. Events can cite a decision by `DecisionRef`, and
   a decision can list the events that caused it. `DecisionText` writes them
   as sentences.
+- `Knowledge/`: what settlements (and, next, figures) know. A `Fact` is an
+  `EventFact` (points at the true event) or a `PlaceFact` (a settlement's
+  location, population and wealth as last seen), with when it was learned,
+  its `FactSource` and its hops. A `KnowledgeStore` holds a bounded number
+  of facts, forgetting the least interesting first; pinned facts never go.
+  `Settlement.Knowledge` holds 40.
 - `Legends/WorldLegends`: the legends of a world after history has run: a
   `LegendEntry` for the world, each people, each settlement and each figure, with a
   description and a timeline of every event it took part in. Names in the

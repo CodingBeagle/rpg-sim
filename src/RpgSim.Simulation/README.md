@@ -44,7 +44,7 @@ model. See the history prototype specification in
 - `History/HistorySimulation`: runs history. `Begin` generates the world and
   founds each people's first settlements; `AdvanceMonth` runs one month
   through the phases in a fixed order (`SettlementPhase`, `FigurePhase`,
-  then `DecisionPhase`);
+  `DecisionPhase`, then `KnowledgePhase`);
   `Run` does the whole history. The full plan is in
   [History simulation](../../docs/design/history-simulation.md).
 - `History/SettlementPhase`: each month every settlement harvests and eats
@@ -81,6 +81,12 @@ model. See the history prototype specification in
   and its `FigureDecision` record (in `RpgSim.World/Decisions`, with a
   sentence in `DecisionText`), add it to `ActionCatalog`, and list its id in
   the kinds that may take it.
+
+- `Knowledge/KnowledgePhase`: news. The settlements where the month's
+  events happened learn them first-hand (and of the places involved; trade
+  partners are pinned), then every settlement passes its 2 most interesting
+  new facts to each trade partner, one link a month. `Salience` says how
+  interesting each kind of event is. Nothing here is random.
 
 - `Travel/TravelMap`: routes between regions. Walkers keep to land and go
   around the sea (shortest in steps, keeping close to the straight line);
