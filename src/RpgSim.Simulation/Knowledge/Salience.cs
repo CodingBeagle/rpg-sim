@@ -10,8 +10,12 @@ namespace RpgSim.Simulation.Knowledge;
 /// </summary>
 public static class Salience
 {
-    /// <summary>How interesting it is that a place exists, and how big and rich it is.</summary>
-    public const int Place = 25;
+    /// <summary>
+    /// How interesting it is that a place exists, and how big and rich it
+    /// is: more than who leads where, so discovered places are remembered and
+    /// passed on rather than pushed out by gossip about leaders.
+    /// </summary>
+    public const int Place = 55;
 
     /// <summary>How interesting <paramref name="historyEvent"/> is as news; 0 means nobody passes it on.</summary>
     public static int Of(HistoryEvent historyEvent, WorldState world)

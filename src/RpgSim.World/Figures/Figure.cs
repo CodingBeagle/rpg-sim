@@ -1,6 +1,7 @@
 using RpgSim.World.Decisions;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -16,7 +17,6 @@ namespace RpgSim.World.Figures;
 public sealed class Figure
 {
     private readonly List<Relationship> _relationships = [];
-    private readonly List<SiteId> _knownSites = [];
 
     /// <param name="id">The figure's id, the next free one in the world.</param>
     /// <param name="givenName">The figure's own name, such as "Edda".</param>
@@ -102,24 +102,15 @@ public sealed class Figure
     /// </summary>
     public GameDate? CameHome { get; set; }
 
+    /// <summary>The most facts a figure remembers, besides its pinned home.</summary>
+    public const int KnowledgeCapacity = 15;
+
     /// <summary>
-    /// Settlements the figure knows of by its own experience, in the order it
-    /// learned of them: where it was born and lived, and what it saw on its
-    /// travels. Its home's trade partners are known too, through its home.
+    /// What the figure knows of the world: places and news it saw, lived
+    /// through or was told. Its home is pinned. At home it also knows what
+    /// its settlement knows. Forgotten when it dies.
     /// </summary>
-    public IReadOnlyList<SiteId> KnownSites => _knownSites;
-
-    /// <summary>Adds <paramref name="site"/> to what the figure knows. Returns whether it was new.</summary>
-    public bool Learn(SiteId site)
-    {
-        if (_knownSites.Contains(site))
-        {
-            return false;
-        }
-
-        _knownSites.Add(site);
-        return true;
-    }
+    public KnowledgeStore Knowledge { get; } = new(KnowledgeCapacity);
 
     /// <summary>Every choice the figure made, with its reasons, oldest first.</summary>
     public DecisionLog Decisions { get; } = new();
