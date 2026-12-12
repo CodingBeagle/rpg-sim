@@ -1,3 +1,4 @@
+using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
@@ -101,8 +102,8 @@ public static class FigureCreation
             Home = settlement.Id,
             Position = settlement.Position,
         };
-        figure.Learn(settlement.Id);
         world.AddFigure(figure);
+        Beliefs.PinHome(world, figure, settlement);
         settlement.AddResident(figure.Id);
         return figure;
     }

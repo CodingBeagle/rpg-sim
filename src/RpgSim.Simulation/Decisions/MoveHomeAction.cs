@@ -1,8 +1,10 @@
 using RpgSim.Simulation.History;
+using RpgSim.Simulation.Knowledge;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -44,15 +46,15 @@ public sealed class MoveHomeAction : TravelAction
         }
 
         return Trips.ReachableKin(context)
-            .Select(settlement => new ActionOption(this, settlement.Id, Contributions(context, home, settlement))
+            .Select(place => new ActionOption(this, place.Site, Contributions(context, home, place))
             {
-                Factors = [Trips.Distance(context, settlement.Position), .. holding],
+                Factors = [Trips.Distance(context, place.Position), .. holding],
             })
             .Where(option => option.Contributions.Any(c => c.Value > 0.0));
     }
 
-    // How much better the settlement is than home: richer serves wealth, bigger serves glory, each at most fully.
-    private static List<GoalContribution> Contributions(DecisionContext context, Settlement? home, Settlement settlement)
+    // How much better the place is believed to be than home: richer serves wealth, bigger serves glory, each at most fully.
+    private static List<GoalContribution> Contributions(DecisionContext context, Settlement? home, PlaceFact place)
     {
         if (home is null)
         {
@@ -61,8 +63,8 @@ public sealed class MoveHomeAction : TravelAction
                 .Concat(Serving(context, Goal.GainGlory, ServesHomeless))];
         }
 
-        double richer = Better(WealthPerHead(settlement), WealthPerHead(home));
-        double bigger = Better(settlement.Population, home.Population);
+        double richer = Better(place.Wealth / Math.Max(1, place.Population), WealthPerHead(home));
+        double bigger = Better(place.Population, home.Population);
         return [.. Serving(context, Goal.GainWealth, richer).Concat(Serving(context, Goal.GainGlory, bigger))];
     }
 
@@ -96,19 +98,23 @@ public sealed class MoveHomeAction : TravelAction
         var world = context.World;
         var figure = context.Figure;
         var newHome = world.SettlementById(journey.Destination!.Value);
+        if (newHome.IsAbandoned)
+        {
+            // Abandoned since the figure last heard of it: it has seen the ruins, and stays as it was.
+            return;
+        }
+
         var moved = world.Events.Add(new FigureMoved(world.Events.NextId, world.Date, [], figure.Id, figure.Home, newHome.Id)
         {
             Decisions = Cited(journey, logged),
         });
 
-        if (figure.Home is { } oldHome)
-        {
-            world.SettlementById(oldHome).RemoveResident(figure.Id, moved.Id);
-        }
+        var oldHome = figure.Home is { } oldId ? world.SettlementById(oldId) : null;
+        oldHome?.RemoveResident(figure.Id, moved.Id);
 
         figure.Home = newHome.Id;
         figure.CameHome = world.Date;
-        figure.Learn(newHome.Id);
+        Beliefs.PinHome(world, figure, newHome, oldHome);
         newHome.AddResident(figure.Id);
     }
 }

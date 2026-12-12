@@ -20,6 +20,9 @@ public sealed class KnowledgeStore
     // The facts most interesting first; rebuilt only after a change.
     private List<Fact>? _byInterest;
 
+    // The place facts, by site id; rebuilt only after a change.
+    private List<PlaceFact>? _places;
+
     public KnowledgeStore(int capacity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
@@ -37,6 +40,21 @@ public sealed class KnowledgeStore
 
     /// <summary>The fact held about <paramref name="subject"/>, or null.</summary>
     public Fact? About(FactSubject subject) => _facts.GetValueOrDefault(subject);
+
+    /// <summary>The place facts held, in site id order.</summary>
+    public IReadOnlyList<PlaceFact> Places
+    {
+        get
+        {
+            if (_places is null)
+            {
+                _places = [.. _facts.Values.OfType<PlaceFact>()];
+                _places.Sort((a, b) => a.Site.Value.CompareTo(b.Site.Value));
+            }
+
+            return _places;
+        }
+    }
 
     /// <summary>Whether <paramref name="subject"/> is pinned.</summary>
     public bool IsPinned(FactSubject subject) => _pinned.Contains(subject);
@@ -107,6 +125,7 @@ public sealed class KnowledgeStore
 
         _facts[fact.Subject] = fact;
         _byInterest = null;
+        _places = null;
         return true;
     }
 
@@ -122,6 +141,28 @@ public sealed class KnowledgeStore
         Learn(fact);
     }
 
+    /// <summary>
+    /// Stops keeping <paramref name="subject"/> safe from forgetting, as when
+    /// a figure moves away from its old home. If that leaves more facts than
+    /// the capacity, the least interesting is forgotten.
+    /// </summary>
+    public void Unpin(FactSubject subject)
+    {
+        if (!_pinned.Remove(subject) || !_facts.ContainsKey(subject))
+        {
+            return;
+        }
+
+        _unpinnedHeld++;
+        if (_unpinnedHeld > Capacity)
+        {
+            _facts.Remove(Dullest().Subject);
+            _unpinnedHeld--;
+            _byInterest = null;
+            _places = null;
+        }
+    }
+
     /// <summary>Forgets everything, as when the holder dies or its settlement is abandoned.</summary>
     public void Clear()
     {
@@ -129,6 +170,7 @@ public sealed class KnowledgeStore
         _pinned.Clear();
         _unpinnedHeld = 0;
         _byInterest = null;
+        _places = null;
     }
 
     private Fact Dullest()

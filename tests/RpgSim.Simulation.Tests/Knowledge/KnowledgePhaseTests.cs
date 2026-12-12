@@ -1,5 +1,6 @@
 using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.Knowledge;
+using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
 using RpgSim.World.Knowledge;
@@ -56,6 +57,28 @@ public sealed class KnowledgePhaseTests
         Assert.True(world.Settlements[0].Knowledge.Knows(FactSubject.Of(abandoned.Id)));
         Assert.True(world.Settlements[2].Knowledge.Knows(FactSubject.Of(abandoned.Id)));
         Assert.Empty(world.Settlements[1].Knowledge.Facts);
+    }
+
+    [Fact]
+    public void A_figure_at_home_and_its_settlement_swap_one_fact_each_month()
+    {
+        var world = ChainOfThree();
+        var ashford = world.Settlements[0];
+        var figure = new Figure(
+            world.NextFigureId, "Ann", ashford.Id, "Ashford", _humans, new GameDate(-360), 900, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
+        {
+            Home = ashford.Id,
+            Position = ashford.Position,
+        };
+        world.AddFigure(figure);
+        ashford.AddResident(figure.Id);
+        figure.Knowledge.Learn(new EventFact(world.Date, FactSource.FirstHand, 0, 60, new EventId(50), world.Date));
+        ashford.Knowledge.Learn(new EventFact(world.Date, FactSource.FirstHand, 0, 50, new EventId(51), world.Date));
+
+        KnowledgePhase.Share(world);
+
+        Assert.Equal(FactSource.From(figure.Id), ashford.Knowledge.About(FactSubject.Of(new EventId(50)))!.Source);
+        Assert.Equal(FactSource.From(ashford.Id), figure.Knowledge.About(FactSubject.Of(new EventId(51)))!.Source);
     }
 
     // Ashford (0) trades with Redford (1), which trades with Millby (2); the two trade links are logged.

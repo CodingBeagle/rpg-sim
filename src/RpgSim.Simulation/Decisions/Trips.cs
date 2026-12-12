@@ -3,6 +3,7 @@ using RpgSim.Simulation.History;
 using RpgSim.Simulation.Travel;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -108,59 +109,54 @@ public static class Trips
     }
 
     /// <summary>
-    /// The settlements the figure knows of that still stand: those it knows
-    /// itself, then its home's trade partners, in that order, without repeats.
+    /// Settlements of the figure's own people it believes stand and can
+    /// reach, other than its home and the one it is in: where it could trade
+    /// or settle. Each comes with what the figure believes of it.
     /// </summary>
-    public static IEnumerable<Settlement> KnownSettlements(WorldState world, Figure figure)
-    {
-        ArgumentNullException.ThrowIfNull(world);
-        ArgumentNullException.ThrowIfNull(figure);
-
-        var throughHome = figure.Home is { } home ? world.SettlementById(home).TradePartners : [];
-        return figure.KnownSites.Concat(throughHome).Distinct().Select(world.SettlementById).Where(s => !s.IsAbandoned);
-    }
-
-    /// <summary>
-    /// Settlements of the figure's own people it knows of and can reach,
-    /// other than its home and the one it is in: where it could trade or settle.
-    /// </summary>
-    public static IEnumerable<Settlement> ReachableKin(DecisionContext context)
+    public static IEnumerable<PlaceFact> ReachableKin(DecisionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var figure = context.Figure;
-        return KnownSettlements(context.World, figure).Where(s =>
-            s.People == figure.Kind
-            && s.Id != figure.Home
-            && s.Position != figure.Position
-            && context.Travel.CanReach(figure.Kind, figure.Position, s.Position));
+        return context.KnownPlaces.Where(place =>
+            context.World.SettlementById(place.Site).People == figure.Kind
+            && place.Site != figure.Home
+            && place.Position != figure.Position
+            && context.Travel.CanReach(figure.Kind, figure.Position, place.Position));
     }
 
-    /// <summary>The settlements near <paramref name="path"/> the figure did not know of, in the order it came upon them.</summary>
-    public static IReadOnlyList<SiteId> Sightings(WorldState world, Figure figure, IReadOnlyList<RegionPosition> path)
+    /// <summary>Every settlement, standing or abandoned, within sight of <paramref name="path"/>, in the order the figure comes upon them.</summary>
+    public static IReadOnlyList<Settlement> InSight(WorldState world, IReadOnlyList<RegionPosition> path)
     {
         ArgumentNullException.ThrowIfNull(world);
-        ArgumentNullException.ThrowIfNull(figure);
         ArgumentNullException.ThrowIfNull(path);
 
-        var known = KnownSettlements(world, figure).Select(s => s.Id).ToHashSet();
-        var seen = new List<SiteId>();
+        var found = new List<Settlement>();
         foreach (var at in path)
         {
             for (int dy = -SightRange; dy <= SightRange; dy++)
             {
                 for (int dx = -SightRange; dx <= SightRange; dx++)
                 {
-                    if (world.SettlementAt(new RegionPosition(at.X + dx, at.Y + dy)) is { IsAbandoned: false } settlement
-                        && settlement.Id != figure.Home
-                        && known.Add(settlement.Id))
+                    if (world.SettlementAt(new RegionPosition(at.X + dx, at.Y + dy)) is { } settlement && !found.Contains(settlement))
                     {
-                        seen.Add(settlement.Id);
+                        found.Add(settlement);
                     }
                 }
             }
         }
 
-        return seen;
+        return found;
+    }
+
+    /// <summary>The standing settlements within sight of <paramref name="path"/> that the figure did not know of: what it discovers.</summary>
+    public static IReadOnlyList<SiteId> Sightings(DecisionContext context, IReadOnlyList<RegionPosition> path)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var known = context.KnownPlaces.Select(place => place.Site).ToHashSet();
+        return [.. InSight(context.World, path)
+            .Where(s => !s.IsAbandoned && s.Id != context.Figure.Home && !known.Contains(s.Id))
+            .Select(s => s.Id)];
     }
 
     private static string Months(int months) =>
