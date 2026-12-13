@@ -60,7 +60,7 @@ public static class HistoryText
             case SettlementFounded { Origin: null } e:
                 var people = world.SettlementById(e.Settlement).People;
                 text.Number(e.Settlers).Text(" ")
-                    .Link(people.PluralName.ToLowerInvariant(), LegendRef.ForPeople(people))
+                    .Link(people.PluralName.ToLowerInvariant(), LegendRef.ForKind(people))
                     .Text(" founded ").Settlement(world, e.Settlement)
                     .Text($" at {world.SettlementById(e.Settlement).Position}.");
                 break;
@@ -119,7 +119,23 @@ public static class HistoryText
                 text.Text(".");
                 break;
             case FigureReturned e:
-                text.Figure(world, e.Figure).Text(" came home to ").Settlement(world, e.Home).Text(".");
+                text.Figure(world, e.Figure).Text(" came home to ").Site(world, e.Home).Text(".");
+                break;
+            case AgeBegan e:
+                text.Text($"The {e.Age} began.");
+                break;
+            case MonsterAppeared e:
+                var monster = world.FigureById(e.Figure);
+                text.Figure(world, e.Figure)
+                    .Text($", a {SexWord(monster.Sex)} ").Link(monster.Kind.Name.ToLowerInvariant(), LegendRef.ForKind(monster.Kind))
+                    .Text(" aged ").Number(monster.AgeInYears(e.Date))
+                    .Text($", appeared in the {world.Map[e.Region.X, e.Region.Y].Biome.ToString().ToLowerInvariant()} at {e.Region}.");
+                break;
+            case LairMade { Former: null } e:
+                text.Figure(world, e.Figure).Text(" made its lair at ").Site(world, e.Lair).Text(".");
+                break;
+            case LairMade { Former: { } former } e:
+                text.Figure(world, e.Figure).Text(" left ").Site(world, former).Text(" and made a new lair at ").Site(world, e.Lair).Text(".");
                 break;
             default:
                 throw new ArgumentException($"No description for {historyEvent.GetType().Name}.", nameof(historyEvent));
@@ -164,4 +180,7 @@ public static class HistoryText
     /// <summary>Adds a settlement's name, linked to its entry.</summary>
     private static LinkedLineBuilder Settlement(this LinkedLineBuilder text, WorldState world, SiteId id) =>
         text.Link(world.SettlementById(id).Name, LegendRef.ForSettlement(id));
+
+    private static LinkedLineBuilder Site(this LinkedLineBuilder text, WorldState world, SiteId id) =>
+        text.Link(world.SiteById(id).Name, LegendRef.ForSite(world.SiteById(id)));
 }

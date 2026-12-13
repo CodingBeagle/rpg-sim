@@ -23,14 +23,22 @@ the renderer and the game layer read it.
 - `Kinds/EntityKind`: a predefined kind of creature or people (human, orc,
   dragon): lifespan, adult age, strength, the range each personality `Trait`
   can roll in, the `Goal`s its members can have, the biomes it lives in, its
-  name parts, the actions its members may take and how it travels
-  (`KindTravel`). Kinds are data; `RpgSim.Simulation` loads them from JSON.
+  name parts, the actions its members may take, how it travels
+  (`KindTravel`, with its rest after a trip) and, for monsters, how grown
+  members appear (`KindSpawning`). Kinds are data; `RpgSim.Simulation` loads
+  them from JSON.
+- `Sites/Site`: a place in one region; settlements and lairs share one id
+  sequence (`SiteId`), and a region holds at most one site.
 - `Sites/Settlement`: a village or town of one people: population, food,
   wealth, trade partners and what it knows. Its people are numbers, not
   individuals. Once abandoned it stays in the world, marked by the event
   that emptied it.
+- `Sites/Lair`: a monster's den and its hoard (empty until raids fill it).
+  When the owner moves on it stays in the world, marked by the event that
+  left it.
 - `History/WorldState`: everything the world is at one moment: the map, the
-  date (`GameDate`, counted in months), the settlements and the `EventLog`.
+  date (`GameDate`, counted in months), the ages (`WorldAge`), the sites,
+  the figures and the `EventLog`.
 - `History/HistoryEvent` and its subtypes: the true, append-only record of
   what happened. Every event lists the earlier events that caused it.
   `HistoryText` turns events into sentences.
@@ -45,7 +53,7 @@ the renderer and the game layer read it.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
   subtypes such as `StayedHome`, and the `TravelDecision`s `Explored`,
-  `TravelledToTrade`, `TravelledToSettle` and `TravelledHome`, which record
+  `TravelledToTrade`, `TravelledToSettle`, `TravelledHome` and `MovedLair`, which record
   the regions passed and settlements seen that month), with score, the two
   next-best options and the reasons. The same choice for the same reasons in
   consecutive months extends one entry's span; months on the road never
@@ -60,7 +68,8 @@ the renderer and the game layer read it.
   `Settlement.Knowledge` holds 40 and `Figure.Knowledge` 15.
   `KnowledgeText` writes the legends' "Knows of" lines.
 - `Legends/WorldLegends`: the legends of a world after history has run: a
-  `LegendEntry` for the world, each people, each settlement and each figure, with a
+  `LegendEntry` for the world, each people, each creature kind (such as
+  dragons), each settlement, each lair and each figure, with a
   description and a timeline of every event it took part in. Names in the
   text are `LinkedLine`s that link to other entries (`LegendRef`).
   `LegendsBrowser` is the reader's place in them (open entry, back, search,

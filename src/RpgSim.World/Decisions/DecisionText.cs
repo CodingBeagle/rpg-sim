@@ -21,10 +21,14 @@ public static class DecisionText
         switch (entry.Decision)
         {
             case StayedHome d:
-                text.Text("Stayed home in ").Site(world, d.Home).Text(entry.IsSpan ? $" (until {entry.Until})." : ".");
+                text.Text(world.SiteById(d.Home) is Lair ? "Rested in " : "Stayed home in ").Site(world, d.Home).Text(entry.IsSpan ? $" (until {entry.Until})." : ".");
                 break;
             case Explored d:
                 text.Text(d.SetOut ? "Set out to explore toward " : "Kept exploring toward ").Text($"{d.Goal}; ");
+                Road(text, d, world, arrived: d.End == d.Goal);
+                break;
+            case MovedLair d:
+                text.Text(d.SetOut ? "Set out to make a new lair at " : "Flew on toward a new lair at ").Text($"{d.Goal}; ");
                 Road(text, d, world, arrived: d.End == d.Goal);
                 break;
             case TravelledToTrade d:
@@ -63,10 +67,10 @@ public static class DecisionText
     }
 
     private static bool Arrived(TravelDecision d, SiteId site, WorldState world) =>
-        d.Path.Count > 0 && d.End == world.SettlementById(site).Position;
+        d.Path.Count > 0 && d.End == world.SiteById(site).Position;
 
     private static LinkedLineBuilder Site(this LinkedLineBuilder text, WorldState world, SiteId site) =>
-        text.Link(world.SettlementById(site).Name, LegendRef.ForSettlement(site));
+        text.Link(world.SiteById(site).Name, LegendRef.ForSite(world.SiteById(site)));
 
     // "Set out for [Redford] to trade; " in the first month, "Travelled on toward [Redford]; " after.
     private static void Heading(
@@ -114,6 +118,7 @@ public static class DecisionText
             (StayedHome.ActionId, _) => text.Text("staying home"),
             (TravelledHome.ActionId, _) => text.Text("heading home"),
             (Explored.ActionId, _) => text.Text("exploring"),
+            (MovedLair.ActionId, _) => text.Text("moving its lair"),
             (TravelledToTrade.ActionId, { } site) => text.Text("trading in ").Site(world, site),
             (TravelledToSettle.ActionId, { } site) => text.Text("moving to ").Site(world, site),
             (_, { } site) => text.Text(option.Action + " ").Site(world, site),

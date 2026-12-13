@@ -136,7 +136,38 @@ public static class KindLoader
                 Fail($"travel.regionsPerMonth must be above 0, but is {regionsPerMonth}.");
             }
 
-            var travel = new KindTravel(regionsPerMonth, Required(travelFile.Flies, "travel.flies"));
+            int restMonths = Required(travelFile.RestMonths, "travel.restMonths");
+            if (restMonths < 0)
+            {
+                Fail($"travel.restMonths must be 0 or more, but is {restMonths}.");
+            }
+
+            var travel = new KindTravel(regionsPerMonth, Required(travelFile.Flies, "travel.flies"), restMonths);
+
+            // Peoples are born; monsters do not breed, so they need a rule for appearing.
+            KindSpawning? spawning = null;
+            if (category == KindCategory.People && file.Spawning is not null)
+            {
+                Fail("spawning is only for monsters; peoples are born.");
+            }
+
+            if (category == KindCategory.Monster)
+            {
+                var spawningFile = Required(file.Spawning, "spawning (every monster needs it)");
+                int everyYears = Required(spawningFile.EveryYears, "spawning.everyYears");
+                double chance = Required(spawningFile.Chance, "spawning.chance");
+                if (everyYears <= 0)
+                {
+                    Fail($"spawning.everyYears must be above 0, but is {everyYears}.");
+                }
+
+                if (chance is < 0.0 or > 1.0)
+                {
+                    Fail($"spawning.chance must be from 0 to 1, but is {chance}.");
+                }
+
+                spawning = new KindSpawning(everyYears, chance);
+            }
 
             int strength = Required(file.Strength, "strength");
             if (strength <= 0)
@@ -158,7 +189,8 @@ public static class KindLoader
                 settlementNames,
                 figureNames,
                 actions,
-                travel);
+                travel,
+                spawning);
         }
 
         private TraitRange[] TraitRanges(Dictionary<Trait, RangeFile> traits)

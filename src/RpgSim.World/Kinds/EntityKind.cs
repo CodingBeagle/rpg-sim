@@ -27,7 +27,8 @@ public sealed class EntityKind
         NameParts? settlementNames = null,
         FigureNameParts? figureNames = null,
         IReadOnlyList<string>? actions = null,
-        KindTravel? travel = null)
+        KindTravel? travel = null,
+        KindSpawning? spawning = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -57,6 +58,17 @@ public sealed class EntityKind
         if (Travel.RegionsPerMonth <= 0)
         {
             throw new ArgumentException("Members must cover at least one region a month.", nameof(travel));
+        }
+
+        if (Travel.RestMonths < 0)
+        {
+            throw new ArgumentException("The rest after a trip cannot be negative.", nameof(travel));
+        }
+
+        Spawning = spawning;
+        if (spawning is { } spawn && (spawn.EveryYears <= 0 || spawn.Chance is < 0.0 or > 1.0))
+        {
+            throw new ArgumentException("Spawning needs a positive number of years and a chance from 0 to 1.", nameof(spawning));
         }
     }
 
@@ -107,6 +119,12 @@ public sealed class EntityKind
 
     /// <summary>How fast members travel, and whether they fly.</summary>
     public KindTravel Travel { get; }
+
+    /// <summary>
+    /// How grown members appear out of nowhere, for kinds that do not breed
+    /// such as dragons; null for peoples, who are born.
+    /// </summary>
+    public KindSpawning? Spawning { get; }
 
     /// <summary>The values <paramref name="trait"/> can roll for members of this kind.</summary>
     public TraitRange RangeOf(Trait trait) => _traitRanges[(int)trait];

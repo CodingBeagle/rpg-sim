@@ -1,6 +1,7 @@
 using RpgSim.Simulation.Knowledge;
 using RpgSim.World.Decisions;
 using RpgSim.World.Figures;
+using RpgSim.World.Kinds;
 using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
@@ -100,11 +101,13 @@ public abstract class TravelAction : FigureAction
         }
     }
 
-    // A traveller and the settlement it arrives in tell each other their news.
+    // A traveller and the settlement it arrives in tell each other their
+    // news. Monsters tell no one anything.
     private static void SwapNews(DecisionContext context)
     {
         var figure = context.Figure;
-        if (context.World.SettlementAt(figure.Position) is { IsAbandoned: false } settlement)
+        if (figure.Kind.Category == KindCategory.People
+            && context.World.SettlementAt(figure.Position) is { IsAbandoned: false } settlement)
         {
             Gossip.Swap(
                 figure.Knowledge, FactSource.From(figure.Id), null,
@@ -118,7 +121,7 @@ public abstract class TravelAction : FigureAction
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(chosen);
-        return context.World.SettlementById(chosen.Target!.Value).Position;
+        return context.World.SiteById(chosen.Target!.Value).Position;
     }
 
     /// <summary>Where the trip in <paramref name="decision"/> heads for: by default, the target settlement.</summary>
@@ -126,7 +129,7 @@ public abstract class TravelAction : FigureAction
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(decision);
-        return context.World.SettlementById(decision.Target!.Value).Position;
+        return context.World.SiteById(decision.Target!.Value).Position;
     }
 
     /// <summary>The decision record for this month on the road.</summary>

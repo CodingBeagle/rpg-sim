@@ -11,34 +11,24 @@ namespace RpgSim.World.Sites;
 /// individuals: the simulation tracks how many there are, their food and
 /// their wealth. Named figures who live here are tracked separately.
 /// </summary>
-public sealed class Settlement
+public sealed class Settlement : Site
 {
     private readonly List<SiteId> _tradePartners = [];
     private readonly List<FigureId> _residents = [];
 
     public Settlement(SiteId id, string name, EntityKind people, RegionPosition position, int population, GameDate founded)
+        : base(id, name, position)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(people);
         ArgumentOutOfRangeException.ThrowIfNegative(population);
 
-        Id = id;
-        Name = name;
         People = people;
-        Position = position;
         Population = population;
         Founded = founded;
     }
 
-    public SiteId Id { get; }
-
-    public string Name { get; }
-
     /// <summary>The kind of people living here, such as humans.</summary>
     public EntityKind People { get; }
-
-    /// <summary>The region the settlement is in.</summary>
-    public RegionPosition Position { get; }
 
     public GameDate Founded { get; }
 
@@ -158,6 +148,4 @@ public sealed class Settlement
             _tradePartners.Add(partner);
         }
     }
-
-    public override string ToString() => Name;
 }

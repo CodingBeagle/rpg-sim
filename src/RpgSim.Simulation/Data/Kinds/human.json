@@ -21,7 +21,7 @@
     "ends": ["bury", "by", "dale", "field", "ford", "ham", "mere", "stead", "ton", "wick"]
   },
   "actions": ["rest", "explore", "visit", "move-home", "go-home"],
-  "travel": { "regionsPerMonth": 2, "flies": false },
+  "travel": { "regionsPerMonth": 2, "flies": false, "restMonths": 12 },
   "figureNames": {
     "starts": ["Ed", "Al", "Bran", "Cel", "Dor", "El", "Gar", "Hal", "Is", "Jor", "Mae", "Os", "Ro", "Sig", "Tam", "Wen"],
     "maleEnds": ["ric", "mund", "bert", "ard", "win", "wald", "ulf", "an"],

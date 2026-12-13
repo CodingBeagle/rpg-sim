@@ -20,14 +20,15 @@ public sealed class HistorySimulationTests
     [Fact]
     public void Each_people_starts_with_its_first_settlements_in_its_habitats()
     {
-        var simulation = HistorySimulation.Begin(1, WorldGenSettings.Prototype, HistorySettings.Prototype, _kinds);
+        var settings = new HistorySettings();
+        var simulation = HistorySimulation.Begin(1, WorldGenSettings.Prototype, settings, _kinds);
         var world = simulation.World;
 
         foreach (var people in _kinds.All.Where(kind => kind.Category == KindCategory.People))
         {
             var settlements = world.Settlements.Where(s => s.People == people).ToList();
 
-            Assert.Equal(HistorySettings.Prototype.InitialSettlementsPerPeople, settlements.Count);
+            Assert.Equal(settings.InitialSettlementsPerPeople, settlements.Count);
             Assert.All(settlements, s => Assert.Contains(world.Map[s.Position.X, s.Position.Y].Biome, people.Habitats));
         }
     }
@@ -35,7 +36,7 @@ public sealed class HistorySimulationTests
     [Fact]
     public void First_settlements_are_spread_apart()
     {
-        var world = HistorySimulation.Begin(1, WorldGenSettings.Prototype, HistorySettings.Prototype, _kinds).World;
+        var world = HistorySimulation.Begin(1, WorldGenSettings.Prototype, new HistorySettings(), _kinds).World;
 
         foreach (var a in world.Settlements)
         {
@@ -140,13 +141,17 @@ public sealed class HistorySimulationTests
         var legends = WorldLegends.Build(world);
 
         Assert.All(world.Settlements, s => Assert.True(legends.Contains(LegendRef.ForSettlement(s.Id)), $"{s} has no page"));
+        Assert.NotEmpty(world.Lairs);
+        Assert.All(world.Lairs, l => Assert.True(legends.Contains(LegendRef.ForLair(l.Id)), $"{l} has no page"));
         Assert.All(
             legends.Entries.SelectMany(e => e.Description.Concat(e.Timeline.Select(item => item.Text))).SelectMany(line => line.Spans),
             span => Assert.True(span.Link is null || legends.Contains(span.Link.Value), $"{span.Link} has no page"));
 
         int sitesInEvents = world.Events.All.Sum(e => e.Sites.Distinct().Count());
-        int settlementTimelineItems = legends.Entries.Where(e => e.Ref.Category == LegendCategory.Settlement).Sum(e => e.Timeline.Count);
-        Assert.Equal(sitesInEvents, settlementTimelineItems);
+        int siteTimelineItems = legends.Entries
+            .Where(e => e.Ref.Category is LegendCategory.Settlement or LegendCategory.Lair)
+            .Sum(e => e.Timeline.Count);
+        Assert.Equal(sitesInEvents, siteTimelineItems);
     }
 
     [Fact]
