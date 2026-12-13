@@ -3,7 +3,7 @@
   "name": "Dragon",
   "pluralName": "Dragons",
   "category": "monster",
-  "lifespanYears": { "min": 400, "max": 900 },
+  "lifespanYears": { "min": 2000, "max": 5000 },
   "adultAgeYears": 50,
   "strength": 600,
   "traits": {
@@ -16,8 +16,9 @@
   },
   "goals": ["survive", "gainWealth", "gainGlory", "takeRevenge"],
   "habitats": ["mountain", "glacier", "desert"],
-  "actions": ["rest", "explore", "go-home"],
-  "travel": { "regionsPerMonth": 8, "flies": true },
+  "actions": ["rest", "explore", "go-home", "move-lair"],
+  "travel": { "regionsPerMonth": 8, "flies": true, "restMonths": 240 },
+  "spawning": { "everyYears": 50, "chance": 0.2 },
   "figureNames": {
     "starts": ["Vyr", "Ska", "Mor", "Ith", "Zal", "Kor", "Thar", "Ux"],
     "maleEnds": ["nax", "goth", "rion", "drim"],

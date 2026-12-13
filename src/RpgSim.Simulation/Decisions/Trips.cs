@@ -25,12 +25,6 @@ public static class Trips
     /// <summary>Young children at home multiply the score of setting out by this.</summary>
     public const double ChildrenAtHomeFactor = 0.5;
 
-    /// <summary>
-    /// Months after coming home before a figure is fully ready to set out
-    /// again. The score of setting out grows from 0 to full over this time.
-    /// </summary>
-    public const int MonthsToRestAfterTrip = 12;
-
     /// <summary>A destination this many months away halves the score of going there.</summary>
     public const double MonthsThatHalveScore = 6.0;
 
@@ -41,7 +35,7 @@ public static class Trips
     public static bool IsAtHome(DecisionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return context.Figure.Home is { } home && context.World.SettlementById(home).Position == context.Figure.Position;
+        return context.Figure.Home is { } home && context.World.SiteById(home).Position == context.Figure.Position;
     }
 
     /// <summary>Whether the figure is on a trip toward a goal (not on its way home).</summary>
@@ -59,7 +53,7 @@ public static class Trips
     {
         ArgumentNullException.ThrowIfNull(context);
         var figure = context.Figure;
-        bool leads = figure.Home is { } home && context.World.SettlementById(home).LeaderId == figure.Id;
+        bool leads = figure.Home is { } home && context.World.SiteById(home) is Settlement settlement && settlement.LeaderId == figure.Id;
         bool tooOld = figure.AgeInYears(context.World.Date) >= figure.Kind.LifespanYears.Min * TravellingShareOfLifespan;
         return !leads && !tooOld;
     }
@@ -93,9 +87,10 @@ public static class Trips
         if (figure.CameHome is { } cameHome)
         {
             int months = world.Date.MonthsSinceStart - cameHome.MonthsSinceStart;
-            if (months < MonthsToRestAfterTrip)
+            int rest = figure.Kind.Travel.RestMonths;
+            if (months < rest)
             {
-                yield return new ScoreFactor((double)months / MonthsToRestAfterTrip, $"back home only {Months(months)}");
+                yield return new ScoreFactor((double)months / rest, $"back home only {Months(months)}");
             }
         }
     }

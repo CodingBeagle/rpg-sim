@@ -111,6 +111,29 @@ public sealed record Explored(
     public override string Action => ActionId;
 }
 
+/// <summary>
+/// A monster set out for, or flew on toward, region <c>Goal</c> to make a
+/// new lair there, leaving its old one.
+/// </summary>
+public sealed record MovedLair(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    RegionPosition Goal)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the move-lair action.</summary>
+    public const string ActionId = "move-lair";
+
+    public override string Action => ActionId;
+}
+
 /// <summary>The figure travelled toward <c>Destination</c> to trade there.</summary>
 public sealed record TravelledToTrade(
     FigureId Figure,

@@ -1,3 +1,4 @@
+using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
 using RpgSim.World.Legends;
@@ -45,6 +46,34 @@ public sealed class WorldLegendsTests
     }
 
     [Fact]
+    public void A_lair_has_a_page_naming_its_owner_and_hoard_and_its_owners_kind_is_a_creature()
+    {
+        var dragons = new EntityKind(
+            "dragon", "Dragon", "Dragons", KindCategory.Monster, new YearRange(2000, 5000), 50, 1200,
+            [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Mountain]);
+        var world = new WorldState(new RegionMap(8, 8));
+        var dragon = new Figure(new FigureId(0), "Vyrnax", null, null, dragons, new GameDate(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
+        {
+            Home = new SiteId(0),
+            Position = new RegionPosition(5, 5),
+        };
+        world.AddFigure(dragon);
+        world.AddLair(new Lair(new SiteId(0), "Vyrnax's Mountain Lair", new RegionPosition(5, 5), dragon.Id, GameDate.Start) { Hoard = 320.4 });
+        var appeared = world.Events.Add(new MonsterAppeared(world.Events.NextId, GameDate.Start, [], dragon.Id, new RegionPosition(5, 5)));
+        world.Events.Add(new LairMade(world.Events.NextId, GameDate.Start, [appeared.Id], dragon.Id, new SiteId(0), null));
+
+        var legends = WorldLegends.Build(world);
+
+        var lair = legends.Get(LegendRef.ForLair(new SiteId(0)));
+        Assert.Contains(lair.Description, line => line.PlainText.StartsWith("The lair of Vyrnax, a dragon", StringComparison.Ordinal));
+        Assert.Contains(lair.Description, line => line.PlainText == "Its hoard holds 320 gold.");
+        Assert.Equal([1], lair.Timeline.Select(item => item.Event!.Value.Value));
+        Assert.Equal(LegendCategory.Creature, LegendRef.ForKind(dragons).Category);
+        Assert.Equal([0], legends.Get(LegendRef.ForKind(dragons)).Timeline.Select(item => item.Event!.Value.Value));
+        Assert.Contains(legends.Get(LegendRef.World).Timeline, item => item.Event == appeared.Id);
+    }
+
+    [Fact]
     public void A_settlement_timeline_holds_every_event_it_took_part_in()
     {
         var legends = WorldLegends.Build(SmallHistory());
@@ -59,7 +88,7 @@ public sealed class WorldLegendsTests
         var legends = WorldLegends.Build(SmallHistory());
 
         Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.World).Timeline.Select(item => item.Event!.Value.Value));
-        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.ForPeople(_humans)).Timeline.Select(item => item.Event!.Value.Value));
+        Assert.Equal([0, 1, 3, 4], legends.Get(LegendRef.ForKind(_humans)).Timeline.Select(item => item.Event!.Value.Value));
     }
 
     [Fact]

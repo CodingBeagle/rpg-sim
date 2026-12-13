@@ -21,7 +21,7 @@ public sealed partial class WorldLegends
         string kind = figure.Kind.Name.ToLowerInvariant();
         var description = new List<LinkedLine>();
 
-        var bornLine = new LinkedLineBuilder().Text($"A {sex} ").Link(kind, LegendRef.ForPeople(figure.Kind));
+        var bornLine = new LinkedLineBuilder().Text($"A {sex} ").Link(kind, LegendRef.ForKind(figure.Kind));
         if (figure.Birthplace is { } birthplace)
         {
             bornLine.Text(" from ").Link(world.SettlementById(birthplace).Name, LegendRef.ForSettlement(birthplace));
@@ -39,16 +39,20 @@ public sealed partial class WorldLegends
             var living = new LinkedLineBuilder().Text("Aged ").Number(figure.AgeInYears(world.Date));
             if (figure.Home is { } home)
             {
-                var settlement = world.SettlementById(home);
-                living.Text(settlement.LeaderId == figure.Id ? ", the leader of " : ", living in ")
-                    .Link(settlement.Name, LegendRef.ForSettlement(home)).Text(".");
+                var site = world.SiteById(home);
+                living.Text(site switch
+                {
+                    Settlement settlement when settlement.LeaderId == figure.Id => ", the leader of ",
+                    Lair => ", living in its lair, ",
+                    _ => ", living in ",
+                }).Link(site.Name, LegendRef.ForSite(site)).Text(".");
             }
             else
             {
                 living.Text(", with no home.");
             }
 
-            if (figure.Home is not { } homeId || world.SettlementById(homeId).Position != figure.Position)
+            if (figure.Home is not { } homeId || world.SiteById(homeId).Position != figure.Position)
             {
                 living.Text($" Now travelling, at {figure.Position}.");
             }
@@ -62,7 +66,7 @@ public sealed partial class WorldLegends
         }
 
         var led = world.Events.All.OfType<BecameLeader>().Where(e => e.Figure == figure.Id).ToList();
-        if (led.Count > 0 && !(figure.IsAlive && figure.Home is { } current && world.SettlementById(current).LeaderId == figure.Id))
+        if (led.Count > 0 && !(figure.IsAlive && figure.Home is { } current && world.SiteById(current) is Settlement ledNow && ledNow.LeaderId == figure.Id))
         {
             description.Add(new LinkedLineBuilder()
                 .Text("Once led ")
