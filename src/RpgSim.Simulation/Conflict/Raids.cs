@@ -15,8 +15,9 @@ namespace RpgSim.Simulation.Conflict;
 /// off wounded, badly wounded, or slain. Some people die whatever happens;
 /// named figures at home die with the same chance as everyone (a leader
 /// with twice it), and each death gives the dead figure's family and
-/// friends a grudge against the raider. Gold taken goes to the raider's
-/// hoard.
+/// friends a grudge against the raider. A burning makes one survivor a
+/// named figure (two if the town is left in ruins). Gold taken goes to the
+/// raider's hoard.
 /// </summary>
 public static class Raids
 {
@@ -117,6 +118,13 @@ public static class Raids
         KillFigures(world, raider, settlement, share, raid.Id, dice);
         if (outcome == RaidOutcome.Burned)
         {
+            // Survivors of a burning who carry the story: one, or two if the town is left in ruins.
+            int promoted = settlement.Population < SettlementPhase.AbandonBelow ? 2 : 1;
+            for (int i = 0; i < promoted; i++)
+            {
+                FigureCreation.Emerge(world, settlement, [raid.Id], dice);
+            }
+
             foreach (var resident in settlement.Residents.ToList())
             {
                 Grudges.Harmed(world, resident, raider.Id, raid.Id, Harm.HomeDestroyed);

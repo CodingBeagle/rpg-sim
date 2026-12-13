@@ -97,8 +97,7 @@ public static class Beliefs
 
         if (lair.Id != figure.Home)
         {
-            figure.Knowledge.Learn(new PlaceFact(
-                world.Date, FactSource.FirstHand, 0, Salience.Place, lair.Id, lair.Position, 0, lair.Hoard, world.Date));
+            figure.Knowledge.Learn(KnowledgePhase.SeenLair(world, lair));
         }
     }
 

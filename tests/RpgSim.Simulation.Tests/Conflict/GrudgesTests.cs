@@ -1,4 +1,5 @@
 using RpgSim.Simulation.Conflict;
+using RpgSim.Simulation.Decisions;
 using RpgSim.Simulation.Kinds;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
@@ -52,6 +53,27 @@ public sealed class GrudgesTests
 
         Assert.Equal(new Grudge(offender.Id, Harm.HomeDestroyed, _cause, 16), Assert.Single(mild.Grudges));
     }
+
+    [Fact]
+    public void A_figure_wants_revenge_as_much_as_its_strongest_grudge_against_the_living()
+    {
+        var world = new WorldState(new RegionMap(4, 4));
+        var holder = Add(world);
+        var dead = Add(world);
+        var living = Add(world);
+        Assert.Equal(0.0, Revenge(world, holder).Weight);
+
+        holder.AddGrudge(new Grudge(dead.Id, Harm.PartnerKilled, _cause, 90));
+        holder.AddGrudge(new Grudge(living.Id, Harm.FriendKilled, _cause, 40));
+        dead.Died = world.Date;
+
+        var revenge = Revenge(world, holder);
+        Assert.Equal(0.4, revenge.Weight, 9);
+        Assert.Equal("grudge against Figure2, 40", revenge.Because);
+    }
+
+    private static GoalWeight Revenge(WorldState world, Figure figure) =>
+        GoalWeights.For(world, figure).Single(g => g.Goal == Goal.TakeRevenge);
 
     private static Figure Add(WorldState world, int aggression = 50, int loyalty = 50, int courage = 50)
     {
