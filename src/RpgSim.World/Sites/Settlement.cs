@@ -59,6 +59,17 @@ public sealed class Settlement : Site
     /// </summary>
     public KnowledgeStore Knowledge { get; } = new(KnowledgeCapacity);
 
+    /// <summary>How many tales a settlement keeps telling, besides its news.</summary>
+    public const int TaleCapacity = 10;
+
+    /// <summary>
+    /// The tales told here: the great events (a monster slain, a settlement
+    /// burned) that its people go on telling for generations, kept apart from
+    /// the news so newer news never pushes them out. Over time a tale becomes
+    /// a legend, then a myth (see <see cref="TaleStages"/>).
+    /// </summary>
+    public KnowledgeStore Tales { get; } = new(TaleCapacity);
+
     /// <summary>Settlements this one trades with, in the order the trade began.</summary>
     public IReadOnlyList<SiteId> TradePartners => _tradePartners;
 

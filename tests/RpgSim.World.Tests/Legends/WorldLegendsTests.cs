@@ -1,6 +1,7 @@
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Legends;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
@@ -117,6 +118,41 @@ public sealed class WorldLegendsTests
         Assert.Equal(
             "Edda of Ashford and a party of 21 from Ashford attacked Vyrnax in Vyrnax's Lair and left it badly wounded, but were driven off, losing 3.",
             HistoryText.Sentence(hunt, world).PlainText);
+    }
+
+    [Fact]
+    public void A_tale_has_its_own_page_naming_who_tells_it_and_the_settlements_list_their_tales()
+    {
+        var world = SmallHistory();
+        var fall = new EventId(4);
+        world.AddTale(fall);
+        world.SettlementById(new SiteId(0)).Tales.Learn(
+            new EventFact(new GameDate(51), FactSource.From(new SiteId(1)), 2, 90, fall, new GameDate(50)));
+        world.Date = new GameDate(50 + (60 * GameDate.MonthsPerYear));
+
+        var legends = WorldLegends.Build(world);
+
+        var tale = legends.Get(LegendRef.ForTale(fall));
+        Assert.Equal(("The fall of Elmby", "A legend"), (tale.Title, tale.Subtitle));
+        Assert.Contains(tale.Description, line => line.PlainText == "It is told in one settlement, the farthest after 2 retellings.");
+        Assert.Contains(tale.Description, line => line.PlainText == "Told in Ashford (after 2 retellings).");
+        Assert.Equal(LegendRef.ForTale(fall), legends.Entries[^1].Ref);
+        Assert.Contains(
+            legends.Get(_ashford).Description,
+            line => line.PlainText.StartsWith("- The fall of Elmby, a legend: ", StringComparison.Ordinal)
+                && line.PlainText.EndsWith("Heard from Elmby in year 5, month 4, after 2 retellings.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_tale_no_one_tells_any_more_is_forgotten()
+    {
+        var world = SmallHistory();
+        world.AddTale(new EventId(4));
+
+        var tale = WorldLegends.Build(world).Get(LegendRef.ForTale(new EventId(4)));
+
+        Assert.True(tale.IsGone);
+        Assert.Equal("A recent tale, forgotten", tale.Subtitle);
     }
 
     [Fact]

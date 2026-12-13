@@ -5,11 +5,12 @@ using RpgSim.World.Legends;
 
 namespace RpgSim.Rendering.Legends;
 
-/// <summary>What a click in the legends viewer asks for: open an entry, go back, or open or collapse a group of the list.</summary>
-public readonly record struct LegendsClick(LegendRef? Open, bool Back, LegendCategory? Toggle = null);
+/// <summary>What a click in the legends viewer asks for: open an entry, go back, open or collapse a group of the list, or show a tab.</summary>
+public readonly record struct LegendsClick(LegendRef? Open, bool Back, LegendCategory? Toggle = null, LegendsTab? Tab = null);
 
 /// <summary>
-/// Draws the legends viewer: a searchable list of every entry on the left,
+/// Draws the legends viewer: two tabs over a searchable list on the left
+/// (the world's entries, and its tales, legends and myths),
 /// and the open entry's page, with its description and history, on the
 /// right. Names in the text are links. It keeps the scroll positions and
 /// the selected row, and tells the host what a click at a point means; the
@@ -21,6 +22,7 @@ public sealed class LegendsView : IDisposable
     private const int ListWidth = 330;
     private const int Padding = 20;
     private const int SearchBoxHeight = 34;
+    private const int TabBarHeight = 34;
     private const int ParagraphGap = 8;
     private const int TimelineGap = 5;
 
@@ -54,6 +56,8 @@ public sealed class LegendsView : IDisposable
     private Rectangle _listArea;
     private Rectangle _pageArea;
     private Rectangle _backButton;
+    private Rectangle _entriesTab;
+    private Rectangle _talesTab;
 
     public LegendsView(GraphicsDevice graphicsDevice, LegendsFonts fonts)
     {
@@ -145,6 +149,16 @@ public sealed class LegendsView : IDisposable
             return new LegendsClick(null, Back: true);
         }
 
+        if (_entriesTab.Contains(point))
+        {
+            return new LegendsClick(null, false, Tab: LegendsTab.Entries);
+        }
+
+        if (_talesTab.Contains(point))
+        {
+            return new LegendsClick(null, false, Tab: LegendsTab.Tales);
+        }
+
         if (_listArea.Contains(point))
         {
             int row = (point.Y - _listArea.Y + ListScroll) / RowHeight;
@@ -178,7 +192,8 @@ public sealed class LegendsView : IDisposable
         ArgumentNullException.ThrowIfNull(caption);
 
         var screen = spriteBatch.GraphicsDevice.Viewport.Bounds;
-        _listArea = new Rectangle(0, HeaderHeight + SearchBoxHeight + (Padding / 2), ListWidth, screen.Height - HeaderHeight - SearchBoxHeight - (Padding / 2));
+        int listTop = HeaderHeight + TabBarHeight + SearchBoxHeight + (Padding / 2);
+        _listArea = new Rectangle(0, listTop, ListWidth, screen.Height - listTop);
         _pageArea = new Rectangle(ListWidth + Padding + 8, HeaderHeight + Padding, screen.Width - ListWidth - (Padding * 2) - 16, screen.Height - HeaderHeight - (Padding * 2));
 
         EnsurePageLayout(browser.Current, _pageArea.Width);
@@ -190,6 +205,7 @@ public sealed class LegendsView : IDisposable
         Fill(spriteBatch, screen, _background);
         Fill(spriteBatch, new Rectangle(0, HeaderHeight, ListWidth, screen.Height - HeaderHeight), _panel);
         DrawHeader(spriteBatch, browser, screen, mouse, caption);
+        DrawTabs(spriteBatch, browser, mouse);
         DrawSearchBox(spriteBatch, browser);
         spriteBatch.End();
 
@@ -219,14 +235,41 @@ public sealed class LegendsView : IDisposable
             DrawString(spriteBatch, _fonts.Bold, BackLabel, new Vector2(x, textY), _text);
         }
 
-        const string Hints = "Type to search   Up/Down + Enter: open   Backspace: back   Esc: map";
+        const string Hints = "Type to search   Enter: open   Tab: tales   Backspace: back   Esc: map";
         float hintsX = screen.Width - Padding - _fonts.Body.MeasureString(Hints).X;
         DrawString(spriteBatch, _fonts.Body, Hints, new Vector2(hintsX, textY), _muted);
     }
 
+    // Two tabs side by side across the list panel; the shown one is underlined.
+    private void DrawTabs(SpriteBatch spriteBatch, LegendsBrowser browser, Point mouse)
+    {
+        int half = ListWidth / 2;
+        _entriesTab = new Rectangle(0, HeaderHeight, half, TabBarHeight);
+        _talesTab = new Rectangle(half, HeaderHeight, ListWidth - half, TabBarHeight);
+        DrawTab(spriteBatch, _entriesTab, "Entries", browser.Tab == LegendsTab.Entries, mouse);
+        DrawTab(spriteBatch, _talesTab, "Tales and legends", browser.Tab == LegendsTab.Tales, mouse);
+    }
+
+    private void DrawTab(SpriteBatch spriteBatch, Rectangle bounds, string label, bool shown, Point mouse)
+    {
+        if (!shown && bounds.Contains(mouse))
+        {
+            Fill(spriteBatch, bounds, _rowHover);
+        }
+
+        var font = shown ? _fonts.Bold : _fonts.Body;
+        var size = font.MeasureString(label);
+        var position = new Vector2(bounds.X + ((bounds.Width - size.X) / 2), bounds.Y + ((bounds.Height - font.LineSpacing) / 2));
+        DrawString(spriteBatch, font, label, position, shown ? _accent : _muted);
+        if (shown)
+        {
+            Fill(spriteBatch, new Rectangle(bounds.X + 8, bounds.Bottom - 3, bounds.Width - 16, 3), _accent);
+        }
+    }
+
     private void DrawSearchBox(SpriteBatch spriteBatch, LegendsBrowser browser)
     {
-        var box = new Rectangle(Padding / 2, HeaderHeight + (Padding / 2), ListWidth - Padding, SearchBoxHeight - 4);
+        var box = new Rectangle(Padding / 2, HeaderHeight + TabBarHeight + (Padding / 2), ListWidth - Padding, SearchBoxHeight - 4);
         Fill(spriteBatch, box, _background);
         var textPosition = new Vector2(box.X + 10, box.Y + ((box.Height - _fonts.Body.LineSpacing) / 2));
         if (browser.Query.Length == 0)
@@ -285,7 +328,8 @@ public sealed class LegendsView : IDisposable
 
         if (rows.Count == 0)
         {
-            DrawString(spriteBatch, _fonts.Body, "Nothing matches.", new Vector2(_listArea.X + Padding, _listArea.Y + 4), _muted);
+            string empty = browser.Query.Trim().Length == 0 && browser.Tab == LegendsTab.Tales ? "No tales are told yet." : "Nothing matches.";
+            DrawString(spriteBatch, _fonts.Body, empty, new Vector2(_listArea.X + Padding, _listArea.Y + 4), _muted);
         }
     }
 
@@ -416,6 +460,7 @@ public sealed class LegendsView : IDisposable
         LegendCategory.Settlement => "SETTLEMENTS",
         LegendCategory.Lair => "LAIRS",
         LegendCategory.Figure => "FIGURES",
+        LegendCategory.Tale => "TALES",
         _ => category.ToString().ToUpperInvariant(),
     };
 
