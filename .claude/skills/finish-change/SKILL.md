@@ -59,6 +59,9 @@ Update every document the change made wrong, in this pull request:
   - the open question ticked, if the change answers one
   - the section that describes the behaviour (the prototype specification,
     the history simulation, the build order and its status)
+  - [History generation by example](../../../docs/design/history-by-example.md),
+    when the change alters a rule, a class or a method its examples and
+    diagrams trace, or builds something it lists under "Not built yet"
 - Data READMEs, such as the one for kind JSON files, when the data format
   changed.
 

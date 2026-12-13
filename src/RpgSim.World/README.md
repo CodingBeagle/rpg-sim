@@ -21,11 +21,14 @@ the renderer and the game layer read it.
   `Region` stands for a few square kilometres and holds its elevation,
   temperature, rainfall and `Biome`. (0, 0) is the north-west corner.
 - `Kinds/EntityKind`: a predefined kind of creature or people (human, orc,
-  dragon): lifespan, strength, the range each personality `Trait` can roll
-  in, the `Goal`s its members can have and the biomes it lives in. Kinds are
-  data; `RpgSim.Simulation` loads them from JSON.
+  dragon): lifespan, adult age, strength, the range each personality `Trait`
+  can roll in, the `Goal`s its members can have, the biomes it lives in, its
+  name parts, the actions its members may take and how it travels
+  (`KindTravel`). Kinds are data; `RpgSim.Simulation` loads them from JSON.
 - `Sites/Settlement`: a village or town of one people: population, food,
-  wealth and trade partners. Its people are numbers, not individuals.
+  wealth, trade partners and what it knows. Its people are numbers, not
+  individuals. Once abandoned it stays in the world, marked by the event
+  that emptied it.
 - `History/WorldState`: everything the world is at one moment: the map, the
   date (`GameDate`, counted in months), the settlements and the `EventLog`.
 - `History/HistoryEvent` and its subtypes: the true, append-only record of
@@ -35,9 +38,10 @@ the renderer and the game layer read it.
   families): sex, kind, personality (`Personality`, the six trait values),
   birth, lifespan, home and two-sided `Relationship`s (parent, child,
   partner, friend), plus what changes as it acts: the region it is in, its
-  gold, the settlements it knows of (`KnownSites`) and the trip it is on
-  (`Journey`: goal, route ahead, the decision that began it). Ordinary
-  people stay as numbers in their settlement.
+  gold, what it knows (`Knowledge`, see below), its decision log, when it
+  last came home, and the trip it is on (`Journey`: action, destination,
+  goal region, route ahead, the decision that began it). Ordinary people
+  stay as numbers in their settlement.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
   subtypes such as `StayedHome`, and the `TravelDecision`s `Explored`,
