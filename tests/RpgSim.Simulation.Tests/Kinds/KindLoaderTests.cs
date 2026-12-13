@@ -26,7 +26,8 @@ public sealed class KindLoaderTests
           "goals": ["survive", "protectHome"],
           "habitats": ["forest", "taiga"],
           "actions": ["rest"],
-          "travel": { "regionsPerMonth": 3, "flies": false },
+          "travel": { "regionsPerMonth": 3, "flies": false, "restMonths": 6 },
+          "spawning": { "everyYears": 10, "chance": 0.5 },
           "figureNames": { "starts": ["Gr"], "maleEnds": ["ar"], "femaleEnds": ["ey"] }
         }
         """;
@@ -47,7 +48,8 @@ public sealed class KindLoaderTests
         Assert.Equal(new TraitRange(50, 100), kind.RangeOf(Trait.Loyalty));
         Assert.Equal([Goal.Survive, Goal.ProtectHome], kind.Goals);
         Assert.Equal([Biome.Forest, Biome.Taiga], kind.Habitats);
-        Assert.Equal(new KindTravel(3, Flies: false), kind.Travel);
+        Assert.Equal(new KindTravel(3, Flies: false, RestMonths: 6), kind.Travel);
+        Assert.Equal(new KindSpawning(10, 0.5), kind.Spawning);
     }
 
     [Theory]
@@ -59,6 +61,9 @@ public sealed class KindLoaderTests
     [InlineData("\"adultAgeYears\": 2", "\"adultAgeYears\": 5", "adultAgeYears (5) must be at most")]
     [InlineData("\"strength\": 6", "\"strength\": 0", "strength must be above 0")]
     [InlineData("\"regionsPerMonth\": 3", "\"regionsPerMonth\": 0", "travel.regionsPerMonth must be above 0")]
+    [InlineData("\"restMonths\": 6", "\"restMonths\": -1", "travel.restMonths must be 0 or more")]
+    [InlineData("\"spawning\": { \"everyYears\": 10, \"chance\": 0.5 },", "", "spawning (every monster needs it) is missing")]
+    [InlineData("\"chance\": 0.5", "\"chance\": 1.5", "spawning.chance must be from 0 to 1")]
     [InlineData("\"greed\": { \"min\": 0, \"max\": 10 },", "", "traits is missing 'greed'")]
     [InlineData("\"min\": 60, \"max\": 100", "\"min\": 60, \"max\": 101", "traits.sociability must have")]
     [InlineData("[\"survive\", \"protectHome\"]", "[]", "goals must list at least one value")]
@@ -81,7 +86,9 @@ public sealed class KindLoaderTests
     [Fact]
     public void A_people_needs_settlement_names()
     {
-        string people = ValidKind.Replace("\"monster\"", "\"people\"", StringComparison.Ordinal);
+        string people = ValidKind
+            .Replace("\"monster\"", "\"people\"", StringComparison.Ordinal)
+            .Replace("\"spawning\": { \"everyYears\": 10, \"chance\": 0.5 },", string.Empty, StringComparison.Ordinal);
 
         var error = Assert.Throws<KindDefinitionException>(() => KindLoader.Parse(people, "wolf.json"));
         Assert.Contains("settlementNames", error.Message, StringComparison.Ordinal);
@@ -90,6 +97,16 @@ public sealed class KindLoaderTests
             "\"habitats\"", "\"settlementNames\": { \"starts\": [\"Den\"], \"ends\": [\"hold\"] },\n  \"habitats\"",
             StringComparison.Ordinal);
         Assert.Equal(["Den"], KindLoader.Parse(named, "wolf.json").SettlementNames!.Starts);
+    }
+
+    [Fact]
+    public void A_people_cannot_have_spawning_rules()
+    {
+        string people = ValidKind.Replace("\"monster\"", "\"people\"", StringComparison.Ordinal)
+            .Replace("\"habitats\"", "\"settlementNames\": { \"starts\": [\"Den\"], \"ends\": [\"hold\"] },\n  \"habitats\"", StringComparison.Ordinal);
+
+        var error = Assert.Throws<KindDefinitionException>(() => KindLoader.Parse(people, "wolf.json"));
+        Assert.Contains("spawning is only for monsters", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

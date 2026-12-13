@@ -21,7 +21,7 @@
     "ends": ["-Tash", "-Dum", "-Gul", "-Mok", "-Rok", "-Zar", "-Ghaz", "-Nak"]
   },
   "actions": ["rest", "explore", "visit", "move-home", "go-home"],
-  "travel": { "regionsPerMonth": 2, "flies": false },
+  "travel": { "regionsPerMonth": 2, "flies": false, "restMonths": 12 },
   "figureNames": {
     "starts": ["Gru", "Mak", "Ur", "Thok", "Zag", "Bor", "Gash", "Lug", "Nar", "Rok"],
     "maleEnds": ["kh", "rak", "dush", "ok", "gul", "zug"],

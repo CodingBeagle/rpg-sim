@@ -97,7 +97,7 @@ public static class Beliefs
     private static IEnumerable<KnowledgeStore> Stores(WorldState world, Figure figure)
     {
         yield return figure.Knowledge;
-        if (figure.Home is { } homeId && world.SettlementById(homeId) is var home && home.Position == figure.Position)
+        if (figure.Home is { } homeId && world.SiteById(homeId) is Settlement home && home.Position == figure.Position)
         {
             yield return home.Knowledge;
         }
