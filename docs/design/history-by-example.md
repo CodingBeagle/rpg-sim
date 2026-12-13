@@ -36,9 +36,9 @@ flowchart TD
     Peoples -- no --> Spawn
     First --> Spawn["MonsterSpawning.Run: every 50 years, a 20% chance of another dragon"]
     Spawn --> S["1. SettlementPhase.Run: food, population, wealth, abandoning, settlers"]
-    S --> F["2. FigurePhase.Run: old age, leaving abandoned homes, leaders, notables, yearly friends, couples and children"]
-    F --> D["3. DecisionPhase.Run: every adult figure decides and acts for the month"]
-    D --> K["4. KnowledgePhase.Run: witnesses learn the month's events, then news is shared"]
+    S --> F["2. FigurePhase.Run: old age, healing, leaving abandoned homes, leaders, notables, yearly friends, couples and children"]
+    F --> D["3. DecisionPhase.Run: every adult figure decides and acts for the month (raids are fought here)"]
+    D --> K["4. KnowledgePhase.Run: witnesses learn the month's events, dragons watch from their lairs, then news is shared"]
     K --> Next["World.Date = World.Date.Next()"]
     Next --> Loop
     Loop -- no --> Done["WorldState: map, ages, sites, figures, event log, decision logs, knowledge"]
@@ -83,7 +83,8 @@ classDiagram
         Kind, Sex, Personality
         Born, LifespanMonths
         Home, Position, Wealth
-        Relationships
+        Relationships, Grudges
+        Health
         Journey
         Knowledge: KnowledgeStore, 15 facts
         Decisions: DecisionLog
@@ -469,30 +470,75 @@ flowchart TD
 A dragon is an ordinary figure with an unusual kind. Its home is a `Lair`
 instead of a `Settlement`: both are `Site`s and share one id sequence and
 the rule of one site per region (`WorldState.AddLair`, `SiteAt`). The same
-decision phase runs it, with the actions its JSON lists (`rest`, `explore`,
+decision phase runs it, with the actions its JSON lists (`rest`, `explore`, `raid`,
 `go-home`, `move-lair`), so its flights show up in its decision log like
 anyone's trips. On its flights it sees settlements and learns of them, but it
-never swaps news with anyone (`TravelAction.SwapNews` skips monsters), and no
-settlement learns of a lair: events at lairs are witnessed by nobody
-(`KnowledgePhase.Witness` only counts settlements). Dragons live 2,000 to
+never swaps news with anyone (`TravelAction.SwapNews` skips monsters). Events
+at lairs are witnessed by nobody (`KnowledgePhase.Witness` only counts
+settlements); a traveller only learns of a lair by passing within a region of
+it (`Beliefs.SeesLair`), and nobody acts on that yet. Dragons live 2,000 to
 5,000 years, so none dies of age in a run.
 
 The ages are `WorldAge` records in `WorldState.Ages`, each begun by an
 `AgeBegan` event. The legends overview lists them, and dragons and lairs
 get their own pages (the Creatures and Lairs groups).
 
+## Example 8: a dragon burns a town
+
+**What happens.** In seed 1, a century after the peoples appear, Morvex
+rests in her third lair at (35, 35). She had seen the human town of Wolfby,
+at (18, 44), on an earlier flight: a dragon learns of towns only by seeing
+them, from its lair (3 regions around) or on the way. In year 401, month 11,
+she sets out to raid it: *"Set out to raid Wolfby ... Chosen (0.17) over
+staying home (0.16) and exploring (0.15): gain wealth (greed 98), gain glory
+(ambition 40, courage 86), back home only 58 months, 3 months away."* She
+flies 8 regions a month, and each month on the way is its own decision. In
+year 402, month 1 she arrives: *"Morvex burned Wolfby, killing 215 and
+carrying off 591 gold."* Two named figures at home die, Rowyn and Celeth of
+Wolfby, each in a `FigureKilled` event that cites the raid. Rowyn's friend
+Celeth gains a grudge against Morvex before dying too, and the leader,
+Celilda, gains one for her destroyed home. About 200 people survive, so
+Wolfby stays and regrows. Morvex flies home with the gold in her hoard, and
+the news spreads along the trade links: a burning has salience 85, so a
+century later Wolfby still remembers it alongside the later raids. In the
+500-year run Morvex and Tharvex make 16 raids; none fails, though in other
+seeds dragons are driven off wounded.
+
+**How it comes out of the code.**
+
+```mermaid
+flowchart TD
+    Watch["KnowledgePhase.WatchFromLairs: a dragon at home sees towns within 3 regions; TravelAction sees towns along a flight"] --> Options
+    Options["RaidAction.Options: every known, reachable town; not when badly wounded"] --> Score["serves gain wealth by believed gold (full at 1,500) + glory 0.5; × aggression, distance, rest ramp, fear"]
+    Score --> Decide["DecisionPhase picks the best option; the trip is logged month by month (TravelledToRaid)"]
+    Decide --> Arrive["RaidAction.Arrive -> Raids.Resolve(world, raider, town, roll, decisions, dice)"]
+    Arrive --> Win["Combat.WinChance: 1,200 vs 10% of people × 10 × 1.25, r^1.5 / (1 + r^1.5)"]
+    Win --> Outcome["Raids.Outcome: burned, looted, repelled (wounded or badly) or raider slain, by the roll's margin"]
+    Outcome --> Apply["people killed, gold to the lair's hoard, SettlementRaided event citing the decisions"]
+    Apply --> Named["KillFigures: residents at home die at the killed share (leader at twice); FigureKilled cites the raid"]
+    Named --> Grudges["Grudges.Killed: partner, parents, children and friends of each dead figure; burned: Grudges.Harmed for every resident"]
+    Apply --> Ruin{"fewer than 10 people left?"}
+    Ruin -- yes --> Abandon["survivors join the first standing trade partner; SettlementPhase.Abandon cites the raid; gold stays in the ruins"]
+    Apply --> Slain{"raider slain?"}
+    Slain -- yes --> Dead["raider dies, FigureKilled with no killer; its hoard stays in the lair"]
+```
+
+The grudge rules know nothing about dragons: `Grudges.Harmed(world, holder,
+offender, cause, harm)` takes any figure, any offender and any harm, and a
+new harm (such as a stolen sword in a later step) is one new `Harm` value
+and one row in `Grudges.BaseStrength`. A repelled dragon flies home wounded;
+`FigurePhase` heals one step every 6 months, and a badly wounded dragon is
+not offered raids until it is only wounded.
+
 ## Not built yet
 
-The design describes more than the code does. As of build step 9 (first
-part: ages, dragons and lairs), none of these exist in the code:
+The design describes more than the code does. As of build step 9 (ages,
+dragons, lairs, raids, wounds and grudges), none of these exist in the code:
 
-- **Raids, combat and ruins.** Dragons never attack: no raid action, no
-  fights, no wounds or health, no loot for hoards, no ruins as sites, no
-  survivors fleeing to other towns, and nobody learns where a lair is
-  (step 9, second part).
-- **Grudges and revenge.** Relationships are family and friendship only;
-  `GoalWeights` gives take revenge a weight of 0. Revenge hunts, glory hunts
-  and promoting survivors of notable events are step 10.
+- **Acting on grudges.** Grudges are held but `GoalWeights` gives take
+  revenge a weight of 0. Revenge hunts, glory hunts, fights between figures,
+  promoting survivors of notable events and anyone going to a lair are
+  step 10. Only monsters can be wounded.
 - **Meetings on the road.** Figures are not tracked per region, never meet
   each other, and do not swap news with each other; they only swap news with
   settlements.

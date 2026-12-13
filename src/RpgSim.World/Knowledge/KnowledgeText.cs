@@ -1,6 +1,7 @@
 using System.Globalization;
 using RpgSim.World.History;
 using RpgSim.World.Legends;
+using RpgSim.World.Sites;
 
 namespace RpgSim.World.Knowledge;
 
@@ -40,6 +41,11 @@ public static class KnowledgeText
         var text = new LinkedLineBuilder().Text("- ");
         switch (fact)
         {
+            case PlaceFact place when world.SiteById(place.Site) is Lair lair:
+                text.Link(lair.Name, LegendRef.ForLair(lair.Id))
+                    .Text($" at {place.Position}: the lair of ").Link(world.FigureById(lair.Owner).Name, LegendRef.ForFigure(lair.Owner))
+                    .Text(", with ").Number((int)Math.Round(place.Wealth)).Text($" gold in its hoard, as of {place.AsOf}.");
+                break;
             case PlaceFact place:
                 text.Link(world.SettlementById(place.Site).Name, LegendRef.ForSettlement(place.Site))
                     .Text($" at {place.Position}: about ").Number(place.Population).Text(" people and ")

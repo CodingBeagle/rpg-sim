@@ -288,7 +288,24 @@ public sealed partial class WorldLegends
 
         if (settlement.AbandonedBy is { } abandonment)
         {
-            description.Add(LinkedLine.Plain($"Abandoned in {world.Events[abandonment].Date}."));
+            var gone = world.Events[abandonment];
+            if (gone.Causes.Select(id => world.Events[id]).OfType<SettlementRaided>().FirstOrDefault() is { } raid)
+            {
+                description.Add(new LinkedLineBuilder()
+                    .Text("In ruins: burned by ").Link(world.FigureById(raid.Raider).Name, LegendRef.ForFigure(raid.Raider))
+                    .Text($" in {raid.Date}.")
+                    .Build());
+            }
+            else
+            {
+                description.Add(LinkedLine.Plain($"Abandoned in {gone.Date}."));
+            }
+
+            int left = Gold(settlement);
+            if (left > 0)
+            {
+                description.Add(LinkedLine.Plain(Invariant($"{left} gold lies in the ruins.")));
+            }
         }
         else
         {

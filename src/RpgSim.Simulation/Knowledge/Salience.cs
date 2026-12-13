@@ -6,8 +6,8 @@ namespace RpgSim.Simulation.Knowledge;
 /// <summary>
 /// How interesting each kind of news is, from 0 (not news) to 100. More
 /// interesting facts are passed on first and forgotten last, so they are
-/// the ones that survive for centuries. Later steps add raids and slain
-/// monsters at the top.
+/// the ones that survive for centuries: a slain monster and a ruined
+/// settlement most of all.
 /// </summary>
 public static class Salience
 {
@@ -25,11 +25,16 @@ public static class Salience
         ArgumentNullException.ThrowIfNull(world);
         return historyEvent switch
         {
+            SettlementRaided { Outcome: RaidOutcome.RaiderSlain } => 90,
             SettlementAbandoned => 90,
+            SettlementRaided { Outcome: RaidOutcome.Burned } => 85,
+            SettlementRaided { Outcome: RaidOutcome.Looted } => 70,
+            SettlementRaided => 50,
             FamineStruck => 60,
             BecameLeader => 50,
             SettlementFounded => 40,
             FigureDied died when WasLeader(world, died) => 40,
+            FigureKilled => 40,
             TradeBegan => 20,
             FigureDied => 15,
             FigureMoved => 15,

@@ -5,7 +5,7 @@
   "category": "monster",
   "lifespanYears": { "min": 2000, "max": 5000 },
   "adultAgeYears": 50,
-  "strength": 600,
+  "strength": 1200,
   "traits": {
     "aggression": { "min": 40, "max": 95 },
     "greed": { "min": 70, "max": 100 },
@@ -16,7 +16,7 @@
   },
   "goals": ["survive", "gainWealth", "gainGlory", "takeRevenge"],
   "habitats": ["mountain", "glacier", "desert"],
-  "actions": ["rest", "explore", "go-home", "move-lair"],
+  "actions": ["rest", "explore", "raid", "go-home", "move-lair"],
   "travel": { "regionsPerMonth": 8, "flies": true, "restMonths": 240 },
   "spawning": { "everyYears": 50, "chance": 0.2 },
   "figureNames": {
