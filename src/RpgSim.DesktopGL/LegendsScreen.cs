@@ -18,7 +18,8 @@ namespace RpgSim.DesktopGL;
 /// highlighted entry. Clicking a name opens it. Backspace deletes
 /// search text, or goes back when there is none, as do Alt+Left and the
 /// mouse's back button. Page Up, Page Down and the wheel scroll; Home opens
-/// the world overview.
+/// the world overview. Tab, or clicking a tab, switches between the list of
+/// entries and the list of tales, legends and myths.
 /// </remarks>
 internal sealed class LegendsScreen : IDisposable
 {
@@ -92,6 +93,12 @@ internal sealed class LegendsScreen : IDisposable
             browser.Back();
         }
 
+        if (Pressed(Keys.Tab))
+        {
+            browser.ShowTab(browser.Tab == LegendsTab.Entries ? LegendsTab.Tales : LegendsTab.Entries);
+            _view.ResetList();
+        }
+
         if (Pressed(Keys.Home))
         {
             browser.Open(LegendRef.World);
@@ -120,6 +127,11 @@ internal sealed class LegendsScreen : IDisposable
             if (click.Back)
             {
                 browser.Back();
+            }
+            else if (click.Tab is { } tab)
+            {
+                browser.ShowTab(tab);
+                _view.ResetList();
             }
             else if (click.Toggle is { } group)
             {

@@ -71,14 +71,19 @@ the renderer and the game layer read it.
   its `FactSource` and its hops. A `KnowledgeStore` holds a bounded number
   of facts, forgetting the least interesting first; pinned facts never go.
   `Settlement.Knowledge` holds 40 and `Figure.Knowledge` 15.
-  `KnowledgeText` writes the legends' "Knows of" lines.
+  `Settlement.Tales` is a second store of 10 for the great events its people
+  keep telling for generations; `TaleStages` says when a tale is recent, a
+  legend (50 years) or a myth (200 years), and `WorldState.Tales` lists
+  every event ever told as a tale. `KnowledgeText` writes the legends'
+  "Knows of" lines.
 - `Legends/WorldLegends`: the legends of a world after history has run: a
   `LegendEntry` for the world, each people, each creature kind (such as
-  dragons), each settlement, each lair and each figure, with a
+  dragons), each settlement, each lair, each figure and each tale, with a
   description and a timeline of every event it took part in. Names in the
   text are `LinkedLine`s that link to other entries (`LegendRef`).
   `LegendsBrowser` is the reader's place in them (open entry, back, search,
-  and the list's `Rows`, whose groups start collapsed),
+  the `LegendsTab` shown, entries or tales, and the list's `Rows`, whose
+  groups start collapsed),
   kept here so the viewer's behaviour is testable without a window.
   `HistoryText.Sentence` writes each event as such a linked sentence.
 - `Regions/RegionMapText`: writes a region map's biomes as text, one
