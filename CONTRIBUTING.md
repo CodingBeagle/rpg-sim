@@ -109,6 +109,10 @@ tool cannot check:
   make.
 - Before opening or updating a pull request, follow
   [finish-change](.claude/skills/finish-change/SKILL.md).
+- When asked to review the code, follow
+  [review-codebase](.claude/skills/review-codebase/SKILL.md): it reviews the
+  whole codebase or one area against these rules and the design documents,
+  and reports evidence-backed findings without fixing them.
 - Run `dotnet format`, `dotnet build` and `dotnet test` before you finish. Do
   not silence a warning or analyzer rule to get a green build; fix the cause,
   or explain in the pull request why a suppression is right.
