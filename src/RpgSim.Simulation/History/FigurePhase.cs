@@ -9,7 +9,7 @@ namespace RpgSim.Simulation.History;
 
 /// <summary>
 /// The monthly phase for named figures, run after the settlement phase:
-/// figures die of old age, leave abandoned settlements, settlements fill
+/// figures die of old age, heal, leave abandoned settlements, settlements fill
 /// empty leaderships and gain notables, and once a year figures make
 /// friends, find partners and have children.
 /// </summary>
@@ -45,6 +45,9 @@ public static class FigurePhase
     /// <summary>No children are born as figures in a settlement with this many living figures or more.</summary>
     public const int MaximumFiguresPerSettlement = 8;
 
+    /// <summary>A wound heals one step (badly wounded to wounded, wounded to healthy) after this many months.</summary>
+    public const int MonthsToHealOneStep = 6;
+
     /// <summary>Runs one month for every figure and settlement.</summary>
     public static void Run(WorldState world, SeededRandom random)
     {
@@ -53,6 +56,7 @@ public static class FigurePhase
 
         var living = world.Figures.Where(f => f.IsAlive).ToList();
         DieOfOldAge(world, living);
+        Heal(world, living);
         LeaveAbandonedHomes(world, living);
 
         bool newYear = world.Date.Month == 1;
@@ -106,6 +110,19 @@ public static class FigurePhase
             if (figure.Home is { } home && world.SiteById(home) is Settlement settlement)
             {
                 settlement.RemoveResident(figure.Id, died.Id);
+            }
+        }
+    }
+
+    // Wounds heal one step every few months: badly wounded to wounded, wounded to healthy.
+    private static void Heal(WorldState world, List<Figure> living)
+    {
+        foreach (var figure in living.Where(f => f.IsAlive && f.Health != Health.Healthy && f.HealthSince is not null))
+        {
+            if (world.Date.MonthsSinceStart - figure.HealthSince!.Value.MonthsSinceStart >= MonthsToHealOneStep)
+            {
+                figure.Health = figure.Health == Health.BadlyWounded ? Health.Wounded : Health.Healthy;
+                figure.HealthSince = world.Date;
             }
         }
     }

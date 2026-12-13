@@ -17,6 +17,7 @@ namespace RpgSim.World.Figures;
 public sealed class Figure
 {
     private readonly List<Relationship> _relationships = [];
+    private readonly List<Grudge> _grudges = [];
 
     /// <param name="id">The figure's id, the next free one in the world.</param>
     /// <param name="givenName">The figure's own name, such as "Edda".</param>
@@ -117,6 +118,22 @@ public sealed class Figure
 
     /// <summary>Every tie to another figure, in the order they formed.</summary>
     public IReadOnlyList<Relationship> Relationships => _relationships;
+
+    /// <summary>How hurt the figure is.</summary>
+    public Health Health { get; set; } = Health.Healthy;
+
+    /// <summary>When the figure's health last changed; wounds heal one step after a while.</summary>
+    public GameDate? HealthSince { get; set; }
+
+    /// <summary>The grudges the figure holds, in the order they arose.</summary>
+    public IReadOnlyList<Grudge> Grudges => _grudges;
+
+    /// <summary>Records a grudge the figure now holds.</summary>
+    public void AddGrudge(Grudge grudge)
+    {
+        ArgumentNullException.ThrowIfNull(grudge);
+        _grudges.Add(grudge);
+    }
 
     /// <summary>Age in whole years on <paramref name="date"/>.</summary>
     public int AgeInYears(GameDate date) => (date.MonthsSinceStart - Born.MonthsSinceStart) / GameDate.MonthsPerYear;

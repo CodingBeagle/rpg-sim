@@ -125,7 +125,7 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 6. Figures: birth, ageing, death, personality, names. *Done.*
 7. Utility AI with logged reasons, and travel between regions. *Done.*
 8. Knowledge and rumors. *Done (no distortion, as decided).*
-9. Ages, dragons, raids and combat. *In progress: ages, dragons and lairs done; raids and combat next.*
+9. Ages, dragons, raids and combat. *Done: ages, dragons, lairs, raids, wounds, ruins and generic grudges.*
 10. Adventurers: glory, monster hunting, revenge, promotion of survivors.
 11. Legends viewer (click a site or figure, read its timeline) and text export. *Viewer done early, as a searchable wiki; text export and sites on the map not yet.*
 12. Performance pass against the 30-second budget.

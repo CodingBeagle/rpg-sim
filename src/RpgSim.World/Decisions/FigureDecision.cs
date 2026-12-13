@@ -134,6 +134,28 @@ public sealed record MovedLair(
     public override string Action => ActionId;
 }
 
+/// <summary>The figure flew or travelled toward <c>Target</c> to raid it.</summary>
+public sealed record TravelledToRaid(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    SiteId Victim)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the raid action.</summary>
+    public const string ActionId = "raid";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => Victim;
+}
+
 /// <summary>The figure travelled toward <c>Destination</c> to trade there.</summary>
 public sealed record TravelledToTrade(
     FigureId Figure,

@@ -64,8 +64,8 @@ model. See the history prototype specification in
   lairs (some in year 1, more as the kind's `spawning` data allows) and
   makes its lair there (`MakeLair`, also used when it moves).
 
-- `History/FigurePhase`: named figures. Each month figures die of old age
-  and leave abandoned settlements (to a trade partner, or homeless);
+- `History/FigurePhase`: named figures. Each month figures die of old age,
+  heal one wound step every 6 months, and leave abandoned settlements (to a trade partner, or homeless);
   settlements without a leader fill the seat (the last leader's eldest adult
   child, else the surviving partner, else the most ambitious and loyal
   figure, else someone who rises from the people); and settlements short of
@@ -85,7 +85,8 @@ model. See the history prototype specification in
   current trip. Actions: `StayHomeAction` (`rest`), and the `TravelAction`s
   `ExploreAction`, `VisitAction` (trade, paying the figure and its home),
   `MoveHomeAction`, `GoHomeAction` (to a settlement or a lair) and
-  `MoveLairAction` (a restless monster flies off to make a new lair).
+  `MoveLairAction` (a restless monster flies off to make a new lair) and
+  `RaidAction` (a monster attacks a settlement it knows of).
   `Trips` holds the rules they share:
   who may travel (not leaders, not the old), what holds a figure back, which
   settlements it knows of and what it sees on the way. To add an action:
@@ -101,8 +102,18 @@ model. See the history prototype specification in
   swap one with their settlement. `Salience` says how interesting each kind
   of event is. `Gossip` tells news between two holders (travellers swap two
   each way on arrival). `Beliefs` is what a figure's decisions may use: the
-  places it knows of and does not believe abandoned. Only settlements
-  witness and are known; lairs are not. Nothing here is random.
+  settlements it knows of and does not believe abandoned. Only settlements
+  witness events. Monsters in their lairs see the settlements within 3
+  regions (`WatchFromLairs`), and travellers learn of lairs they pass
+  (`Beliefs.SeesLair`). Nothing here is random.
+
+- `Conflict/Combat`, `Conflict/Raids` and `Conflict/Grudges`: abstract
+  fighting. `Combat` gives strengths and the win chance; `Raids.Resolve`
+  plays a raid out from one roll (looted, burned, repelled or the raider
+  slain), kills people and named figures, moves gold to the hoard and
+  leaves a town below 10 people in ruins. `Grudges` is generic: any system
+  reports a harm (`Harmed`, or `Killed` for a death) and the holder's
+  personality sets the strength; nothing in it knows who did the harm.
 
 - `Travel/TravelMap`: routes between regions. Walkers keep to land and go
   around the sea (shortest in steps, keeping close to the straight line);

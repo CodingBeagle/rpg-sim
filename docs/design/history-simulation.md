@@ -2,7 +2,7 @@
 
 History is a loop that runs once per in-game month for 500 years: a 300-year Age of Legends, when only legendary monsters such as dragons live, then 200 years after the peoples appear. Each month, settlements grow or starve, every named figure decides what to do from its personality, goals and what it believes, and every meaningful change is written to an event log together with what caused it. Nothing is scripted: the dragon-and-orc story happens only if these rules make it happen, and the log can show why it did.
 
-**Status.** This is the design, and it is built step by step (see [the build steps](#how-this-maps-onto-the-build-steps)). Steps 1 to 8 are built, and the first part of step 9 (ages, dragons and lairs). Each section says what the code does today and marks what is still planned; anything marked *planned* does not exist in the code yet. For how the built parts work, traced through the code with diagrams, see [History generation by example](history-by-example.md).
+**Status.** This is the design, and it is built step by step (see [the build steps](#how-this-maps-onto-the-build-steps)). Steps 1 to 9 are built (step 9: ages, dragons, lairs, raids, wounds and grudges). Each section says what the code does today and marks what is still planned; anything marked *planned* does not exist in the code yet. For how the built parts work, traced through the code with diagrams, see [History generation by example](history-by-example.md).
 
 ## Data model
 
@@ -15,12 +15,12 @@ The world state is plain data in `RpgSim.World`; the rules that change it live i
 | Region | Elevation, temperature, rainfall, biome | Built by world generation. Wild food that regrows each month is planned; today a settlement's food comes from its biome's yield (`RegionFood`) |
 | Site | A place figures live in, travel to and know about, with its region (`Site`, `SiteId`) | Built for settlements and lairs, which share one id sequence; a region holds at most one site. Ruins are planned |
 | Settlement (a site) | People kind, population, food stock, wealth, leader, residents, trade partners, knowledge | Built. Ordinary people are numbers here, not individuals |
-| Lair (a site) | Owner monster, hoard (wealth), when it was made and left | Built (step 9). The hoard starts at 0 and only raids will fill it; raids are planned |
-| Ruin (a site) | What it was, who destroyed it, when, any wealth left | Planned (step 9). Today an emptied settlement is only marked abandoned |
-| Figure | Name, sex, kind, birth and death, lifespan, region, home, six trait values, carried wealth, relationships, current trip (`Journey`), own knowledge, decision log | Built for leaders, notables and their children, and for dragons. Health, adventurers and promoted survivors are planned |
-| Relationship | Another figure and a type: parent, child, partner or close friend | Built. Feelings such as a grudge, with the event that caused it, are planned (step 10) |
-| Fact | One thing a holder knows: an event (pointing at the true event) or a place (location, population and wealth as last seen), with its source, hop count and when it was learned | Built for events and settlements. Facts about figures are planned |
-| Event | Month, a typed record with its own details (the settlements and figures involved), the earlier events that caused it, and the decisions that led to it | Built. Roles such as attacker, victim and witness come with combat |
+| Lair (a site) | Owner monster, hoard (wealth), when it was made and left | Built (step 9). The hoard starts at 0 and only raids fill it |
+| Ruin (a site) | What it was, who destroyed it, when, any wealth left | Not a separate site (decided 2026-12-13): a settlement burned below 10 people is marked abandoned, its page reads "In ruins: burned by X" and its leftover gold stays there |
+| Figure | Name, sex, kind, birth and death, lifespan, region, home, six trait values, carried wealth, relationships, current trip (`Journey`), own knowledge, decision log | Built for leaders, notables and their children, and for dragons. Health (healthy, wounded, badly wounded) and grudges are built; adventurers and promoted survivors are planned |
+| Relationship | Another figure and a type: parent, child, partner or close friend | Built. A figure's grudges are kept apart from its ties: who it is against, the harm, the event that caused it and a strength (step 9) |
+| Fact | One thing a holder knows: an event (pointing at the true event) or a place (location, population and wealth as last seen), with its source, hop count and when it was learned | Built for events, settlements and lairs (a lair fact holds its hoard as last seen). Facts about figures are planned |
+| Event | Month, a typed record with its own details (the settlements and figures involved), the earlier events that caused it, and the decisions that led to it | Built. A raid names its raider and settlement; each named death is its own `FigureKilled` event citing the raid |
 
 Settlements, not individual villagers, hold most knowledge: each settlement keeps a pool of facts that "everyone there" talks about. Figures keep their own facts as well.
 
@@ -55,7 +55,7 @@ Steps 2 (wild food) and wounds in step 5 are planned; monster spawning (step 4) 
 
 Figures decide with utility AI: list the actions open to them, give each a score, and pick the best, with a small random nudge so two similar figures don't act identically.
 
-**Actions in the prototype:** rest at home, forage, explore (travel to unknown regions and discover what is there), go home, trade or visit a known settlement, raid a known settlement, hunt a known monster, defend home against a known threat, take revenge on a known grudge target, flee from danger, and, for monsters, guard the hoard. Built so far: rest, explore, go home, visit to trade, and move home (see Trips below). The rest are planned.
+**Actions in the prototype:** rest at home, forage, explore (travel to unknown regions and discover what is there), go home, trade or visit a known settlement, raid a known settlement, hunt a known monster, defend home against a known threat, take revenge on a known grudge target, flee from danger, and, for monsters, guard the hoard. Built so far: rest, explore, go home, visit to trade, move home (see Trips below), and for monsters move lair and raid (see Conflict). The rest are planned.
 
 **An action is only on the list if the figure knows its target.** A dragon can only consider raiding Goldmere once it has a fact saying Goldmere exists. This single rule is what makes knowledge, and therefore rumors, matter.
 
@@ -121,26 +121,37 @@ With distortion, myths would appear on their own: after 80 years and 15 hops, *"
 
 Dragons are very rare. One appears in year 1 (`HistorySettings.InitialMonstersPerKind`), and every 50 years there is a 20% chance of another (the kind's `spawning` data). They do not breed: a grown dragon appears in a free region of its habitat at least 12 steps from any lair still lived in, makes its **lair** there, and lives 2,000 to 5,000 years. A new lair has no hoard: gold only comes from raids, so lairs in the Age of Legends hold none.
 
-A dragon is a figure whose home is its lair. It decides every month like anyone else: it rests, flies out to explore now and then (its rest after a trip is 240 months, so about every five years), and rarely grows restless and moves its lair (after at least 20 years in it, a 1-in-1,200 chance a month, so about once a century). Moving takes the hoard along and leaves the old lair empty on the map. When the peoples appear, nobody knows of any lair, so a town can be founded right next to one; dragons learn of towns by seeing them on their flights. Lairs and dragons have legends pages.
+A dragon is a figure whose home is its lair. It decides every month like anyone else: it rests, raids towns it knows of (see Conflict), flies out to explore now and then (its rest after a trip is 240 months, so about every five years), and rarely grows restless and moves its lair (after at least 20 years in it, a 1-in-1,200 chance a month, so about once a century). Moving takes the hoard along and leaves the old lair empty on the map. When the peoples appear, nobody knows of any lair, so a town can be founded right next to one; dragons learn of towns by seeing them from their lair (3 regions around) and on their flights. Travellers who pass within a region of a lair learn of it, its owner and its hoard; nobody heads for a lair yet. Lairs and dragons have legends pages.
 
 ## Conflict
 
-*Decided 2026-12-13, not built yet (step 9, second part): there are no fights, wounds, raids or ruins in the code.*
+*Built (step 9, second part), as decided with Kasper on 2026-12-13.* Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation. The code is in `src/RpgSim.Simulation/Conflict` (`Combat`, `Raids`, `Grudges`) and `Decisions/RaidAction.cs`.
 
-Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation.
-
-- **Raiding.** Dragons get a `raid` action, scored on greed (the target's wealth) and aggression, lowered by distance, by the rest after the last trip and by fear of the town's strength scaled by (1 − courage). A dragon only raids towns it knows of: it sees towns within 3 regions of its lair and along its flights. It may raid the same town again; it raids any people, and never another lair. There is no separate "guard hoard" action until adventurers can steal (step 10).
+- **Raiding.** Dragons have a `raid` action. From its lair (or carrying on a raid), a dragon scores a raid on every town it knows of: it serves gain wealth by the town's believed gold (fully at 1,500 or more) and gain glory a little (0.5), times aggression / 100, the distance factor, the rest after its last trip, and fear: 1 − (1 − courage)(1 − believed win chance), using the town's believed population. A badly wounded dragon does not raid. A dragon only raids towns it knows of: it sees every town within 3 regions of its lair each month, and those along its flights. It may raid the same town again; it raids any people, and never another lair. There is no separate "guard hoard" action until adventurers can steal (step 10).
 - **Strength.** A dragon fights with strength 1,200, halved when wounded and quartered when badly wounded. A settlement fights with 10% of its population times its kind's strength, times 1.25 for defending its home, so a full town of about 412 humans is about 515.
 - **Who wins.** With r the dragon's strength divided by the town's, the dragon wins with probability r^1.5 / (1 + r^1.5): 50/50 when equal, about 78% against a full town, 97% against a town of 100. One roll decides the fight and how badly.
-- **How badly.** The roll's margin sets the outcome. Against a full town: looted (~47%: 30% of the town's gold to the hoard, 5–15% of the people killed), burned (~31%: 50% of the gold, 40–70% killed; below 10 people the town is abandoned), repelled (~18%: the dragon flies home wounded, badly wounded on a clear town win) or the dragon slain (~4%: its hoard stays in its lair, unguarded).
+- **How badly.** With p the win chance and u the roll: if u < p the dragon wins by d = 1 − u/p, burning the town when d ≥ 0.6 (50% of its gold to the hoard, 40–70% of the people killed) and otherwise looting it (30% of the gold, 5–15% killed). Otherwise the town wins by e = (u − p)/(1 − p): the dragon is slain when e ≥ 0.8, else driven off badly wounded (e ≥ 0.4) or wounded; 1–5% of the people still die. Against a full town that is about: looted 47%, burned 31%, repelled 18%, slain 4%. A raid is one `SettlementRaided` event citing the raid decisions.
+- **Named figures.** Figures at home die with chance equal to the share of people killed; the leader with twice it (at most certain). Figures away on a trip are safe. Each death is a `FigureKilled` event citing the raid; a dead leader is replaced the next month. A slain dragon gets a `FigureKilled` with no killer ("slain by the people of X"); its hoard stays in its lair, unguarded.
+- **Ruins.** A town left with fewer than 10 people is abandoned at once, citing the raid. Its last survivors join its first standing trade partner, its named figures move there in the next figure phase, and its gold stays in the ruins. A burned town with 10 or more people stays and regrows (about 3% a year, back towards about 412).
+- **Wounds.** Only monsters are wounded. Wounded heals to healthy after 6 months; badly wounded heals to wounded after 6 months, so 12 in all. A wound never kills. The figure's page shows "Wounded since ...".
+- **News.** A raid is big news: burned 85, raider slain 90, looted 70, repelled 50, a named figure killed 40. The raided town learns first-hand who attacked it, but not where the lair is.
 
-| Fight | Possible outcomes | Consequences written as events |
+**Grudges are generic.** A grudge is a holder, the figure it is against, the harm, the event that caused it and a strength (`Grudge`, `Harm`). Any system that harms a figure calls one entry point, `Grudges.Harmed(world, holder, offender, cause, harm)`, or `Grudges.Killed` for a death, which gives the partner, parents, children and close friends of the dead a grudge each. Nothing in it knows about dragons: a later harm, such as a stolen legendary sword, is one new `Harm` value and one row in the strength table.
+
+| Harm | Base strength |
+| --- | --- |
+| Partner killed | 100 |
+| Child killed | 100 |
+| Parent killed | 80 |
+| Close friend killed | 60 |
+| Home destroyed (every named resident of a burned town) | 40 |
+
+The strength is the base times (aggression + loyalty + courage) / 150, from 1 to 100. Grudges are not inherited and do not fade; one stops mattering when either side dies (the legends only show grudges while both live). The take revenge goal still weighs 0: acting on grudges is step 10. **Survivors of a notable event get promoted** from population numbers to named figures in step 10 too.
+
+| Fight | Possible outcomes | Status |
 | --- | --- | --- |
-| Monster or raiders vs settlement | Repelled, looted, or destroyed | Loot moves wealth to the attacker's hoard or purse. Below a population threshold, the settlement becomes a ruin and the survivors flee to a settlement they know of |
-| Figure vs figure (hunter vs dragon) | Loser killed, wounded or fled | A dead dragon's hoard stays in its lair unless the winner takes it, which depends on greed and how much can be carried |
-| Settlement defends with its leader | As above, and the leader may die | A dead leader is replaced the next month |
-
-**Harm creates grudges.** When a fight kills or ruins someone, the survivors, and the family and close friends of anyone killed, gain a grudge against the attacker, citing the event. Whether a grudge turns into a revenge attempt depends on personality: aggression, loyalty and courage raise the chance. **Survivors of a notable event get promoted** from population numbers to named figures, a few per event. They are the people who carry the story and may one day want revenge.
+| Monster vs settlement | Repelled, looted, burned, or the monster slain | Built, as above |
+| Figure vs figure (hunter vs dragon) | Loser killed, wounded or fled. A dead dragon's hoard stays in its lair unless the winner takes it, which depends on greed and how much can be carried | Planned (step 10) |
 
 ## Events and causality
 
@@ -180,14 +191,14 @@ Events are immutable and only ever appended. Later systems, such as the player's
 
 ## The dragon and the orc, mechanic by mechanic
 
-This is one way the reference story could come out of the rules once steps 9 and 10 are built; it cannot happen yet, because no dragons exist and there is no combat. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
+This is one way the reference story could come out of the rules once step 10 is built. The first half (up to the raid and the grudge) can happen today; promoted survivors, hunts and fights between figures cannot yet. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
 
 | When | What happens | Which rule makes it happen |
 | --- | --- | --- |
 | Year 1–90 | Goldmere, a human village on a river plain, trades with three neighbours and builds up 1,200 wealth | Settlement phase: food surplus grows population; trade with known partners grows wealth |
 | Year 64 | Vyrnax appears in the Ashpeak mountains: greed 94, aggression 81, courage 77 | Monster spawning in a remote habitat region; traits rolled within the dragon's ranges |
 | Year 109 | Flying out to explore, Vyrnax passes over Goldmere and sees it | Explore action; seeing a region creates an accurate fact about its sites, including their wealth |
-| Year 110 | Vyrnax commits to raiding Goldmere | Utility: gain wealth weight is high (greed 94), believed win chance is about 95% (600 strength against about 85 defenders' worth), distance is short |
+| Year 110 | Vyrnax commits to raiding Goldmere | Utility: gain wealth weight is high (greed 94), believed win chance is about 97% (1,200 strength against a small town of about 100), distance is short |
 | Year 112 | The raid: Goldmere is destroyed, Vyrnax takes 1,100 gold to its lair, 40 survivors flee to Hollowford | Conflict resolution; the settlement falls below the population threshold and becomes a ruin; loot goes to the hoard |
 | Year 112 | Edda, a survivor, becomes a named figure with a grudge against Vyrnax | Survivors of a notable event are promoted; harm creates a grudge citing the event |
 | Year 112–180 | The story spreads through the trade network. Decades later it reaches the orc town of Gor-Tash, still saying 1,100 gold and the Ashpeak mountains | Knowledge phase: high salience means wide sharing, one trade link at a time |
@@ -213,7 +224,7 @@ Nothing here is scripted: each link happens only if the figures' goals, personal
 
 ## How this maps onto the build steps
 
-Steps 1 to 8 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, decisions with travel, and knowledge with rumours. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 9 is in progress: ages, dragons and lairs are built; raids and combat are next. The remaining steps each add one layer, and the story becomes possible piece by piece.
+Steps 1 to 8 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, decisions with travel, and knowledge with rumours. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 9 is done: ages, dragons, lairs, raids, wounds, ruins and grudges. Step 10 (adventurers, hunts and revenge) is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
 
 | Step | Adds | Story progress | Status |
 | --- | --- | --- | --- |
@@ -221,7 +232,7 @@ Steps 1 to 8 are done: random numbers and noise, the region map, the map view, k
 | 6 | Figures: birth, ageing, death, names, rolled traits, families, leaders, figures emerging from populations | Grukh and Edda can exist | Done |
 | 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places | Done |
 | 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows | Done |
-| 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere | In progress: ages, dragon spawning and lairs built; raids, combat, wounds, ruins and grudges next |
+| 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere | Done (PRs 23 and 25): ages, dragon spawning, lairs, raids, combat, wounds, ruins and grudges. Survivor promotion moved to step 10 |
 | 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | Planned |
 | 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story | Partly done: the legends viewer is a searchable wiki in the app; there is no text export and the world map does not show sites |
 | 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories | Planned |
