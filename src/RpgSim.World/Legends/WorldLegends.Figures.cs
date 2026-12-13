@@ -32,7 +32,27 @@ public sealed partial class WorldLegends
 
         if (figure.Died is { } died)
         {
-            description.Add(LinkedLine.Plain(Invariant($"Died of old age in {died}, aged {figure.AgeInYears(died)}.")));
+            var killed = world.Events.All.OfType<FigureKilled>().FirstOrDefault(e => e.Figure == figure.Id);
+            if (killed is null)
+            {
+                description.Add(LinkedLine.Plain(Invariant($"Died of old age in {died}, aged {figure.AgeInYears(died)}.")));
+            }
+            else
+            {
+                var deathLine = new LinkedLineBuilder();
+                if (killed.Killer is { } killer)
+                {
+                    deathLine.Text("Killed by ").Link(world.FigureById(killer).Name, LegendRef.ForFigure(killer)).Text(" at ");
+                }
+                else
+                {
+                    deathLine.Text("Slain by the people of ");
+                }
+
+                var place = world.SiteById(killed.Place);
+                description.Add(deathLine.Link(place.Name, LegendRef.ForSite(place))
+                    .Text(Invariant($" in {died}, aged {figure.AgeInYears(died)}.")).Build());
+            }
         }
         else
         {
@@ -58,6 +78,21 @@ public sealed partial class WorldLegends
             }
 
             description.Add(living.Build());
+        }
+
+        if (figure.IsAlive && figure.Health != Health.Healthy)
+        {
+            string hurt = figure.Health == Health.BadlyWounded ? "Badly wounded" : "Wounded";
+            description.Add(LinkedLine.Plain(figure.HealthSince is { } since ? $"{hurt} since {since}." : $"{hurt}."));
+        }
+
+        foreach (var grudge in figure.Grudges.Where(g => figure.IsAlive && world.FigureById(g.Against).IsAlive))
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text($"Holds a {GrudgeWord(grudge.Strength)} grudge against ")
+                .Link(world.FigureById(grudge.Against).Name, LegendRef.ForFigure(grudge.Against))
+                .Text($", for {HarmWords(grudge.Harm)} ({world.Events[grudge.Cause].Date}).")
+                .Build());
         }
 
         if (figure.Wealth > 0.0)
@@ -153,6 +188,23 @@ public sealed partial class WorldLegends
                 .Build());
         }
     }
+
+    private static string GrudgeWord(int strength) => strength switch
+    {
+        >= 70 => "strong",
+        >= 35 => "lasting",
+        _ => "faint",
+    };
+
+    private static string HarmWords(Harm harm) => harm switch
+    {
+        Harm.PartnerKilled => "the killing of a partner",
+        Harm.ChildKilled => "the killing of a child",
+        Harm.ParentKilled => "the killing of a parent",
+        Harm.FriendKilled => "the killing of a close friend",
+        Harm.HomeDestroyed => "the destruction of a home",
+        _ => harm.ToString(),
+    };
 
     // A personality in words, such as "Very ambitious, brave and solitary."
     private static string Temperament(Personality personality)

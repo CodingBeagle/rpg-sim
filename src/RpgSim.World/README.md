@@ -33,7 +33,8 @@ the renderer and the game layer read it.
   wealth, trade partners and what it knows. Its people are numbers, not
   individuals. Once abandoned it stays in the world, marked by the event
   that emptied it.
-- `Sites/Lair`: a monster's den and its hoard (empty until raids fill it).
+- `Sites/Lair`: a monster's den and its hoard (empty until raids fill it;
+  a dead monster's hoard stays there).
   When the owner moves on it stays in the world, marked by the event that
   left it.
 - `History/WorldState`: everything the world is at one moment: the map, the
@@ -47,13 +48,16 @@ the renderer and the game layer read it.
   birth, lifespan, home and two-sided `Relationship`s (parent, child,
   partner, friend), plus what changes as it acts: the region it is in, its
   gold, what it knows (`Knowledge`, see below), its decision log, when it
-  last came home, and the trip it is on (`Journey`: action, destination,
-  goal region, route ahead, the decision that began it). Ordinary people
+  last came home, the trip it is on (`Journey`: action, destination,
+  goal region, route ahead, the decision that began it), its `Health`
+  (healthy, wounded, badly wounded) and the `Grudge`s it holds (against
+  whom, for which `Harm`, the causing event, a strength). Ordinary people
   stay as numbers in their settlement.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
   subtypes such as `StayedHome`, and the `TravelDecision`s `Explored`,
-  `TravelledToTrade`, `TravelledToSettle`, `TravelledHome` and `MovedLair`, which record
+  `TravelledToTrade`, `TravelledToSettle`, `TravelledHome`, `MovedLair` and
+  `TravelledToRaid`, which record
   the regions passed and settlements seen that month), with score, the two
   next-best options and the reasons. The same choice for the same reasons in
   consecutive months extends one entry's span; months on the road never

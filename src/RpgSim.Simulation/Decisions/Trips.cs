@@ -120,21 +120,29 @@ public static class Trips
     }
 
     /// <summary>Every settlement, standing or abandoned, within sight of <paramref name="path"/>, in the order the figure comes upon them.</summary>
-    public static IReadOnlyList<Settlement> InSight(WorldState world, IReadOnlyList<RegionPosition> path)
+    public static IReadOnlyList<Settlement> InSight(WorldState world, IReadOnlyList<RegionPosition> path) =>
+        [.. SitesInSight(world, path, SightRange).OfType<Settlement>()];
+
+    /// <summary>Every lair within sight of <paramref name="path"/>, in the order the figure comes upon them.</summary>
+    public static IReadOnlyList<Lair> LairsInSight(WorldState world, IReadOnlyList<RegionPosition> path) =>
+        [.. SitesInSight(world, path, SightRange).OfType<Lair>()];
+
+    /// <summary>Every site within <paramref name="range"/> regions of <paramref name="path"/>, in the order the figure comes upon them.</summary>
+    public static IReadOnlyList<Site> SitesInSight(WorldState world, IReadOnlyList<RegionPosition> path, int range)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(path);
 
-        var found = new List<Settlement>();
+        var found = new List<Site>();
         foreach (var at in path)
         {
-            for (int dy = -SightRange; dy <= SightRange; dy++)
+            for (int dy = -range; dy <= range; dy++)
             {
-                for (int dx = -SightRange; dx <= SightRange; dx++)
+                for (int dx = -range; dx <= range; dx++)
                 {
-                    if (world.SettlementAt(new RegionPosition(at.X + dx, at.Y + dy)) is { } settlement && !found.Contains(settlement))
+                    if (world.SiteAt(new RegionPosition(at.X + dx, at.Y + dy)) is { } site && !found.Contains(site))
                     {
-                        found.Add(settlement);
+                        found.Add(site);
                     }
                 }
             }

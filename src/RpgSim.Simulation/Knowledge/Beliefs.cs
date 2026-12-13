@@ -14,7 +14,7 @@ namespace RpgSim.Simulation.Knowledge;
 public static class Beliefs
 {
     /// <summary>
-    /// The places the figure knows of and does not believe abandoned, one
+    /// The settlements the figure knows of and does not believe abandoned, one
     /// fact per place (the freshest), in a fixed order by site id.
     /// </summary>
     public static IReadOnlyList<PlaceFact> KnownPlaces(WorldState world, Figure figure)
@@ -28,6 +28,12 @@ public static class Beliefs
         {
             foreach (var place in store.Places)
             {
+                // Lairs are known too, but nobody decides to go to one yet.
+                if (world.SiteById(place.Site) is not Settlement)
+                {
+                    continue;
+                }
+
                 if (!freshest.TryGetValue(place.Site, out var known) || known.AsOf.IsBefore(place.AsOf))
                 {
                     freshest[place.Site] = place;
@@ -75,6 +81,24 @@ public static class Beliefs
             var abandoned = world.Events[abandonment];
             figure.Knowledge.Learn(new EventFact(
                 world.Date, FactSource.FirstHand, 0, Salience.Of(abandoned, world), abandonment, abandoned.Date));
+        }
+    }
+
+    /// <summary>
+    /// The figure sees <paramref name="lair"/>: it learns where the lair is,
+    /// whose it is and how big its hoard looks now. A monster does not
+    /// learn its own lair this way.
+    /// </summary>
+    public static void SeesLair(WorldState world, Figure figure, Lair lair)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(figure);
+        ArgumentNullException.ThrowIfNull(lair);
+
+        if (lair.Id != figure.Home)
+        {
+            figure.Knowledge.Learn(new PlaceFact(
+                world.Date, FactSource.FirstHand, 0, Salience.Place, lair.Id, lair.Position, 0, lair.Hoard, world.Date));
         }
     }
 
