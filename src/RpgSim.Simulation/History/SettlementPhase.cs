@@ -167,10 +167,25 @@ public static class SettlementPhase
             return false;
         }
 
-        var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, [], settlement.Id));
+        Abandon(world, settlement, []);
+        return true;
+    }
+
+    /// <summary>
+    /// Leaves <paramref name="settlement"/> in ruins because of <paramref name="causes"/>:
+    /// logs the abandonment, and finds new trade partners for any of its
+    /// partners it leaves alone. Its gold stays in the ruins; its figures
+    /// leave in the next figure phase.
+    /// </summary>
+    public static void Abandon(WorldState world, Settlement settlement, IReadOnlyList<EventId> causes)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(settlement);
+        ArgumentNullException.ThrowIfNull(causes);
+
+        var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, causes, settlement.Id));
         settlement.Abandon(abandoned.Id);
         SettlementFounding.RelinkLonelyPartners(world, settlement, abandoned.Id);
-        return true;
     }
 
     private static void MaybeSendSettlers(WorldState world, Settlement settlement, SeededRandom dice)

@@ -85,7 +85,7 @@ figure 0 year 6, month 8: Kept exploring toward (17, 52); went through (18, 46),
 figure 0 year 6, month 9: Turned for home to Morvex's Mountain Lair; went through (18, 51), (19, 50), (20, 49), (21, 48), (22, 47), (23, 46), (24, 45), (25, 44). Chosen (0.16): survive (always).
 figure 0 year 6, month 10: Travelled on toward home in Morvex's Mountain Lair; went through (26, 43), (27, 42), (28, 41), (29, 40), (30, 39), (31, 38), (32, 37), (33, 36). Chosen (0.31): survive (always), already on the way.
 figure 0 year 6, month 11: Travelled on toward home in Morvex's Mountain Lair; went through (34, 35), (35, 34), (35, 33), (35, 32), (35, 31), (35, 30), (35, 29); arrived. Chosen (0.31): survive (always), already on the way.
-figure 0 year 6, month 12: Rested in Morvex's Mountain Lair (until year 10, month 12). Chosen (0.16) over exploring (0.03): survive (always).
+figure 0 year 6, month 12: Rested in Morvex's Mountain Lair (until year 10, month 12). Chosen (0.16) over exploring (0.03) and raiding Wolfby (0.02): survive (always).
 figure 1 year 1, month 1: Stayed home in Wolfby (until year 10, month 12). Chosen (0.59): protect home (loyalty 42), survive (always).
 figure 2 year 1, month 1: Stayed home in Hollowham (until year 10, month 12). Chosen (0.78): protect home (loyalty 60), survive (always).
 figure 3 year 1, month 1: Stayed home in Ironmere (until year 10, month 12). Chosen (1.01): protect home (loyalty 81), survive (always).

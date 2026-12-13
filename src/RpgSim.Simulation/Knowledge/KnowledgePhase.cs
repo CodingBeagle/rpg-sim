@@ -1,5 +1,6 @@
 using RpgSim.World.History;
 using RpgSim.World.Knowledge;
+using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
 namespace RpgSim.Simulation.Knowledge;
@@ -22,6 +23,9 @@ public static class KnowledgePhase
     /// <summary>How many facts a figure at home and its settlement tell each other a month, each way.</summary>
     public const int FactsSwappedAtHome = 1;
 
+    /// <summary>A monster in its lair sees the settlements this many regions around it.</summary>
+    public const int LairSightRange = 3;
+
     /// <summary>How many facts a traveller and the settlement it arrives in tell each other, each way.</summary>
     public const int FactsSwappedOnArrival = 2;
 
@@ -33,7 +37,36 @@ public static class KnowledgePhase
     {
         ArgumentNullException.ThrowIfNull(world);
         Witness(world, firstNewEvent);
+        WatchFromLairs(world);
         Share(world);
+    }
+
+    /// <summary>
+    /// Every living monster in its lair sees the settlements within
+    /// <see cref="LairSightRange"/> regions of it, as they are now: the
+    /// places it may raid.
+    /// </summary>
+    public static void WatchFromLairs(WorldState world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        foreach (var monster in world.Figures.Where(f => f.IsAlive && f.Home is not null))
+        {
+            if (world.SiteById(monster.Home!.Value) is not Lair lair || lair.Position != monster.Position)
+            {
+                continue;
+            }
+
+            for (int dy = -LairSightRange; dy <= LairSightRange; dy++)
+            {
+                for (int dx = -LairSightRange; dx <= LairSightRange; dx++)
+                {
+                    if (world.SettlementAt(new RegionPosition(lair.Position.X + dx, lair.Position.Y + dy)) is { } settlement)
+                    {
+                        Beliefs.Sees(world, monster, settlement);
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -98,6 +131,9 @@ public static class KnowledgePhase
                     break;
                 case FigureDied died:
                     world.FigureById(died.Figure).Knowledge.Clear();
+                    break;
+                case FigureKilled killed:
+                    world.FigureById(killed.Figure).Knowledge.Clear();
                     break;
             }
         }

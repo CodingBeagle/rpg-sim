@@ -74,6 +74,44 @@ public sealed class WorldLegendsTests
     }
 
     [Fact]
+    public void A_burned_town_reads_as_ruins_and_a_bereaved_figure_shows_its_grudge()
+    {
+        var dragons = new EntityKind(
+            "dragon", "Dragon", "Dragons", KindCategory.Monster, new YearRange(2000, 5000), 50, 1200,
+            [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Mountain]);
+        var world = SmallHistory();
+        var dragon = new Figure(world.NextFigureId, "Vyrnax", null, null, dragons, new GameDate(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
+        {
+            Health = Health.Wounded,
+            HealthSince = new GameDate(60),
+        };
+        world.AddFigure(dragon);
+        var widow = new Figure(world.NextFigureId, "Edda", new SiteId(0), "Ashford", _humans, GameDate.Start, 900, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
+        {
+            Home = new SiteId(0),
+        };
+        world.AddFigure(widow);
+        var log = world.Events;
+        var raid = log.Add(new SettlementRaided(log.NextId, new GameDate(60), [], dragon.Id, new SiteId(1), RaidOutcome.Burned, 20, 150.0, Health.Wounded));
+        var ruin = log.Add(new SettlementAbandoned(log.NextId, new GameDate(60), [raid.Id], new SiteId(2)));
+        widow.AddGrudge(new Grudge(dragon.Id, Harm.PartnerKilled, raid.Id, 90));
+        var ruins = new Settlement(new SiteId(2), "Oakby", _humans, new RegionPosition(6, 6), 5, GameDate.Start) { Wealth = 150.4 };
+        world.AddSettlement(ruins);
+        ruins.Abandon(ruin.Id);
+
+        var legends = WorldLegends.Build(world);
+
+        Assert.Equal("Vyrnax burned Elmby, killing 20 and carrying off 150 gold.", HistoryText.Sentence(raid, world).PlainText);
+        var oakby = legends.Get(LegendRef.ForSettlement(new SiteId(2)));
+        Assert.Contains(oakby.Description, line => line.PlainText == "In ruins: burned by Vyrnax in year 6, month 1.");
+        Assert.Contains(oakby.Description, line => line.PlainText == "150 gold lies in the ruins.");
+        Assert.Contains(
+            legends.Get(LegendRef.ForFigure(widow.Id)).Description,
+            line => line.PlainText == "Holds a strong grudge against Vyrnax, for the killing of a partner (year 6, month 1).");
+        Assert.Contains(legends.Get(LegendRef.ForFigure(dragon.Id)).Description, line => line.PlainText == "Wounded since year 6, month 1.");
+    }
+
+    [Fact]
     public void A_settlement_timeline_holds_every_event_it_took_part_in()
     {
         var legends = WorldLegends.Build(SmallHistory());

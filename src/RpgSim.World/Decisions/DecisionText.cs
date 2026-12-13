@@ -31,6 +31,10 @@ public static class DecisionText
                 text.Text(d.SetOut ? "Set out to make a new lair at " : "Flew on toward a new lair at ").Text($"{d.Goal}; ");
                 Road(text, d, world, arrived: d.End == d.Goal);
                 break;
+            case TravelledToRaid d:
+                Heading(text, world, d.SetOut, d.Victim, "Set out to raid ", "; ", "Flew on toward ");
+                Road(text, d, world, Arrived(d, d.Victim, world), d.Victim);
+                break;
             case TravelledToTrade d:
                 Heading(text, world, d.SetOut, d.Destination, "Set out for ", " to trade; ", "Travelled on toward ");
                 Road(text, d, world, Arrived(d, d.Destination, world), d.Destination);
@@ -120,6 +124,7 @@ public static class DecisionText
             (Explored.ActionId, _) => text.Text("exploring"),
             (MovedLair.ActionId, _) => text.Text("moving its lair"),
             (TravelledToTrade.ActionId, { } site) => text.Text("trading in ").Site(world, site),
+            (TravelledToRaid.ActionId, { } site) => text.Text("raiding ").Site(world, site),
             (TravelledToSettle.ActionId, { } site) => text.Text("moving to ").Site(world, site),
             (_, { } site) => text.Text(option.Action + " ").Site(world, site),
             _ => text.Text(option.Action),

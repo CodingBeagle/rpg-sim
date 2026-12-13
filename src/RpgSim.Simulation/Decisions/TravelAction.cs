@@ -16,7 +16,7 @@ namespace RpgSim.Simulation.Decisions;
 /// the trip it is on carries the trip on; anything else sets out anew.
 /// When it arrives, <see cref="Arrive"/> says what happens, and the figure
 /// and the settlement it arrived in swap news. It sees, and learns, every
-/// settlement near its way.
+/// settlement and lair near its way.
 /// </summary>
 public abstract class TravelAction : FigureAction
 {
@@ -56,6 +56,11 @@ public abstract class TravelAction : FigureAction
         foreach (var settlement in Trips.InSight(context.World, travel.Path))
         {
             Beliefs.Sees(context.World, figure, settlement);
+        }
+
+        foreach (var lair in Trips.LairsInSight(context.World, travel.Path))
+        {
+            Beliefs.SeesLair(context.World, figure, lair);
         }
 
         if (journey.HasArrived)

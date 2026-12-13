@@ -121,6 +121,15 @@ public static class HistoryText
             case FigureReturned e:
                 text.Figure(world, e.Figure).Text(" came home to ").Site(world, e.Home).Text(".");
                 break;
+            case SettlementRaided e:
+                Raid(text, world, e);
+                break;
+            case FigureKilled { Killer: { } killer } e:
+                text.Figure(world, e.Figure).Text(" was killed by ").Figure(world, killer).Text(" at ").Site(world, e.Place).Text(".");
+                break;
+            case FigureKilled e:
+                text.Figure(world, e.Figure).Text(" was slain by the people of ").Site(world, e.Place).Text(".");
+                break;
             case AgeBegan e:
                 text.Text($"The {e.Age} began.");
                 break;
@@ -142,6 +151,27 @@ public static class HistoryText
         }
 
         return text.Build();
+    }
+
+    // "Morvex burned Wolfby, killing 120 and carrying off 600 gold." and the like.
+    private static void Raid(LinkedLineBuilder text, WorldState world, SettlementRaided e)
+    {
+        text.Figure(world, e.Raider);
+        switch (e.Outcome)
+        {
+            case RaidOutcome.Burned:
+            case RaidOutcome.Looted:
+                text.Text(e.Outcome == RaidOutcome.Burned ? " burned " : " raided and looted ").Settlement(world, e.Settlement)
+                    .Text(", killing ").Number(e.Killed).Text(" and carrying off ").Number((int)Math.Round(e.Gold)).Text(" gold.");
+                break;
+            case RaidOutcome.Repelled:
+                text.Text(" attacked ").Settlement(world, e.Settlement).Text(", killing ").Number(e.Killed)
+                    .Text(e.RaiderHealth == Health.BadlyWounded ? ", but was driven off badly wounded." : ", but was driven off wounded.");
+                break;
+            case RaidOutcome.RaiderSlain:
+                text.Text(" attacked ").Settlement(world, e.Settlement).Text(", killing ").Number(e.Killed).Text(", and was slain.");
+                break;
+        }
     }
 
     private static void Leader(LinkedLineBuilder text, WorldState world, BecameLeader e)
