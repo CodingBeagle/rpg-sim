@@ -46,7 +46,9 @@ model. See the history prototype specification in
   through the phases in a fixed order (`SettlementPhase`, `FigurePhase`,
   `DecisionPhase`, then `KnowledgePhase`);
   `Run` does the whole history. The full plan is in
-  [History simulation](../../docs/design/history-simulation.md).
+  [History simulation](../../docs/design/history-simulation.md), and
+  [History generation by example](../../docs/design/history-by-example.md)
+  walks through what each phase does today, with diagrams.
 - `History/SettlementPhase`: each month every settlement harvests and eats
   (`RegionFood`), grows or starves, earns from crafts and trade, and
   sometimes sends settlers to found a new settlement

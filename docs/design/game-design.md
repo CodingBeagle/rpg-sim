@@ -41,6 +41,8 @@ World generation builds the physical stage that history plays out on. It runs on
 5. **Life:** where species and peoples can live, and where creatures and monsters lair.
 6. **Initial settlement:** founding sites for the first civilizations, which hand off to history generation.
 
+**Built so far:** a 64×64 region map from three stages, terrain (`ElevationStage`), climate with temperature and rainfall but no rivers or lakes (`ClimateStage`) and biomes (`BiomeClassifier`), run by `RegionMapGenerator`. The first settlements are placed at the start of history (`SettlementPlacement`). Underground, resources and local tile maps are not started.
+
 **Constraints we want from the start:**
 
 - Seeded and reproducible, so bugs and interesting worlds can be shared by seed.
@@ -113,22 +115,22 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 | After the player arrives | Not in the prototype, but nothing may assume history ends |
 | Setting | Predefined classic kinds with generated individuals and names. Whether magic, gods or religion belong in the long-term vision is open |
 
-**Build order.** The prototype lands as small pull requests, each ending in something that runs or is tested:
+**Build order.** The prototype lands as small pull requests, each ending in something that runs or is tested. The table above is the target; until step 12 is done, parts of it (dragons, conflict, distorted rumours, figures meeting, the text export) are not built yet.
 
-1. Simulation project, deterministic random numbers and noise.
-2. Region world model and terrain, climate and biome generation.
-3. Region map view in the app.
-4. Entity kind definitions as JSON, with a loader.
-5. History clock, event log and settlements (placement, growth, founding, trade), with a determinism snapshot test.
-6. Figures: birth, ageing, death, personality, names.
-7. Utility AI with logged reasons, and travel between regions.
-8. Knowledge and rumors.
-9. Dragons, raids and combat.
+1. Simulation project, deterministic random numbers and noise. *Done.*
+2. Region world model and terrain, climate and biome generation. *Done.*
+3. Region map view in the app. *Done.*
+4. Entity kind definitions as JSON, with a loader. *Done.*
+5. History clock, event log and settlements (placement, growth, founding, trade), with a determinism snapshot test. *Done.*
+6. Figures: birth, ageing, death, personality, names. *Done.*
+7. Utility AI with logged reasons, and travel between regions. *Done.*
+8. Knowledge and rumors. *Done (no distortion, as decided).*
+9. Dragons, raids and combat. *Next.*
 10. Adventurers: glory, monster hunting, revenge, promotion of survivors.
-11. Legends viewer (click a site or figure, read its timeline) and text export.
+11. Legends viewer (click a site or figure, read its timeline) and text export. *Viewer done early, as a searchable wiki; text export and sites on the map not yet.*
 12. Performance pass against the 30-second budget.
 
-How the history simulation works in detail (data model, monthly tick, decisions, rumors, conflict, causality): [History simulation](history-simulation.md).
+How the history simulation works in detail (data model, monthly tick, decisions, rumors, conflict, causality): [History simulation](history-simulation.md). How the built parts work today, traced through the code with examples and diagrams: [History generation by example](history-by-example.md).
 
 **Questions to scope together.** Kasper wants to define this pillar jointly, so these are left open on purpose:
 
@@ -163,12 +165,12 @@ There is no deadline, so quality wins over speed. The codebase must be easy for 
 
 1. **Readable over clever.** Plain names, small functions, obvious control flow. Optimize only where profiling shows a need, and comment why.
 2. **Clear module boundaries.** Platform, rendering, world data, simulation and game logic live in separate modules with narrow interfaces. A contributor should be able to work in one without reading the others.
-3. **The framework stays behind a thin, encapsulated layer.** Only the platform and renderer modules call the framework's APIs (MonoGame, if chosen). World generation, history simulation and gameplay never reference the framework, so they run headless, can be tested and profiled without a window or GPU, and would survive a framework swap.
+3. **The framework stays behind a thin, encapsulated layer.** Only the platform and renderer modules call the framework's APIs (MonoGame). World generation, history simulation and gameplay never reference the framework, so they run headless, can be tested and profiled without a window or GPU, and would survive a framework swap.
 4. **Deterministic by default.** Seeded randomness passed explicitly, no hidden global state, so any world or bug can be reproduced from a seed.
 5. **Data-driven content.** Creature types, items, biomes and similar definitions live in data files, not code, so they can be added without touching engine code.
 6. **Tests where they pay.** Small, fast unit tests for generation and simulation rules on short history spans; short seeded snapshot tests to catch determinism changes, never full-history ones; the renderer is checked by running it.
 7. **Automated hygiene.** One-command build, an enforced formatter and linter, and CI on every pull request.
-8. **Docs live next to code.** Each module has a short README stating its purpose, its public interface and its dependencies. Architecture decisions are recorded as short ADRs in the repo.
+8. **Docs live next to code.** Each module has a short README stating its purpose, its public interface and its dependencies. Design and architecture decisions are recorded in the [decision log](decision-log.md), with their dates and reasons.
 9. **AI-friendly by design.** A contributor guide and an agent instructions file (such as `CLAUDE.md` or `AGENTS.md`) describe conventions, the module map and how to run and test, so an agent can start work without tribal knowledge.
 10. **Small, reviewable changes.** Work lands through focused pull requests with a clear description.
 

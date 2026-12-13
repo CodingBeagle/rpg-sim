@@ -17,8 +17,9 @@ dotnet format                         # fix formatting and style
 dotnet run --project src/RpgSim.DesktopGL
 ```
 
-CI runs `dotnet format --verify-no-changes`, `dotnet build` and `dotnet test`
-on every pull request, on Linux and Windows. A change is ready when all three
+CI runs `dotnet build` and `dotnet test` on every pull request and push to
+`main`, on Linux and Windows, and `dotnet format --verify-no-changes` on
+Linux. A change is ready when all three
 pass locally.
 
 ## Module map
