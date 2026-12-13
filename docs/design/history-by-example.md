@@ -141,7 +141,7 @@ sequenceDiagram
     SF->>W: AddSettlement(Wolfby), food for 6 months
     SF->>W: Events.Add(SettlementFounded)
     SF->>W: settlement.OpenLeadership(founding event)
-    SF->>W: OpenTrade: same-people neighbours within 6 steps
+    SF->>W: OpenTrade: same-people neighbours within 6 steps, else the nearest reachable one
     Note over HS: month 1 starts, SettlementPhase runs first
     HS->>FP: Run(world, dice)
     FP->>FP: FillLeadership(Wolfby): no former leader
@@ -156,10 +156,13 @@ sequenceDiagram
 
 Two consequences worth knowing:
 
-- **The first settlements do not trade with each other.** They start at least
-  `SettlementPlacement.InitialSpacing` (10) steps apart, and trade only opens
-  within `SettlementFounding.TradeRange` (6). Trade links appear when settlers
-  found new settlements between them.
+- **No settlement is left without a trade partner.** The first settlements
+  start at least `SettlementPlacement.InitialSpacing` (10) steps apart, out of
+  `SettlementFounding.TradeRange` (6), so each links instead with the nearest
+  settlement of its people that it can reach by land: in seed 1, *"Wolfby and
+  Hollowham began to trade."* in the same month. A settlement whose last
+  standing partner is abandoned is relinked the same way
+  (`RelinkLonelyPartners`).
 - **Leaders never travel** (`Trips.MayTravel`), so the first leaders' decision
   logs are one long "Stayed home" span with no alternatives:
   *"Stayed home in Wolfby (until year 10, month 12). Chosen (0.59): protect
@@ -193,7 +196,7 @@ flowchart TD
     Crowded -- no --> End["next settlement"]
     Crowded -- yes --> Dest["SettlementPlacement.SettlerDestination: best free habitat region within 8 steps, 3+ from standing settlements, not on an abandoned one's site"]
     Dest --> Found["25% of the people leave with 6 months of food each; SettlementFounding.Found"]
-    Found --> Trade["OpenTrade: up to 3 nearest same-people settlements within 6 steps that have fewer than 5 partners; log TradeBegan"]
+    Found --> Trade["OpenTrade: up to 3 nearest same-people settlements within 6 steps that have fewer than 5 partners, else the nearest reachable one; log TradeBegan"]
 ```
 
 A settlement levels off where its harvest just feeds it
@@ -266,11 +269,11 @@ reads (shortened):
 
 | When | Decision | Score | Next best |
 | --- | --- | --- | --- |
-| Year 3, month 6 | Set out to explore toward (17, 27); went through (15, 25), (16, 26) | 0.51 | staying home 0.50 |
-| Year 3, month 7 | Kept exploring; went through (17, 27); arrived | 0.67 | heading home 0.50 |
+| Year 3, month 6 | Set out to explore toward (12, 21); went through (13, 23), (12, 22) | 0.51 | staying home 0.50, trading in Vog-Ghaz 0.17 |
+| Year 3, month 7 | Kept exploring; went through (12, 21); arrived | 0.67 | heading home 0.50 |
 | Year 3, month 8 | Turned for home to Skar-Zar | 0.52 | |
 | Year 3, month 9 | Travelled on toward home; arrived | 0.65 | |
-| Year 3, month 10 to year 4, month 9 | Stayed home in Skar-Zar | 0.54 | exploring 0.05 |
+| Year 3, month 10 to year 4, month 9 | Stayed home in Skar-Zar | 0.54 | exploring 0.05, moving to Mor-Nak 0.04 |
 
 The world's event log gets one line for the whole trip: *"Thokok of Skar-Zar
 came home to Skar-Zar. (decided in figure 16 decision 2, figure 16 decision

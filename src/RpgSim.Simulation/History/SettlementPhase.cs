@@ -169,6 +169,7 @@ public static class SettlementPhase
 
         var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, [], settlement.Id));
         settlement.Abandon(abandoned.Id);
+        SettlementFounding.RelinkLonelyPartners(world, settlement, abandoned.Id);
         return true;
     }
 
