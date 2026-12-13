@@ -24,6 +24,9 @@ public enum Harm
 
     /// <summary>The figure's home was burned or destroyed.</summary>
     HomeDestroyed,
+
+    /// <summary>The figure itself was attacked, such as a monster hunted in its lair.</summary>
+    Attacked,
 }
 
 /// <summary>

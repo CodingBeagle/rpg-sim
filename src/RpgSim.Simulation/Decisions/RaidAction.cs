@@ -11,7 +11,8 @@ namespace RpgSim.Simulation.Decisions;
 /// <summary>
 /// A monster sets out from its lair to raid a settlement it knows of. It
 /// serves gaining wealth, the more the richer the monster believes the
-/// place to be, and a little glory. Aggression drives it, distance and
+/// place to be, a little glory, and revenge if someone it holds a grudge
+/// against lives there. Aggression drives it, distance and
 /// having just come back hold it back, and so does fear: the chance of
 /// losing, felt less the braver the monster is. A badly wounded monster
 /// does not raid. On arrival the raid is fought out (see <see cref="Raids"/>).
@@ -50,6 +51,7 @@ public sealed class RaidAction : TravelAction
                 [
                     .. Serving(context, Goal.GainWealth, Math.Min(1.0, place.Wealth / RichSettlementGold)),
                     .. Serving(context, Goal.GainGlory, ServesGlory),
+                    .. Serving(context, Goal.TakeRevenge, Revenge(context, place.Site)),
                 ];
                 return new ActionOption(this, place.Site, contributions)
                 {
@@ -86,6 +88,25 @@ public sealed class RaidAction : TravelAction
         {
             Raids.Resolve(context.World, context.Figure, victim, context.Dice.NextDouble(), Cited(journey, logged), context.Dice);
         }
+    }
+
+    // Revenge on a settlement where someone the figure holds a grudge
+    // against lives, as strong as that grudge relative to its strongest.
+    private static double Revenge(DecisionContext context, SiteId settlement)
+    {
+        var world = context.World;
+        var strongest = GoalWeights.StrongestGrudge(world, context.Figure);
+        if (strongest is null)
+        {
+            return 0.0;
+        }
+
+        var here = context.Figure.Grudges
+            .Where(g => world.FigureById(g.Against) is { IsAlive: true } target && target.Home == settlement)
+            .Select(g => g.Strength)
+            .DefaultIfEmpty(0)
+            .Max();
+        return (double)here / strongest.Strength;
     }
 
     // Fear of losing, felt less the braver the figure: 1 − (1 − courage)(1 − win chance).

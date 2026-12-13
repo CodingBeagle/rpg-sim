@@ -25,7 +25,9 @@ public static class Salience
         ArgumentNullException.ThrowIfNull(world);
         return historyEvent switch
         {
+            LairAttacked { Outcome: HuntOutcome.MonsterSlain } => 95,
             SettlementRaided { Outcome: RaidOutcome.RaiderSlain } => 90,
+            LairAttacked => 60,
             SettlementAbandoned => 90,
             SettlementRaided { Outcome: RaidOutcome.Burned } => 85,
             SettlementRaided { Outcome: RaidOutcome.Looted } => 70,

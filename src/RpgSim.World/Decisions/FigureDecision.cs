@@ -156,6 +156,57 @@ public sealed record TravelledToRaid(
     public override SiteId? Target => Victim;
 }
 
+/// <summary>
+/// The figure travelled toward the lair <c>Lair</c> to hunt its owner,
+/// <c>Quarry</c>, or waited there for it (an empty path at the lair).
+/// </summary>
+public sealed record TravelledToHunt(
+    FigureId Figure,
+    GameDate Date,
+    double Score,
+    IReadOnlyList<ConsideredOption> Alternatives,
+    IReadOnlyList<string> Reasons,
+    bool SetOut,
+    RegionPosition From,
+    IReadOnlyList<RegionPosition> Path,
+    IReadOnlyList<SiteId> Seen,
+    SiteId Lair,
+    FigureId Quarry)
+    : TravelDecision(Figure, Date, Score, Alternatives, Reasons, SetOut, From, Path, Seen)
+{
+    /// <summary>The id of the hunt action.</summary>
+    public const string ActionId = "hunt";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => Lair;
+}
+
+/// <summary>
+/// The figure went along with <c>Leader</c>'s hunting party toward the lair
+/// <c>Lair</c> this month, ending in <c>At</c>. It made no choice of its own
+/// while it followed.
+/// </summary>
+public sealed record FollowedHunt(
+    FigureId Figure,
+    GameDate Date,
+    IReadOnlyList<string> Reasons,
+    FigureId Leader,
+    SiteId Lair,
+    RegionPosition At)
+    : FigureDecision(Figure, Date, 0.0, [], Reasons)
+{
+    /// <summary>The id recorded for following a hunt; it is not an action anyone chooses.</summary>
+    public const string ActionId = "follow-hunt";
+
+    public override string Action => ActionId;
+
+    public override SiteId? Target => Lair;
+
+    // Each month on the road is its own entry.
+    public override bool IsSameChoiceAs(FigureDecision other) => false;
+}
+
 /// <summary>The figure travelled toward <c>Destination</c> to trade there.</summary>
 public sealed record TravelledToTrade(
     FigureId Figure,

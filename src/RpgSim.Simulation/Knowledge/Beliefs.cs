@@ -56,13 +56,70 @@ public static class Beliefs
         return places;
     }
 
-    /// <summary>Whether the figure has heard that <paramref name="site"/> was abandoned.</summary>
+    /// <summary>
+    /// Whether the figure has heard that <paramref name="site"/> is gone: a
+    /// settlement abandoned, or a lair left by its owner or whose owner died.
+    /// </summary>
     public static bool BelievesAbandoned(WorldState world, Figure figure, SiteId site)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(figure);
+        if (world.SiteById(site) is Lair lair)
+        {
+            return BelievesGone(world, [.. Stores(world, figure)], lair);
+        }
+
         return world.SettlementById(site).AbandonedBy is { } abandonment
             && Stores(world, figure).Any(store => store.Knows(FactSubject.Of(abandonment)));
+    }
+
+    /// <summary>
+    /// The lairs the figure knows of and does not believe left or ownerless,
+    /// one fact per lair (the freshest), in a fixed order by site id: where
+    /// it could go hunting.
+    /// </summary>
+    public static IReadOnlyList<PlaceFact> KnownLairs(WorldState world, Figure figure)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(figure);
+
+        var stores = Stores(world, figure).ToList();
+        var freshest = new Dictionary<SiteId, PlaceFact>();
+        foreach (var store in stores)
+        {
+            foreach (var place in store.Places)
+            {
+                if (world.SiteById(place.Site) is Lair
+                    && (!freshest.TryGetValue(place.Site, out var known) || known.AsOf.IsBefore(place.AsOf)))
+                {
+                    freshest[place.Site] = place;
+                }
+            }
+        }
+
+        var lairs = freshest.Values.Where(place => !BelievesGone(world, stores, world.LairById(place.Site))).ToList();
+        lairs.Sort((a, b) => a.Site.Value.CompareTo(b.Site.Value));
+        return lairs;
+    }
+
+    /// <summary>The events the figure knows of: its own facts, and its settlement's while it is at home.</summary>
+    public static IEnumerable<EventFact> KnownEvents(WorldState world, Figure figure)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(figure);
+        return Stores(world, figure).SelectMany(store => store.Facts.OfType<EventFact>());
+    }
+
+    // A lair is gone to someone who heard it was left, or that its owner died.
+    private static bool BelievesGone(WorldState world, List<KnowledgeStore> stores, Lair lair)
+    {
+        if (lair.LeftBy is { } left && stores.Exists(store => store.Knows(FactSubject.Of(left))))
+        {
+            return true;
+        }
+
+        return world.FigureById(lair.Owner).DeathEvent is { } death
+            && stores.Exists(store => store.Knows(FactSubject.Of(death)));
     }
 
     /// <summary>

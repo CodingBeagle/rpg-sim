@@ -1,4 +1,5 @@
 using RpgSim.World.Decisions;
+using RpgSim.World.History;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -46,6 +47,13 @@ public sealed class Journey
 
     /// <summary>The regions still ahead, in order.</summary>
     public ReadOnlySpan<RegionPosition> Remaining => _route.AsSpan(_next);
+
+    /// <summary>
+    /// When the figure reached its goal and began waiting there, such as a
+    /// hunter waiting at a lair for its owner to come home; null while it is
+    /// still on the way.
+    /// </summary>
+    public GameDate? WaitingSince { get; set; }
 
     /// <summary>Whether the figure has reached the goal.</summary>
     public bool HasArrived => _next >= _route.Length;

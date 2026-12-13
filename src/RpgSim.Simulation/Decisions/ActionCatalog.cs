@@ -4,7 +4,7 @@ namespace RpgSim.Simulation.Decisions;
 public static class ActionCatalog
 {
     private static readonly FigureAction[] _all =
-        [new StayHomeAction(), new GoHomeAction(), new VisitAction(), new ExploreAction(), new MoveHomeAction(), new MoveLairAction(), new RaidAction()];
+        [new StayHomeAction(), new GoHomeAction(), new VisitAction(), new ExploreAction(), new MoveHomeAction(), new MoveLairAction(), new RaidAction(), new HuntAction()];
 
     /// <summary>All actions. A figure is offered them in the order its kind lists them, which settles exact ties.</summary>
     public static IReadOnlyList<FigureAction> All => _all;

@@ -35,6 +35,19 @@ public static class DecisionText
                 Heading(text, world, d.SetOut, d.Victim, "Set out to raid ", "; ", "Flew on toward ");
                 Road(text, d, world, Arrived(d, d.Victim, world), d.Victim);
                 break;
+            case TravelledToHunt { Path.Count: 0 } d:
+                text.Text("Waited at ").Site(world, d.Lair).Text(" for ").Link(world.FigureById(d.Quarry).Name, LegendRef.ForFigure(d.Quarry))
+                    .Text(" to come home.");
+                break;
+            case TravelledToHunt d:
+                text.Text(d.SetOut ? "Set out to hunt " : "Travelled on to hunt ")
+                    .Link(world.FigureById(d.Quarry).Name, LegendRef.ForFigure(d.Quarry)).Text(" at ").Site(world, d.Lair).Text("; ");
+                Road(text, d, world, Arrived(d, d.Lair, world));
+                break;
+            case FollowedHunt d:
+                text.Text("Went with ").Link(world.FigureById(d.Leader).Name, LegendRef.ForFigure(d.Leader))
+                    .Text(" toward ").Site(world, d.Lair).Text($"; reached {d.At}.");
+                break;
             case TravelledToTrade d:
                 Heading(text, world, d.SetOut, d.Destination, "Set out for ", " to trade; ", "Travelled on toward ");
                 Road(text, d, world, Arrived(d, d.Destination, world), d.Destination);
@@ -65,7 +78,7 @@ public static class DecisionText
         }
 
         bool ruined = destination is { } site
-            && world.SettlementById(site).AbandonedBy is { } abandonment
+            && world.SiteById(site) is Settlement { AbandonedBy: { } abandonment }
             && !d.Date.IsBefore(world.Events[abandonment].Date);
         text.Text(!arrived ? "." : ruined ? "; arrived to find it abandoned." : "; arrived.");
     }
@@ -125,6 +138,8 @@ public static class DecisionText
             (MovedLair.ActionId, _) => text.Text("moving its lair"),
             (TravelledToTrade.ActionId, { } site) => text.Text("trading in ").Site(world, site),
             (TravelledToRaid.ActionId, { } site) => text.Text("raiding ").Site(world, site),
+            (TravelledToHunt.ActionId, { } site) when world.SiteById(site) is Lair lair =>
+                text.Text("hunting ").Link(world.FigureById(lair.Owner).Name, LegendRef.ForFigure(lair.Owner)),
             (TravelledToSettle.ActionId, { } site) => text.Text("moving to ").Site(world, site),
             (_, { } site) => text.Text(option.Action + " ").Site(world, site),
             _ => text.Text(option.Action),
