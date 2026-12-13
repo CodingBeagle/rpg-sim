@@ -13,6 +13,9 @@ they are banal.
 Before opening or updating a pull request, follow the
 [finish-change](.claude/skills/finish-change/SKILL.md) checklist.
 
+When asked to review the code (the whole codebase or one area), follow the
+[review-codebase](.claude/skills/review-codebase/SKILL.md) skill.
+
 Quick reference:
 
 ```sh
