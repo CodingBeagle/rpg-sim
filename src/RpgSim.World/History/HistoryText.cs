@@ -7,8 +7,8 @@ using RpgSim.World.Sites;
 namespace RpgSim.World.History;
 
 /// <summary>
-/// Turns events into plain English sentences, for the text export, the
-/// snapshot tests and the legends viewer.
+/// Turns events into plain English sentences, for the snapshot tests and
+/// the legends viewer (and a text export, once there is one).
 /// </summary>
 public static class HistoryText
 {

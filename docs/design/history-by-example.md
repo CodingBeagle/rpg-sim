@@ -1,0 +1,445 @@
+# History generation by example
+
+How the history simulation works today, told through things that happen to
+settlements and figures. Each example says what happens, then shows how it
+comes out of the code, with the real class and method names. The design and
+its reasons are in [History simulation](history-simulation.md); this page
+only describes what the code does now. Parts that are planned but not built
+are listed at the end, under [Not built yet](#not-built-yet).
+
+Where an example quotes a name, a date or a score, it comes from seed 1, as
+recorded in the ten-year snapshot
+(`tests/RpgSim.Simulation.Tests/History/Snapshots/seed-1-ten-years.txt`).
+Where nothing in those ten years shows a rule at work, the example says
+"say figure A" and is made up, but the rules it follows are the real ones.
+
+## The shape of a run
+
+`HistorySimulation.Run` generates the world, founds the first settlements,
+then calls `AdvanceMonth` once per month for 200 years (2,400 months). Each
+month runs four phases in a fixed order, then moves the calendar on.
+
+```mermaid
+flowchart TD
+    Run["HistorySimulation.Run(seed, settings, kinds)"] --> Begin["HistorySimulation.Begin"]
+    Begin --> Gen["RegionMapGenerator.Generate: ElevationStage, ClimateStage, BiomeClassifier"]
+    Gen --> First["FoundFirstSettlements: 4 per people, via SettlementPlacement.InitialSites and SettlementFounding.Found"]
+    First --> Loop{"More months?"}
+    Loop -- yes --> S["1. SettlementPhase.Run: food, population, wealth, abandoning, settlers"]
+    S --> F["2. FigurePhase.Run: old age, leaving abandoned homes, leaders, notables, yearly friends, couples and children"]
+    F --> D["3. DecisionPhase.Run: every adult figure decides and acts for the month"]
+    D --> K["4. KnowledgePhase.Run: witnesses learn the month's events, then news is shared"]
+    K --> Next["World.Date = World.Date.Next()"]
+    Next --> Loop
+    Loop -- no --> Done["WorldState: map, settlements, figures, event log, decision logs, knowledge"]
+```
+
+Some rules hold everywhere:
+
+- **Order is fixed.** Phases run in the order above; inside a phase,
+  settlements and figures are taken in id order.
+- **Dice are per thing and month.** Each phase gets its own random stream
+  (`SeededRandom.Fork("settlements")` and so on), and each settlement or
+  figure forks its own dice from that, by its id and the month
+  (`StableHash.Combine`). Adding a settlement does not change another's luck.
+- **Changes are written as events.** Anything others should be able to read
+  about later goes into the `EventLog` as a typed `HistoryEvent` with its
+  causes. A figure's own choices go into its `DecisionLog` instead.
+
+What the simulation reads and writes, all in `RpgSim.World`:
+
+```mermaid
+classDiagram
+    class WorldState {
+        RegionMap Map
+        GameDate Date
+        EventLog Events
+        Settlements
+        Figures
+    }
+    class Settlement {
+        People, Position
+        Population, Food, Wealth
+        TradePartners
+        Residents, LeaderId
+        Knowledge: KnowledgeStore, 40 facts
+    }
+    class Figure {
+        Kind, Sex, Personality
+        Born, LifespanMonths
+        Home, Position, Wealth
+        Relationships
+        Journey
+        Knowledge: KnowledgeStore, 15 facts
+        Decisions: DecisionLog
+    }
+    class EventLog {
+        HistoryEvent records, append only
+    }
+    class KnowledgeStore {
+        EventFact and PlaceFact
+        pinned facts
+    }
+    class DecisionLog {
+        DecisionLogEntry spans
+    }
+    WorldState --> Settlement
+    WorldState --> Figure
+    WorldState --> EventLog
+    Settlement --> KnowledgeStore
+    Figure --> KnowledgeStore
+    Figure --> DecisionLog
+    Figure --> Journey
+```
+
+## Example 1: a world begins
+
+**What happens.** In seed 1, year 1, month 1, 157 humans found Wolfby at
+(18, 44). The same month Edric of Wolfby, a 24-year-old man, rises to
+prominence and becomes Wolfby's first leader. Three more human towns and
+four orc towns are founded the same way.
+
+**How it comes out of the code.** `Begin` builds the map, then for each
+people (kinds whose category is `people`, in id order) picks the most fertile
+regions of its habitats, at least 10 steps from any other settlement, and
+founds a settlement of 80 to 160 people on each. Founding opens the
+leadership but does not fill it: the figure phase does that in the first
+month, and finds nobody to inherit, so someone rises from the people.
+
+```mermaid
+sequenceDiagram
+    participant HS as HistorySimulation
+    participant SP as SettlementPlacement
+    participant SF as SettlementFounding
+    participant W as WorldState
+    participant FP as FigurePhase
+    participant FC as FigureCreation
+    participant KP as KnowledgePhase
+
+    HS->>SP: InitialSites(world, human, 4, dice)
+    SP-->>HS: fertile habitat regions, 10+ steps apart
+    HS->>SF: Found(world, human, (18,44), 157 settlers, origin none)
+    SF->>W: AddSettlement(Wolfby), food for 6 months
+    SF->>W: Events.Add(SettlementFounded)
+    SF->>W: settlement.OpenLeadership(founding event)
+    SF->>W: OpenTrade: same-people neighbours within 6 steps
+    Note over HS: month 1 starts, SettlementPhase runs first
+    HS->>FP: Run(world, dice)
+    FP->>FP: FillLeadership(Wolfby): no former leader
+    FP->>FC: Emerge(world, Wolfby, causes, dice)
+    FC->>W: new Figure: sex, name, lifespan, RollPersonality
+    FC->>W: Beliefs.PinHome, Wolfby.AddResident
+    FC->>W: Events.Add(FigureEmerged)
+    FP->>W: Wolfby.SetLeader(Edric), Events.Add(BecameLeader)
+    HS->>KP: Run(world, first new event)
+    KP->>W: Wolfby learns its own events first-hand
+```
+
+Two consequences worth knowing:
+
+- **The first settlements do not trade with each other.** They start at least
+  `SettlementPlacement.InitialSpacing` (10) steps apart, and trade only opens
+  within `SettlementFounding.TradeRange` (6). Trade links appear when settlers
+  found new settlements between them.
+- **Leaders never travel** (`Trips.MayTravel`), so the first leaders' decision
+  logs are one long "Stayed home" span with no alternatives:
+  *"Stayed home in Wolfby (until year 10, month 12). Chosen (0.91): protect
+  home (loyalty 71), survive (always)."*
+
+## Example 2: a settlement grows and sends out settlers
+
+**What happens.** Skar-Zar, an orc town, grows for nine years. In year 9,
+month 12, 41 of its people leave and found Mor-Gul at (11, 24). Skar-Zar and
+Mor-Gul begin to trade, and Grukh of Mor-Gul rises to lead the new town.
+
+**How it comes out of the code.** Every month, `SettlementPhase.Run` takes
+each settlement that is not abandoned through the same steps, with dice
+forked from its id and the month.
+
+```mermaid
+flowchart TD
+    Start["SettlementPhase.Run: each settlement, id order"] --> Feed["Feed: harvest = population x RegionFood.HarvestPerPerson(biome, population); eat 1 per person"]
+    Feed --> Short{"Food below zero?"}
+    Short -- yes --> Starve["30% of the unfed die; if 2% or more of the people die, log FamineStruck once"]
+    Short -- no --> Store["Store food, at most 12 months' worth"]
+    Starve --> Pop
+    Store --> Pop["ChangePopulation: 0.15% die each month; births of 0.4% only if the harvest covers everyone and 2 months of food are stored"]
+    Pop --> Earn["EarnWealth: crafts 0.01 per person, plus 0.005 per person of the smaller side for each trade partner, minus 1% upkeep"]
+    Earn --> Empty{"Fewer than 10 people?"}
+    Empty -- yes --> Abandon["Log SettlementAbandoned; settlement.Abandon"]
+    Empty -- no --> Crowded{"90% of the stable population, 2 months of food, and a 1% roll?"}
+    Crowded -- no --> End["next settlement"]
+    Crowded -- yes --> Dest["SettlementPlacement.SettlerDestination: best free habitat region within 8 steps, 3+ from others"]
+    Dest --> Found["25% of the people leave with 6 months of food each; SettlementFounding.Found"]
+    Found --> Trade["OpenTrade: up to 3 nearest same-people settlements within 6 steps that have fewer than 5 partners; log TradeBegan"]
+```
+
+A settlement levels off where its harvest just feeds it
+(`RegionFood.StablePopulation`): each extra worker adds a little less food,
+so growth slows and stops instead of tipping into famine. Wealth levels off
+too, at about 100 months of income, because upkeep is a share of wealth.
+
+The new settlement is added to the list but is not run until next month (the
+phase loops over a copy). The figure phase runs after the settlement phase in
+the same month, so Mor-Gul gets its first leader, Grukh, straight away,
+exactly as Wolfby did. Its founding and the trade link are then news (see
+Example 5).
+
+## Example 3: a figure is born, grows up, pairs up and dies
+
+**What happens.** Thoksha leads Skar-Zar. In year 7 she and Nargul of
+Skar-Zar become close friends; in year 8 they become partners, and the same
+month their daughter Rokza of Skar-Zar is born. Rokza takes after her
+parents. At 12, an orc's adult age, she starts making her own decisions.
+Say that decades later Thoksha dies of old age: her eldest adult child,
+Rokza, inherits the leadership.
+
+**How it comes out of the code.** `FigurePhase.Run` handles life and death.
+Death and succession are checked every month; friendships, couples and
+children are rolled once a year, in month 1.
+
+```mermaid
+flowchart TD
+    Run["FigurePhase.Run"] --> Die["DieOfOldAge: age reached LifespanMonths? log FigureDied, settlement.RemoveResident (a dead leader leaves the seat open)"]
+    Die --> Leave["LeaveAbandonedHomes: residents of an abandoned settlement move to its first standing trade partner, or become homeless; log FigureMoved"]
+    Leave --> Each["Each standing settlement, id order"]
+    Each --> Lead["FillLeadership if the seat is open"]
+    Lead --> Succ{"Successor"}
+    Succ --> C1["1. former leader's eldest adult child living here"]
+    Succ --> C2["2. else their partner living here"]
+    Succ --> C3["3. else the adult with the highest ambition + loyalty"]
+    Succ --> C4["4. else FigureCreation.Emerge: someone rises from the people"]
+    C1 --> BL["log BecameLeader, citing what opened the seat"]
+    C2 --> BL
+    C3 --> BL
+    C4 --> BL
+    BL --> Notable["MaybeRaiseNotable: fewer than 2 adults besides the leader? 2% a month, Emerge"]
+    Notable --> NY{"Month 1?"}
+    NY -- yes --> Friends["MakeFriends: each pair of adults, not family, at most 3 friends; 8% a year x average sociability"]
+    Friends --> Couples["FormCouples: unpartnered man and woman, not family; 3% + 12% x average sociability a year"]
+    Couples --> Kids["HaveChildren: each mother with a partner at home, both under 80% of the kind's shortest lifespan, under 4 children together, settlement under 8 figures; 25% a year"]
+    Kids --> Birth["FigureCreation.Birth: InheritPersonality = parents' average +/- 15, kept in the kind's range; link Parent and Child; log FigureBorn"]
+    NY -- no --> End["next settlement"]
+    Birth --> End
+```
+
+Every new figure, born or emerged, goes through `FigureCreation.Create`: a
+50/50 sex roll, a given name unique among figures born in that settlement
+(`NameGenerator`), a lifespan rolled in the kind's range, a pinned place fact
+about its home (`Beliefs.PinHome`), and a place in the settlement's
+`Residents`. A figure who emerges is rolled as an adult, from the kind's
+adult age to 60% of its shortest lifespan, with traits rolled evenly in the
+kind's ranges (`RollPersonality`).
+
+Children do nothing until they are adults (`Figure.IsAdult`, from the kind's
+`adultAgeYears`). From then on the decision phase picks them up every month
+(Example 4). When a figure dies, `KnowledgePhase.Witness` clears what it
+knew: a figure's knowledge dies with it.
+
+## Example 4: a figure goes exploring and comes home
+
+**What happens.** Thokok of Bul-Dum, an orc with ambition 85, courage 52,
+greed 43 and loyalty 34, rises to prominence in year 3. His decision log
+reads (shortened):
+
+| When | Decision | Score | Next best |
+| --- | --- | --- | --- |
+| Year 3, months 6 to 7 | Stayed home in Bul-Dum | 0.53 | exploring 0.50 |
+| Year 3, month 8 | Set out to explore toward (52, 15); went through (50, 19), (51, 18) | 0.53 | staying home 0.51 |
+| Year 3, month 9 | Kept exploring; went through (52, 17), (52, 16) | 0.65 | heading home 0.51 |
+| Year 3, month 10 | Kept exploring; went through (52, 15); arrived | 0.69 | heading home 0.50 |
+| Year 3, month 11 | Turned for home to Bul-Dum | 0.51 | |
+| Year 4, month 1 | Travelled on toward home; arrived | 0.66 | |
+| Year 4, month 2 to year 5, month 1 | Stayed home in Bul-Dum | 0.52 | exploring 0.05 |
+
+The world's event log gets one line for the whole trip: *"Thokok of Bul-Dum
+came home to Bul-Dum. (decided in figure 14 decision 4, figure 14 decision
+6)"*.
+
+**How it comes out of the code.** Every month, `DecisionPhase.Decide` runs
+for every living adult figure, in id order:
+
+```mermaid
+sequenceDiagram
+    participant DP as DecisionPhase
+    participant GW as GoalWeights
+    participant A as FigureAction subclasses
+    participant TA as TravelAction
+    participant Log as DecisionLog
+    participant B as Beliefs
+
+    DP->>DP: DropTripIfPointless (heard the destination was abandoned, or home changed)
+    DP->>GW: For(figure): weight per goal from personality
+    loop each action id the kind lists in its JSON
+        DP->>A: Options(context)
+        A-->>DP: ActionOptions with GoalContributions and ScoreFactors
+    end
+    DP->>DP: +0.15 commitment if an option carries on the current Journey
+    DP->>DP: + random nudge up to 0.05, pick the highest
+    DP->>A: ToDecision(context, chosen, score, 2 best alternatives, reasons)
+    Note over TA: a TravelAction picks the goal (ChooseGoal), the route (TravelMap.Route), this month's path and the Sightings
+    DP->>Log: Record(decision): extend the last span if same choice for same reasons
+    Log-->>DP: DecisionRef
+    DP->>A: Perform(context, decision, ref)
+    Note over TA: SetOut: new Journey, Advance along the route, move the figure
+    TA->>B: Sees(each settlement within 1 region of the path)
+    Note over TA: on arrival: EndJourney, Arrive, Gossip.Swap with the settlement there
+```
+
+The scores in the table can be worked out by hand. A goal's weight comes
+from `GoalWeights`: survive is always 0.3, gain wealth is greed ÷ 100, gain
+glory is (ambition + courage) ÷ 200, protect home is loyalty ÷ 100, and take
+revenge is 0 until grudges exist. An option's score is the sum of weight ×
+how much it serves each goal, times every holding-back factor, plus the
+commitment bonus.
+
+| Option | Sum | Factors | Score before the nudge |
+| --- | --- | --- | --- |
+| Stay home (`StayHomeAction`) | protect home 0.34 × 1 + survive 0.3 × 0.5 = 0.49 | none | 0.49 |
+| Explore (`ExploreAction`) | glory 0.685 × 0.6 + wealth 0.43 × 0.2 = 0.50 | none (no partner or children yet) | 0.50 |
+| Keep exploring | 0.50 | none | 0.50 + 0.15 = 0.65 |
+| Go home (`GoHomeAction`) | same as staying home | none | 0.49 |
+| Explore, a month after coming home | 0.50 | back home only 1 month: × 1/12 | 0.04 |
+
+The nudge (0 to 0.05) decides close calls, which is why Thokok stayed home
+for two months before setting out. Once he arrived at his goal,
+`ExploreAction.Arrive` did nothing and the journey ended. With no trip to
+carry on and away from home, going home was his only option: visiting and
+moving are open only from home or while still outbound, which is why those
+months show no alternatives. Arriving home sets
+`Figure.CameHome`, which holds him back for 12 months, and
+`GoHomeAction.Arrive` logs `FigureReturned`, citing the decision that began
+the way home and the one that finished it.
+
+The rest of the explore rules: it is only open from home (or to carry on),
+not to leaders or the old (`Trips.MayTravel`), and its goal is a random land
+region one and a half to three months away (`ExploreAction.ChooseGoal`,
+using `TravelMap.LandWithin`). Orcs and humans walk 2 regions a month and
+keep to land; dragons would fly 8 and go straight. A partner at home and
+young children at home each halve the score of setting out
+(`Trips.SettingOutFactors`).
+
+Months of staying home merge into one log entry because
+`FigureDecision.IsSameChoiceAs` matches on the decision type, target,
+reasons and causes, not on the score. Months on the road never merge
+(`TravelDecision.IsSameChoiceAs` is always false), since the figure is
+somewhere new each month.
+
+## Example 5: news of a new town travels
+
+**What happens.** When Mor-Gul is founded (Example 2), Skar-Zar and Mor-Gul
+both know of it at once, and each knows where the other is. In the same
+month Skar-Zar tells Mor-Gul its two most interesting pieces of news that
+Mor-Gul does not have yet. From then on the founding is news that can travel
+one trade link further each month. Grukh, who rose to lead Mor-Gul, knows of
+his own rise first-hand.
+
+**How it comes out of the code.** The knowledge phase runs last, after every
+event of the month is in the log.
+
+```mermaid
+flowchart TD
+    Run["KnowledgePhase.Run(world, first event of this month)"] --> W["Witness: each new event, in log order"]
+    W --> Sal["Salience.Of(event): abandoned 90, famine 60, new leader 50, founding 40, trade 20 ... birth 5, friendship 3; returning home 0"]
+    Sal --> Who{"Which settlements witness it?"}
+    Who -- "SettlementAbandoned" --> P["the abandoned settlement's trade partners"]
+    Who -- "any other event" --> Sites["the settlements in event.Sites"]
+    P --> Learn["each standing witness: Learn(EventFact, first-hand, 0 hops) if salience above 0; a PlaceFact about every other site in the event, pinned if it is a trade partner"]
+    Sites --> Learn
+    Learn --> Figs["each living figure in event.Figures learns it first-hand too, and the places in it"]
+    Figs --> Clear["abandoned settlement or dead figure: Knowledge.Clear()"]
+    Clear --> Share["Share: gather every telling first"]
+    Share --> T1["each standing settlement to each standing trade partner: Gossip.Tellings, 2 facts it would learn from"]
+    Share --> T2["each adult figure at home and its settlement: 1 fact each way"]
+    T1 --> Hear["then every listener Learns what it was told: Fact.RetoldBy, one more hop"]
+    T2 --> Hear
+```
+
+What a holder remembers is a `KnowledgeStore`: settlements hold 40 facts and
+figures 15, not counting pinned ones (a settlement's trade partners, a
+figure's home, and a traveller's destination until the trip ends). When a
+store is full, it forgets the least interesting fact, and among equals the
+oldest news (`IsDuller`). A place fact (salience 55) only replaces an older
+one about the same place if it is fresher (`WouldLearnFrom`). Because all
+tellings are gathered before any is heard, news moves one trade link a
+month. Nothing in this phase is random.
+
+Travellers spread news too, outside this phase: on arrival
+(`TravelAction.SwapNews`) a figure and the settlement it reaches swap 2
+facts each way, and everything a traveller passes within one region of its
+way, it sees for itself (`Beliefs.Sees`), including that a place lies
+abandoned.
+
+## Example 6: figure A hears of a richer town, visits and moves there
+
+This example is made up; the rules are the real ones.
+
+**What happens.** Say figure A is an unpartnered, greedy human in a small
+village. A trader arrives from a big, rich town, B, and tells the village
+about it. At home, A knows what the village knows, so A now knows of B. A
+decides to visit B to trade, earns 1% of B's wealth (and the village earns
+as much), swaps news in B, and heads home. Some months later, with low
+loyalty, A sets out again, this time to live in B, and moves there.
+
+**How it comes out of the code.** Figures decide on beliefs, not the truth.
+`Beliefs.KnownPlaces` combines the figure's own place facts with its home
+settlement's while it is at home, keeps the freshest fact about each place,
+and leaves out places it has heard were abandoned.
+
+```mermaid
+flowchart TD
+    News["Trader arrives: TravelAction.SwapNews, the village learns a PlaceFact about B"] --> Known["From then on: Beliefs.KnownPlaces(A) includes B, via the village's store"]
+    Known --> Kin["Trips.ReachableKin: own people, not home, reachable by TravelMap.CanReach"]
+    Kin --> V["VisitAction.Options: wealth x 1.0, x Trips.Distance = 1 / (1 + months / 6), x setting-out factors"]
+    Kin --> M["MoveHomeAction.Options (no partner): richer per head serves wealth, bigger serves glory, by how much better than home, x (1 - loyalty / 100), x distance"]
+    V --> Pick["DecisionPhase picks visiting B"]
+    Pick --> Pin["Perform: TakeKnowledgeOf(B) pins it in A's own store for the trip"]
+    Pin --> Road["Each month: TravelledToTrade decision, move 2 regions, see settlements near the way"]
+    Road --> Arr["VisitAction.Arrive: A.Wealth and home Wealth += 1% of B's wealth; log FigureTraded citing the decisions; swap 2 facts with B"]
+    Arr --> Home["Next months: GoHomeAction, FigureReturned"]
+    Home --> M
+    M --> Move["MoveHomeAction.Arrive: log FigureMoved; RemoveResident from the village; Home = B; Beliefs.PinHome(B, unpin the village)"]
+```
+
+What can go wrong for A, all from the same rules:
+
+- **B is abandoned while A is on the road.** If A hears of it (the
+  abandonment is in A's own store, or its settlement's while at home),
+  `DecisionPhase.DropTripIfPointless` ends the trip and A rethinks. If A has
+  not heard, A walks on, finds B empty (`Arrive` does nothing), sees the
+  ruins first-hand, and heads home.
+- **A's own village is abandoned.** `FigurePhase.LeaveAbandonedHomes` moves
+  its figures to its first standing trade partner. If A is at home, A goes
+  at once; if A is away, A only has a new home to return to, and a way home
+  to the old one is dropped.
+- **A has no home at all** (the village had no standing trade partner).
+  `MoveHomeAction` is then A's only option, and any known settlement of its
+  people serves it.
+
+## Not built yet
+
+The design describes more than the code does. As of build step 8, none of
+these exist in the code:
+
+- **Dragons in the world.** `dragon.json` defines the kind, but only peoples
+  found settlements and only settlements produce figures, so no dragon is
+  ever created. Monster spawning, lairs and hoards are step 9.
+- **Raids, combat and ruins.** No fights, no wounds or health, no ruins as
+  sites, no survivors fleeing to other towns (step 9).
+- **Grudges and revenge.** Relationships are family and friendship only;
+  `GoalWeights` gives take revenge a weight of 0. Revenge hunts, glory hunts
+  and promoting survivors of notable events are step 10.
+- **Meetings on the road.** Figures are not tracked per region, never meet
+  each other, and do not swap news with each other; they only swap news with
+  settlements.
+- **Decisions that cite facts or events.** `FigureDecision.Causes` exists but
+  nothing fills it yet, and decisions do not record the facts they relied on.
+- **Distorted rumours.** Facts are always true; hops are counted for later.
+- **Wild food, foraging and fleeing.** Food comes only from a settlement's
+  biome yield (`RegionFood`); regions hold no food of their own.
+- **A text export and a map with sites.** The legends viewer is in the app
+  (built early, for step 11), but the world map draws only biomes, and there
+  is no export command (`HistoryText.DescribeAll` is used by the snapshot
+  test).
+- **Performance work** (step 12): no per-region lists, no measured budget in
+  the tests.

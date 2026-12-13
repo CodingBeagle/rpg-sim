@@ -2,28 +2,41 @@
 
 History is a loop that runs once per in-game month for 200 years. Each month, settlements grow or starve, every named figure decides what to do from its personality, goals and what it believes, and every meaningful change is written to an event log together with what caused it. Nothing is scripted: the dragon-and-orc story happens only if these rules make it happen, and the log can show why it did.
 
+**Status.** This is the design, and it is built step by step (see [the build steps](#how-this-maps-onto-the-build-steps)). Steps 1 to 8 are built. Each section says what the code does today and marks what is still planned; anything marked *planned* does not exist in the code yet. For how the built parts work, traced through the code with diagrams, see [History generation by example](history-by-example.md).
+
 ## Data model
 
 The world state is plain data in `RpgSim.World`; the rules that change it live in `RpgSim.Simulation`. Everything with identity has a numeric id handed out in order, so ids are the same in every run of a seed.
 
-| Thing | What it holds | Notes |
+| Thing | What it holds | Status |
 | --- | --- | --- |
-| Calendar | Current year and month | One tick = one month; 200 years = 2,400 ticks |
-| Region | Elevation, climate, biome; wild food that regrows each month | Built by world generation (done) |
-| Site | A place: settlement, lair or ruin, with its region and founding event | Sites are what figures travel to and know about |
-| Settlement (a site) | People kind, population, food stock, wealth, leader, trade partners | Ordinary people are numbers here, not individuals |
-| Lair (a site) | Owner monster, hoard (wealth) | A dragon's home and treasure |
-| Ruin (a site) | What it was, who destroyed it, when, any wealth left | Becomes a dungeon to explore later |
-| Figure | Name, kind, birth and death, region, home site, six trait values, health, carried wealth, relationships, current intent, own knowledge | Leaders, adventurers, monsters, promoted survivors |
-| Relationship | Another figure, a type (parent, child, partner, close friend) and feelings such as a grudge, with the event that caused it | Grudges are what turn harm into revenge |
-| Fact | One thing an entity believes: about a site, figure or event, with possibly wrong numbers, a source, a hop count and when it was learned | The unit of knowledge and rumor |
-| Event | Month, type, place, participants with roles (attacker, victim, witness), numbers, and causes | The permanent, true record of history |
+| Calendar | Current year and month (`GameDate`) | Built. One tick = one month; 200 years = 2,400 ticks |
+| Region | Elevation, temperature, rainfall, biome | Built by world generation. Wild food that regrows each month is planned; today a settlement's food comes from its biome's yield (`RegionFood`) |
+| Site | A place figures travel to and know about, with its region | Settlements only (`SiteId`). Lairs and ruins are planned |
+| Settlement (a site) | People kind, population, food stock, wealth, leader, residents, trade partners, knowledge | Built. Ordinary people are numbers here, not individuals |
+| Lair (a site) | Owner monster, hoard (wealth) | Planned (step 9) |
+| Ruin (a site) | What it was, who destroyed it, when, any wealth left | Planned (step 9). Today an emptied settlement is only marked abandoned |
+| Figure | Name, sex, kind, birth and death, lifespan, region, home, six trait values, carried wealth, relationships, current trip (`Journey`), own knowledge, decision log | Built for leaders, notables and their children. Health, monsters, adventurers and promoted survivors are planned |
+| Relationship | Another figure and a type: parent, child, partner or close friend | Built. Feelings such as a grudge, with the event that caused it, are planned (step 10) |
+| Fact | One thing a holder knows: an event (pointing at the true event) or a place (location, population and wealth as last seen), with its source, hop count and when it was learned | Built for events and settlements. Facts about figures are planned |
+| Event | Month, a typed record with its own details (the settlements and figures involved), the earlier events that caused it, and the decisions that led to it | Built. Roles such as attacker, victim and witness come with combat |
 
 Settlements, not individual villagers, hold most knowledge: each settlement keeps a pool of facts that "everyone there" talks about. Figures keep their own facts as well.
+
+Ids are handed out in order: a settlement's or figure's id is its index in the world's list, and an event's id is its place in the log.
 
 ## The monthly tick
 
 Every month runs the same phases in the same order. Inside each phase, things are processed in id order. The fixed order is what makes a seed reproduce exactly, and it gives a clear answer to questions like "does the raid happen before the village hears the warning?"
+
+**As built**, `HistorySimulation.AdvanceMonth` runs four phases, then advances the calendar:
+
+1. **Settlements** (`SettlementPhase`): food, growth or starvation, wealth from crafts and trade, abandoning, and settlers founding new settlements.
+2. **Figures** (`FigurePhase`): death of old age, leaving abandoned homes, filling empty leaderships, new notables, and once a year friendships, couples and children.
+3. **Decisions** (`DecisionPhase`): every living adult figure decides and carries out one month of its choice, which covers what the plan below calls "decide" and "act". Travellers swap news when they arrive.
+4. **Knowledge** (`KnowledgePhase`): witnesses learn the month's events, then news moves along trade links and between figures and their homes.
+
+**The full plan** adds nature, monster spawning and bookkeeping, and splits figures' life, decisions and actions:
 
 1. **Advance the calendar.**
 2. **Nature.** Wild food regrows in every region according to its biome.
@@ -35,13 +48,13 @@ Every month runs the same phases in the same order. Inside each phase, things ar
 8. **Knowledge.** Witnesses record what they saw. Settlements swap news with their trade partners, and figures exchange news with the settlement they are in (see Knowledge and rumors).
 9. **Bookkeeping.** Forgotten facts are dropped, and dead figures are moved out of the active lists.
 
-A phase only reads the world as it stands and writes changes through clearly named operations that also log events. No phase reaches into another phase's internals.
+Steps 2 (wild food), 4 (monster spawning) and wounds in step 5 are planned. A phase only reads the world as it stands and writes changes through clearly named operations that also log events. No phase reaches into another phase's internals.
 
 ## Decisions
 
 Figures decide with utility AI: list the actions open to them, give each a score, and pick the best, with a small random nudge so two similar figures don't act identically.
 
-**Actions in the prototype:** rest at home, forage, explore (travel to unknown regions and discover what is there), go home, trade or visit a known settlement, raid a known settlement, hunt a known monster, defend home against a known threat, take revenge on a known grudge target, flee from danger, and, for monsters, guard the hoard.
+**Actions in the prototype:** rest at home, forage, explore (travel to unknown regions and discover what is there), go home, trade or visit a known settlement, raid a known settlement, hunt a known monster, defend home against a known threat, take revenge on a known grudge target, flee from danger, and, for monsters, guard the hoard. Built so far: rest, explore, go home, visit to trade, and move home (see Trips below). The rest are planned.
 
 **An action is only on the list if the figure knows its target.** A dragon can only consider raiding Goldmere once it has a fact saying Goldmere exists. This single rule is what makes knowledge, and therefore rumors, matter.
 
@@ -51,13 +64,15 @@ Figures decide with utility AI: list the actions open to them, give each a score
 - *How much the action serves the goal*, using what the figure believes. A raid on a village believed to hold 4,000 gold serves gain wealth a lot.
 - *Whether it is worth the risk and the distance.* Each action has a believed chance of success, judged from the figure's own strength against the target's believed strength. Courage sets how much risk is acceptable. Distance lowers the score.
 
+As built, the score is the sum over goals of *weight × how much the option serves the goal*, multiplied by factors that hold it back (distance, family at home, just back from a trip, loyalty when moving), plus a commitment bonus for carrying on the current trip, plus a random nudge of up to 0.05. The weights come from personality alone (`GoalWeights`): survive 0.3, gain wealth from greed, gain glory from ambition and courage together, protect home from loyalty, and take revenge 0 until grudges exist. Situation (hunger, wounds, grudges) and risk are planned.
+
 **Every month, every adult decides, and every decision is kept (decided 2026-12-12).** Each living adult figure makes one decision per month, which covers that month's movement. Decisions live in the figure's own **decision log**, separate from the world event log: a trip is not one summary line but the decision made each month along the way. When a figure makes the same choice for the same reasons as the month before, the log extends the last entry's span instead of adding a new one ("Stayed home, year 12 month 3 to year 15 month 8"), so long quiet stretches stay one entry. A decision can list the events that caused it (the killing behind a grudge), and events can cite the decision that led to them, so causal chains run through decisions.
 
 **Actions are extendable.** Each action is its own class with one shape: which options it offers a figure this month (its targets), a score per option built from goal contributions with readable reasons, and what one month of it does. Each kind lists in its JSON the actions its members may take. Adding an action means one new class and adding its id to the kinds that may use it. Decisions are typed records, one type per action, each with its own sentence in the legends.
 
-**Commitment.** Once a figure picks an action, it keeps at it until the action is done or something forces a rethink: being wounded, the target vanishing, a threat appearing nearby, or a yearly reconsideration. Without this, figures would dither from month to month.
+**Commitment.** Without it, figures would dither from month to month. As built, a figure still decides every month, but the option that carries on its current trip earns a bonus (+0.15), so it keeps going unless something else has become clearly better. A trip whose destination the figure has heard was abandoned is dropped before it decides. Forced rethinks for wounds or threats nearby are planned.
 
-**Trips, as built in step 7.** A figure is always in some region, and travels its kind's `regionsPerMonth` along a route: walkers keep to land, fliers go straight. It knows of its home, its home's trade partners, and every settlement it has seen within one region of its way. The actions are:
+**Trips, as built in step 7.** A figure is always in some region, and travels its kind's `regionsPerMonth` along a route: walkers keep to land, fliers go straight. Which settlements it can choose between is decided by what it believes (step 8, below): its own facts, and its settlement's while it is at home. The actions are:
 
 - *Stay home* (`rest`): only at home. Serves protecting home fully and surviving by half.
 - *Explore*: from home, toward a random land region one and a half to three months away. Serves glory (0.6) and wealth (0.2).
@@ -65,9 +80,9 @@ Figures decide with utility AI: list the actions open to them, give each a score
 - *Move home*: only figures without a partner. A richer settlement (wealth per head) serves wealth, a bigger one serves glory, by how much better it is than home; loyalty holds it back. A figure with no home may settle anywhere it knows.
 - *Go home*: open whenever the figure is away. Scores like staying home.
 
-What holds a figure back from setting out from home: a partner (×0.5), young children (×0.5), and having just come back (from ×0 to full over twelve months). Distance divides a destination's score by 1 + months away ÷ 6. Leaders and figures past three quarters of their kind's shortest lifespan never set out, but can come home. A trip is one goal and the way back: while outbound, a figure may switch to a settlement it has just seen; once it arrives, it heads home. Carrying on the current trip earns +0.15. A trip to a settlement that has been abandoned, or home to a home the figure no longer has, is given up. Figures at home when their settlement is abandoned move with the others at once; those away just have a new home to return to. These numbers are first guesses, to be tuned.
+What holds a figure back from setting out from home: a partner (×0.5), young children (×0.5), and having just come back (from ×0 to full over twelve months). Distance divides a destination's score by 1 + months away ÷ 6. Leaders and figures past three quarters of their kind's shortest lifespan never set out, but can come home. A trip is one goal and the way back: while outbound, a figure may switch to visiting or settling in any settlement it knows of, such as one it has just seen; once it arrives (and has not moved there), heading home is its only option. Carrying on the current trip earns +0.15. A trip to a settlement the figure has heard was abandoned, or home to a home the figure no longer has, is given up. Figures at home when their settlement is abandoned move with the others at once; those away just have a new home to return to. These numbers are first guesses, to be tuned.
 
-**Every decision is explainable.** The chosen action and the next best two are stored with their scores, the goals and traits that drove it, and (from step 8) the facts they relied on, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The viewer will show this text.
+**Every decision is explainable.** The chosen action and the next best two are stored with their scores and the reasons that drove it: the top two goals with the traits behind them, the commitment bonus, and the two strongest holding-back factors. Recording the facts a decision relied on, and the events behind it (`FigureDecision.Causes`, which exists but nothing fills yet), is planned. A future decision could read, for example: *Grukh chose hunt Vyrnax (0.82) over raid Hollowford (0.41). Glory weight 0.9 from ambition 88; believed win chance 30% against a dragon of strength 600; courage 91 accepts that risk.* The legends viewer shows each decision with its reasons on the figure's page.
 
 Utility AI suits this game better than the alternatives. Behaviour trees are close to scripting. GOAP planners are good at long plans but heavier to build and harder to read. If we later need multi-step plans (gather a warband, then attack), a small planner can sit under a single utility action.
 
@@ -75,13 +90,13 @@ Utility AI suits this game better than the alternatives. Behaviour trees are clo
 
 Nobody knows everything. Every fact an entity holds came from somewhere.
 
-**How facts are gained**
+**How facts are gained** (as built; the details are under "As built in step 8" below)
 
-- *Birth:* a figure knows its home settlement and the regions next to it. A settlement knows its neighbours.
-- *Seeing:* travelling through a region reveals the sites in it. Taking part in or witnessing an event creates an accurate fact about it.
-- *Being told:* each month, settlements share a few facts with each trade partner. A figure in a settlement picks up some of that settlement's facts and leaves some of its own. Two figures in the same place swap facts.
+- *Birth:* a figure knows its home settlement (pinned). A settlement knows its trade partners (pinned) from the events that tie them, such as its founding and the start of trade.
+- *Seeing:* travelling past a settlement, within one region of the way, reveals it as it is now. Taking part in an event, or being a settlement where it happened, creates an accurate fact about it.
+- *Being told:* each month, settlements share a few facts with each trade partner. A figure at home swaps a fact with its settlement, and a traveller swaps two with the settlement it arrives in. Figures swapping facts with each other is planned, for when figures can meet.
 
-**What a fact looks like:** *"Goldmere was destroyed by a dragon called Vyrnax in year 112; it took about 4,000 gold; the dragon lairs in the Ashpeak mountains (region 43,15)."* It points to the true event in the log, and it carries its own copy of the details.
+**What a fact looks like:** a fact about an event points to the true event in the log, which holds the details, for example *"Goldmere was destroyed by a dragon called Vyrnax in year 112."* A fact about a place carries its own copy of the place's position, population and wealth as last seen, which grow stale as the news travels. Once distortion exists, event facts will carry their own, possibly wrong, copy of the details too.
 
 **Salience decides what travels.** Each fact has an interest score: a destroyed village or a slain dragon is high, a birth is low. Facts with higher salience are shared more often and remembered longer. Each settlement and figure keeps a limited number of facts and forgets the least interesting old ones first. That keeps memory bounded and lets only big stories survive for centuries.
 
@@ -93,13 +108,15 @@ Nobody knows everything. Every fact an entity holds came from somewhere.
 
 With distortion, myths would appear on their own: after 80 years and 15 hops, *"a dragon burned Goldmere and took 1,200 gold"* could become *"a beast the size of a mountain sleeps on ten thousand gold somewhere in the east"*.
 
-**As built in step 8 (first part).** Every settlement holds up to 40 facts, plus pinned place facts about its trade partners, which it never forgets. Facts rank by salience, then by how recent the news is, so old news that was forgotten cannot come back and push out newer news. After the month's other phases, the settlements where each new event happened learn it first-hand, along with place facts about the other settlements it involved. An abandonment is seen by the abandoned settlement's trade partners, where its survivors go, and the abandoned settlement forgets everything. Then each settlement passes its 2 most interesting facts that a trade partner would learn from to that partner. All tellings are chosen before any is heard, so news crosses one trade link a month. Nothing in this phase is random. 
+**As built in step 8 (first part).** Every settlement holds up to 40 facts, plus pinned place facts about its trade partners, which it never forgets. Facts rank by salience, then by how recent the news is, so old news that was forgotten cannot come back and push out newer news. After the month's other phases, the settlements where each new event happened learn it first-hand, along with place facts about the other settlements it involved. An abandonment is seen by the abandoned settlement's trade partners (its figures move to the first of them that still stands), and the abandoned settlement forgets everything. Then each settlement passes its 2 most interesting facts that a trade partner would learn from to that partner. All tellings are chosen before any is heard, so news crosses one trade link a month. Nothing in this phase is random. 
 
 **As built in step 8 (second part).** Each figure holds up to 15 facts. Its home is pinned, and so is a trip's destination until the trip ends. At home it also knows what its settlement knows. Decisions use only these beliefs: trading and moving consider only places the figure knows and doesn't believe abandoned, and a move weighs the believed population and wealth. A trip is given up once the figure hears its destination was abandoned. If it hasn't heard, it travels on, finds the place empty (no trade, no move), and heads home. Travellers see every settlement within one region of their way: they learn the place as it is now, and that it was abandoned if it was. Figures learn first-hand the events they take part in. Each month a figure at home and its settlement swap one fact each way, and a traveller and the settlement it arrives in swap two. A figure's knowledge dies with it. Knowing a place is worth 55, above news of a new leader, so that discovered places are remembered and passed on. Settlement and figure legends pages list what they know and how they learned it. Learning is not logged as history.
 
 **Rumors change behaviour.** Decisions use only what a figure knows. Until the story of Goldmere reaches an orc town, no orc there can hunt its dragon. Once distortion exists, believed numbers will also differ from the true ones, so an inflated dragon will scare off the timid and attract the brave.
 
 ## Conflict
+
+*Planned (step 9). None of this is built yet: there are no fights, wounds, raids or ruins in the code.*
 
 Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation.
 
@@ -119,7 +136,7 @@ Fights are resolved abstractly with strength and dice. There is no tactical simu
 
 The event log is the true history. Every event records **why it happened** as a list of earlier events, filled in by the code that creates it:
 
-- An action's events cite the decision that led to it, and that decision cites the facts and grudges it used.
+- An action's events cite the decision that led to it, and that decision cites the facts and grudges it used. As built, the events at the end of a trip (`FigureTraded`, `FigureMoved`, `FigureReturned`) cite the decision that began the trip and the one that finished it; decisions do not cite facts or events yet.
 - A fact remembers the event it describes, however distorted it has become.
 - So a chain of links runs back through the log: this hunt happened because of this decision, which relied on this rumor, which describes this destruction.
 
@@ -135,7 +152,7 @@ Nobody wrote this chain. Each link was recorded because each rule says what trig
 
 - **Timelines.** A figure's or site's life is every event it took part in, in order.
 - **Legends.** The viewer can follow causes back from any event and tell its story.
-- **The success test.** We can measure the longest causal chains in a seed automatically, and check that most seeds produce chains of 3 or more steps.
+- **The success test.** We can measure the longest causal chains in a seed automatically, and check that most seeds produce chains of 3 or more steps. This measurement is planned (step 12).
 
 Events are immutable and only ever appended. Later systems, such as the player's own deeds, simply add more events to the same log.
 
@@ -144,16 +161,16 @@ Events are immutable and only ever appended. Later systems, such as the player's
 **Determinism.** The same seed and version must give a bit-identical history. The rules:
 
 - One thread, phases in a fixed order, and entities processed in id order.
-- All randomness comes from `SeededRandom`. Each entity gets its own stream, forked from its id when it is created, so adding a new kind of roll for dragons doesn't change every orc's life.
+- All randomness comes from `SeededRandom`. Each phase forks its own stream, and each settlement or figure forks its dice for the month from that stream by its id and the month, so adding a settlement, or a new kind of roll for dragons, doesn't change every orc's life.
 - Floating-point math uses only addition, subtraction, multiplication, division and comparisons. `Math.Pow`, `Exp` and `Sin` can differ in the last bit between operating systems, so where we need curves we use our own simple versions.
 - No dictionaries or hash sets are iterated where order matters. Lists sorted by id are used instead.
 - A snapshot test runs seed 1 for ten years and compares the event log with a checked-in file, so any change to history shows up in review as a diff. Other tests run short spans on small worlds; there is no full-history snapshot, so the suite stays fast.
 
-**Performance.** The budget is under 30 seconds for 2,400 months. Expected scale is about 4,000 regions, 100 to 300 settlements and 1,000 to 3,000 living figures at a time. That comes to a few million figure updates, each a few dozen cheap scores, which fits. Two measures keep it that way: per-region lists of who and what is there, so "what's nearby" never scans the whole world, and the caps on remembered facts. Step 12 measures this and fixes the hot spots.
+**Performance.** The budget is under 30 seconds for 2,400 months. Expected scale is about 4,000 regions, 100 to 300 settlements and 1,000 to 3,000 living figures at a time. That comes to a few million figure updates, each a few dozen cheap scores, which fits. Two measures keep it that way: per-region lists of who and what is there, so "what's nearby" never scans the whole world (planned; today there is only a lookup of the settlement in a region), and the caps on remembered facts (built). Step 12 measures this and fixes the hot spots.
 
 ## The dragon and the orc, mechanic by mechanic
 
-This is one way the reference story could come out of the rules. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
+This is one way the reference story could come out of the rules once steps 9 and 10 are built; it cannot happen yet, because no dragons exist and there is no combat. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
 
 | When | What happens | Which rule makes it happen |
 | --- | --- | --- |
@@ -173,7 +190,7 @@ Edda's grudge also opens other branches: had she been bold, she might have hunte
 
 ## Target scenario: a revenge hunt
 
-A second story the rules must be able to produce, agreed with Kasper on 2026-12-12. It exercises grudges, knowledge, travel decisions, meeting and combat together.
+A second story the rules must be able to produce, agreed with Kasper on 2026-12-12. It exercises grudges, knowledge, travel decisions, meeting and combat together. Only the travel decisions and the news (steps 7 and 8) are built; grudges, hunts, meetings in a region and combat are planned.
 
 1. **The grudge.** Figure B kills A's brother. The killing is an event; A gains a grudge against B that cites it. The take revenge goal gets weight from the grudge, scaled by A's aggression, loyalty and courage.
 2. **The choice.** Each month A scores a "hunt B" option against everything else. A revenge-minded figure picks it, and the decision is logged with its reasons, citing the grudge's event.
@@ -188,16 +205,16 @@ Nothing here is scripted: each link happens only if the figures' goals, personal
 
 Steps 1 to 8 are done: random numbers and noise, the region map, the map view, kind definitions, the history loop with settlements, figures, decisions with travel, and knowledge with rumours. A first legends viewer (step 11) was built before figures, so the history could be read early. Step 9 is next. The remaining steps each add one layer, and the story becomes possible piece by piece.
 
-| Step | Adds | Story progress |
-| --- | --- | --- |
-| 5 | Calendar and monthly loop, event log with causes, sites and settlements (placement, food, growth, trade, founding), determinism snapshot | Goldmere exists, grows rich and trades |
-| 6 | Figures: birth, ageing, death, names, rolled traits, families, leaders, figures emerging from populations | Grukh and Edda can exist |
-| 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places |
-| 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows |
-| 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere |
-| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax |
-| 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story |
-| 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories |
+| Step | Adds | Story progress | Status |
+| --- | --- | --- | --- |
+| 5 | Calendar and monthly loop, event log with causes, sites and settlements (placement, food, growth, trade, founding), determinism snapshot | Goldmere exists, grows rich and trades | Done |
+| 6 | Figures: birth, ageing, death, names, rolled traits, families, leaders, figures emerging from populations | Grukh and Edda can exist | Done |
+| 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places | Done |
+| 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows | Done |
+| 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere | Next |
+| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | Planned |
+| 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story | Partly done: the legends viewer is a searchable wiki in the app; there is no text export and the world map does not show sites |
+| 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories | Planned |
 
 ## Open questions for Kasper
 

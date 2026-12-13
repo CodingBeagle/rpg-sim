@@ -10,7 +10,7 @@ fields below.
 | --- | --- | --- |
 | `id` | Stable identifier used in data and saves | Unique; lowercase letters, digits and `-` |
 | `name`, `pluralName` | Display names | Required |
-| `category` | `people` (settlements and populations) or `monster` (lone named individuals) | Required |
+| `category` | `people` (settlements and populations) or `monster` (lone named individuals; the simulation does not create any yet, so `dragon.json` is data only until step 9) | Required |
 | `lifespanYears` | `{ "min", "max" }` age of death from old age, rolled per individual | 0 < min ≤ max |
 | `adultAgeYears` | Age at which a member acts on its own | 0 ≤ value < lifespan min |
 | `strength` | Fighting power of one adult; an adult human is 10 | Above 0 |
