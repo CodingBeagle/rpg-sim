@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RpgSim.Simulation.Decisions;
+using RpgSim.Simulation.History;
+using RpgSim.World.History;
 using RpgSim.World.Kinds;
 
 namespace RpgSim.Simulation.Kinds;
@@ -96,6 +98,13 @@ public static class KindLoader
             if (adultAge < 0 || adultAge >= lifespan.Min)
             {
                 Fail($"adultAgeYears ({adultAge}) must be at least 0 and below the shortest lifespan ({lifespan.Min}).");
+            }
+
+            // Figures rise from their people between adult age and this age,
+            // so a later adult age would leave no age to rise at.
+            if (adultAge * GameDate.MonthsPerYear > FigureCreation.OldestEmergingAgeMonths(lifespan.Min))
+            {
+                Fail($"adultAgeYears ({adultAge}) must be at most {FigureCreation.OldestEmergingAgeMonths(lifespan.Min) / GameDate.MonthsPerYear}, the oldest a figure can be when it rises from its people ({(int)(FigureCreation.OldestEmergingShareOfLifespan * 100)}% of the shortest lifespan, {lifespan.Min}).");
             }
 
             var category = Required(file.Category, "category");

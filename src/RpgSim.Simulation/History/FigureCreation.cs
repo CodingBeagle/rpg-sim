@@ -33,7 +33,7 @@ public static class FigureCreation
         ArgumentNullException.ThrowIfNull(dice);
 
         var kind = settlement.People;
-        int oldestMonths = (int)(kind.LifespanYears.Min * OldestEmergingShareOfLifespan * GameDate.MonthsPerYear);
+        int oldestMonths = OldestEmergingAgeMonths(kind.LifespanYears.Min);
         int ageMonths = dice.NextInt(kind.AdultAgeYears * GameDate.MonthsPerYear, oldestMonths + 1);
         var born = new GameDate(world.Date.MonthsSinceStart - ageMonths);
 
@@ -41,6 +41,14 @@ public static class FigureCreation
         var emerged = world.Events.Add(new FigureEmerged(world.Events.NextId, world.Date, causes, figure.Id, settlement.Id));
         return (figure, emerged);
     }
+
+    /// <summary>
+    /// The oldest, in months, a figure can be when it rises from a people
+    /// whose shortest lifespan is <paramref name="shortestLifespanYears"/>.
+    /// A kind's adult age must not be above it (the kind loader checks).
+    /// </summary>
+    public static int OldestEmergingAgeMonths(int shortestLifespanYears) =>
+        (int)(shortestLifespanYears * OldestEmergingShareOfLifespan * GameDate.MonthsPerYear);
 
     /// <summary>A child is born to <paramref name="mother"/> and <paramref name="father"/> in their settlement.</summary>
     public static Figure Birth(WorldState world, Settlement settlement, Figure mother, Figure father, SeededRandom dice)
