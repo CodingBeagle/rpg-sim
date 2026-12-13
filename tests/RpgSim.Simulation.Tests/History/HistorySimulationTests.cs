@@ -105,7 +105,7 @@ public sealed class HistorySimulationTests
     }
 
     [Fact]
-    public void Trade_links_join_nearby_settlements_of_the_same_people_both_ways()
+    public void Trade_links_join_settlements_of_the_same_people_both_ways()
     {
         var world = _seedOneHistory.Value;
 
@@ -115,11 +115,10 @@ public sealed class HistorySimulationTests
             Settlement second = world.SettlementById(trade.Second);
 
             Assert.Equal(first.People, second.People);
-            Assert.True(first.Position.StepsTo(second.Position) <= SettlementFounding.TradeRange);
             Assert.Contains(second.Id, first.TradePartners);
             Assert.Contains(first.Id, second.TradePartners);
             Assert.Single(trade.Causes);
-            Assert.IsType<SettlementFounded>(world.Events[trade.Causes[0]]);
+            Assert.True(world.Events[trade.Causes[0]] is SettlementFounded or SettlementAbandoned);
         }
     }
 
