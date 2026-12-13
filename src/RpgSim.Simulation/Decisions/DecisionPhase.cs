@@ -40,8 +40,15 @@ public static class DecisionPhase
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(random);
 
-        foreach (var figure in world.Figures.Where(f => f.IsAlive && f.IsAdult(world.Date)))
+        // A snapshot: figures who appear this month (such as survivors of a
+        // raid) decide from next month; those killed this month are skipped.
+        foreach (var figure in world.Figures.ToList())
         {
+            if (!figure.IsAlive || !figure.IsAdult(world.Date))
+            {
+                continue;
+            }
+
             // Each figure's dice depend only on its id and the month.
             var dice = random.Fork(StableHash.Combine((ulong)figure.Id.Value, (ulong)world.Date.MonthsSinceStart));
             Decide(world, figure, dice);
@@ -56,7 +63,7 @@ public static class DecisionPhase
         ArgumentNullException.ThrowIfNull(dice);
 
         DropTripIfPointless(world, figure);
-        var context = new DecisionContext(world, figure, GoalWeights.For(figure), dice);
+        var context = new DecisionContext(world, figure, GoalWeights.For(world, figure), dice);
         var scored = figure.Kind.Actions
             .Select(ActionCatalog.Find)
             .OfType<FigureAction>()

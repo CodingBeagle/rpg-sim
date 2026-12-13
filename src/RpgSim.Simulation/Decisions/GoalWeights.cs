@@ -1,4 +1,5 @@
 using RpgSim.World.Figures;
+using RpgSim.World.History;
 using RpgSim.World.Kinds;
 
 namespace RpgSim.Simulation.Decisions;
@@ -13,7 +14,9 @@ public readonly record struct GoalWeight(Goal Goal, double Weight, string Becaus
 /// How much a figure wants each goal its kind allows. Personality sets the
 /// base: greed drives gaining wealth, ambition and courage drive gaining
 /// glory, loyalty drives protecting home, and everyone wants to survive.
-/// Later steps add urgency from the situation (hunger, wounds, grudges).
+/// Taking revenge is wanted as strongly as the figure's strongest grudge
+/// against someone still alive. Later steps add urgency from the situation
+/// (hunger, wounds).
 /// </summary>
 public static class GoalWeights
 {
@@ -21,13 +24,32 @@ public static class GoalWeights
     public const double CalmSurvival = 0.3;
 
     /// <summary>The weights of every goal the figure's kind allows, in the kind's order.</summary>
-    public static IReadOnlyList<GoalWeight> For(Figure figure)
+    public static IReadOnlyList<GoalWeight> For(WorldState world, Figure figure)
     {
+        ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(figure);
-        return [.. figure.Kind.Goals.Select(goal => Of(figure, goal))];
+        return [.. figure.Kind.Goals.Select(goal => Of(world, figure, goal))];
     }
 
-    private static GoalWeight Of(Figure figure, Goal goal)
+    /// <summary>The figure's strongest grudge against someone still alive (the first, on a tie), or null if it holds none.</summary>
+    public static Grudge? StrongestGrudge(WorldState world, Figure figure)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(figure);
+
+        Grudge? strongest = null;
+        foreach (var grudge in figure.Grudges)
+        {
+            if (world.FigureById(grudge.Against).IsAlive && (strongest is null || grudge.Strength > strongest.Strength))
+            {
+                strongest = grudge;
+            }
+        }
+
+        return strongest;
+    }
+
+    private static GoalWeight Of(WorldState world, Figure figure, Goal goal)
     {
         var p = figure.Personality;
         return goal switch
@@ -38,8 +60,9 @@ public static class GoalWeights
                 goal, (p[Trait.Ambition] + p[Trait.Courage]) / 200.0, $"ambition {p[Trait.Ambition]}, courage {p[Trait.Courage]}"),
             Goal.ProtectHome => new GoalWeight(goal, p[Trait.Loyalty] / 100.0, $"loyalty {p[Trait.Loyalty]}"),
 
-            // Revenge only matters once a grudge exists (step 10).
-            Goal.TakeRevenge => new GoalWeight(goal, 0.0, "no grudge"),
+            Goal.TakeRevenge => StrongestGrudge(world, figure) is { } grudge
+                ? new GoalWeight(goal, grudge.Strength / 100.0, $"grudge against {world.FigureById(grudge.Against).Name}, {grudge.Strength}")
+                : new GoalWeight(goal, 0.0, "no grudge"),
             _ => new GoalWeight(goal, 0.0, "unknown goal"),
         };
     }

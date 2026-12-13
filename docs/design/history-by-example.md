@@ -497,12 +497,13 @@ year 402, month 1 she arrives: *"Morvex burned Wolfby, killing 215 and
 carrying off 591 gold."* Two named figures at home die, Rowyn and Celeth of
 Wolfby, each in a `FigureKilled` event that cites the raid. Rowyn's friend
 Celeth gains a grudge against Morvex before dying too, and the leader,
-Celilda, gains one for her destroyed home. About 200 people survive, so
+Celilda, gains one for her destroyed home. One survivor, Ela of Wolfby, rises
+to prominence because of the burning and holds the same grudge. About 200 people survive, so
 Wolfby stays and regrows. Morvex flies home with the gold in her hoard, and
 the news spreads along the trade links: a burning has salience 85, so a
 century later Wolfby still remembers it alongside the later raids. In the
-500-year run Morvex and Tharvex make 16 raids; none fails, though in other
-seeds dragons are driven off wounded.
+500-year run Morvex and Tharvex make 18 raids; once, in year 478, Hollowham
+drives Morvex off badly wounded.
 
 **How it comes out of the code.**
 
@@ -515,8 +516,10 @@ flowchart TD
     Arrive --> Win["Combat.WinChance: 1,200 vs 10% of people × 10 × 1.25, r^1.5 / (1 + r^1.5)"]
     Win --> Outcome["Raids.Outcome: burned, looted, repelled (wounded or badly) or raider slain, by the roll's margin"]
     Outcome --> Apply["people killed, gold to the lair's hoard, SettlementRaided event citing the decisions"]
+    Apply --> Promote["burned: FigureCreation.Emerge 1 survivor (2 if ruined), citing the raid"]
     Apply --> Named["KillFigures: residents at home die at the killed share (leader at twice); FigureKilled cites the raid"]
     Named --> Grudges["Grudges.Killed: partner, parents, children and friends of each dead figure; burned: Grudges.Harmed for every resident"]
+    Apply --> Lair["KnowledgePhase.Witness: the town learns the raid and the raider's lair"]
     Apply --> Ruin{"fewer than 10 people left?"}
     Ruin -- yes --> Abandon["survivors join the first standing trade partner; SettlementPhase.Abandon cites the raid; gold stays in the ruins"]
     Apply --> Slain{"raider slain?"}
@@ -535,10 +538,10 @@ not offered raids until it is only wounded.
 The design describes more than the code does. As of build step 9 (ages,
 dragons, lairs, raids, wounds and grudges), none of these exist in the code:
 
-- **Acting on grudges.** Grudges are held but `GoalWeights` gives take
-  revenge a weight of 0. Revenge hunts, glory hunts, fights between figures,
-  promoting survivors of notable events and anyone going to a lair are
-  step 10. Only monsters can be wounded.
+- **Acting on grudges.** `GoalWeights` gives take revenge the strength of
+  the figure's strongest grudge, but no action serves it yet. Revenge hunts,
+  glory hunts, fights between figures and anyone going to a lair are the rest
+  of step 10. Only monsters can be wounded.
 - **Meetings on the road.** Figures are not tracked per region, never meet
   each other, and do not swap news with each other; they only swap news with
   settlements.
