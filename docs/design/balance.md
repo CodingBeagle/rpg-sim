@@ -7,7 +7,7 @@ page in the same pull request, with a line in the change history below.
 
 **How it was measured.** Full prototype histories (`HistorySettings.Prototype`:
 500 years, of which the first 300 are the Age of Legends, so the peoples live
-200 years) for seeds 1 to 10, on the code as of step 10 (December 2026). To
+200 years) for seeds 1 to 10, on the code as of step 10 plus tales (December 2026). To
 reproduce, from the repository root:
 
 ```sh
@@ -21,7 +21,7 @@ depend on the machine; these are from the cloud development container.
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Mean |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Run time, seconds (Release, one machine) | 17.7 | 14.3 | 17.9 | 17.8 | 17.1 | 18.6 | 13.2 | 12.5 | 16 | 21 | 16.6 |
+| Run time, seconds (Release, one machine) | 17.7 | 15.7 | 14.6 | 15.1 | 16.3 | 20.1 | 14.4 | 11.2 | 15.3 | 21.8 | 16.2 |
 | **Settlements** | | | | | | | | | | | |
 | Settlements founded | 135 | 113 | 121 | 116 | 105 | 132 | 99 | 93 | 107 | 147 | 116.8 |
 | Standing at the end | 135 | 113 | 121 | 116 | 105 | 132 | 99 | 93 | 107 | 147 | 116.8 |
@@ -64,11 +64,14 @@ depend on the machine; these are from the cloud development container.
 | Hunts: PartyDrivenOff | 4 | 1 | 1 | 0 | 6 | 0 | 2 | 0 | 1 | 1 | 1.6 |
 | Hunters' party members killed | 39 | 12 | 6 | 0 | 30 | 0 | 5 | 0 | 11 | 2 | 10.5 |
 | Monster grudges (ever) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-
-Counts are totals over the whole history of each seed. "Figures" here are
-named people (humans and orcs), not dragons. "Rose as survivors of a burning"
-is one per burning (two if the town is ruined). "Killed" counts named people
-killed in raids and hunts.
+| **Tales** | | | | | | | | | | | |
+| Events that became tales (ever) | 6 | 9 | 0 | 2 | 5 | 1 | 2 | 3 | 3 | 10 | 4.1 |
+| Tales still told at the end | 6 | 9 | 0 | 2 | 5 | 1 | 2 | 3 | 3 | 10 | 4.1 |
+| Still told: Recent | 3 | 3 | 0 | 0 | 5 | 0 | 1 | 0 | 0 | 7 | 1.9 |
+| Still told: Legend | 3 | 6 | 0 | 2 | 0 | 1 | 1 | 3 | 3 | 3 | 2.2 |
+| Still told: Myth | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Mean settlements telling a tale | 123.7 | 113 | 0 | 116 | 95.8 | 132 | 78.5 | 93 | 107 | 130.6 | 99 |
+| Most retellings of a tale | 19 | 15 | 0 | 16 | 16 | 11 | 13 | 12 | 13 | 17 | 13.2 |
 
 ## What stands out
 
@@ -91,6 +94,13 @@ killed in raids and hunts.
 - **Raids are the main source of grudges and violent deaths:** about 24
   grudges and 13 named people killed per world, against about 845 deaths of
   old age.
+- **Tales travel everywhere, and fast.** About 4 events per world become
+  tales (burnings and slayings), and every one is still told at the end, in
+  almost every settlement, including those of the other people: explorers
+  who reach a town of another people swap news there. Great news crosses the
+  whole map within a few years, because news moves 2 facts a link a month and
+  tales are the most interesting news. No tale is a myth yet: the peoples
+  live only 200 years, so the oldest tale is under 200 years old.
 - **Towns trade and move little:** about 2 trade links per settlement, about
   485 trading visits and 29 moves of home per world.
 
@@ -99,3 +109,4 @@ killed in raids and hunts.
 | Date | Change | Effect |
 | --- | --- | --- |
 | 2026-12-13 | First measurement, after step 10 (hunts) | Baseline |
+| 2026-12-13 | Tales, legends and myths (first part, no drift); new rows under Tales | Nothing else changed: tales do not affect the simulation, and the same seeds give the same histories |

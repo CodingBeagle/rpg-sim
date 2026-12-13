@@ -106,7 +106,10 @@ model. See the history prototype specification in
   settlements it knows of and does not believe abandoned. Only settlements
   witness events. Monsters in their lairs see the settlements within 3
   regions (`WatchFromLairs`), and travellers learn of lairs they pass
-  (`Beliefs.SeesLair`). Nothing here is random.
+  (`Beliefs.SeesLair`). Last, `Tales` turns news of 85 salience or more
+  into tales each settlement keeps telling, apart from its news; tales go
+  to each trade partner once a year, and an abandoned settlement's tales go
+  to its first standing partner. Nothing here is random.
 
 - `Conflict/Combat`, `Conflict/Raids` and `Conflict/Grudges`: abstract
   fighting. `Combat` gives strengths and the win chance; `Raids.Resolve`

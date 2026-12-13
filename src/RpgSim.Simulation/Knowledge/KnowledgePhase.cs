@@ -11,7 +11,8 @@ namespace RpgSim.Simulation.Knowledge;
 /// first-hand, and of the other places those events involved. Then every
 /// settlement passes its most interesting facts that a trade partner lacks
 /// to that partner, and figures at home swap news with their settlement:
-/// news heard this month is passed on next month, not straight on.
+/// news heard this month is passed on next month, not straight on. Last,
+/// great news becomes tales (see <see cref="Tales"/>).
 /// (Travellers swap news when they arrive somewhere, in the decision phase.)
 /// Nothing here is random.
 /// </summary>
@@ -39,6 +40,7 @@ public static class KnowledgePhase
         Witness(world, firstNewEvent);
         WatchFromLairs(world);
         Share(world);
+        Tales.Run(world);
     }
 
     /// <summary>
@@ -128,6 +130,7 @@ public static class KnowledgePhase
             {
                 case SettlementAbandoned gone:
                     world.SettlementById(gone.Settlement).Knowledge.Clear();
+                    Tales.CarryAway(world, world.SettlementById(gone.Settlement));
                     break;
                 case FigureDied died:
                     world.FigureById(died.Figure).Knowledge.Clear();

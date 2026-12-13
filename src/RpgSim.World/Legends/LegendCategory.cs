@@ -20,4 +20,7 @@ public enum LegendCategory
 
     /// <summary>A named figure, living or dead.</summary>
     Figure,
+
+    /// <summary>A tale, legend or myth: an event told for generations. Listed under its own tab.</summary>
+    Tale,
 }

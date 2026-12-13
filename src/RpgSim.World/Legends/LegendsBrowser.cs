@@ -2,8 +2,8 @@ namespace RpgSim.World.Legends;
 
 /// <summary>
 /// Where the reader is in the legends: the open entry, the way back, the
-/// search text that filters the list of entries, and which groups of the
-/// list are collapsed. Plain state with no
+/// tab (entries or tales), the search text that filters the tab's list,
+/// and which groups of the list are collapsed. Plain state with no
 /// drawing, so the viewer's behaviour can be tested without a window.
 /// </summary>
 public sealed class LegendsBrowser
@@ -11,17 +11,18 @@ public sealed class LegendsBrowser
     private readonly Stack<LegendRef> _back = new();
     private string _query = string.Empty;
 
-    // Every group but the world starts collapsed, so a long group (hundreds
-    // of figures) never has to be scrolled past to reach the next.
+    // Every group of the entries tab but the world starts collapsed, so a
+    // long group (hundreds of figures) never has to be scrolled past to reach
+    // the next. The tales tab has one group, which starts open.
     private readonly HashSet<LegendCategory> _collapsed =
-        [.. Enum.GetValues<LegendCategory>().Where(category => category != LegendCategory.World)];
+        [.. Enum.GetValues<LegendCategory>().Where(category => category is not (LegendCategory.World or LegendCategory.Tale))];
 
     public LegendsBrowser(WorldLegends legends)
     {
         ArgumentNullException.ThrowIfNull(legends);
         Legends = legends;
         Current = legends.Entries[0];
-        Matches = legends.Entries;
+        Matches = TabMatches();
         Rows = BuildRows();
     }
 
@@ -41,12 +42,28 @@ public sealed class LegendsBrowser
         {
             ArgumentNullException.ThrowIfNull(value);
             _query = value;
-            Matches = Legends.Search(value);
+            Matches = TabMatches();
             Rows = BuildRows();
         }
     }
 
-    /// <summary>The entries whose titles match <see cref="Query"/>, in list order.</summary>
+    /// <summary>The list shown: the world's entries, or its tales.</summary>
+    public LegendsTab Tab { get; private set; }
+
+    /// <summary>Shows <paramref name="tab"/>'s list, keeping the search text and the open entry.</summary>
+    public void ShowTab(LegendsTab tab)
+    {
+        if (tab == Tab)
+        {
+            return;
+        }
+
+        Tab = tab;
+        Matches = TabMatches();
+        Rows = BuildRows();
+    }
+
+    /// <summary>The entries of the shown tab whose titles match <see cref="Query"/>, in list order.</summary>
     public IReadOnlyList<LegendEntry> Matches { get; private set; }
 
     /// <summary>
@@ -70,7 +87,11 @@ public sealed class LegendsBrowser
         Rows = BuildRows();
     }
 
-    /// <summary>Opens the entry <paramref name="target"/> points at, remembering the current one for <see cref="Back"/>.</summary>
+    /// <summary>
+    /// Opens the entry <paramref name="target"/> points at, remembering the
+    /// current one for <see cref="Back"/>. The tab stays as it is, so
+    /// following a link from a tale keeps the tales list in view.
+    /// </summary>
     public void Open(LegendRef target)
     {
         var entry = Legends.Get(target);
@@ -91,6 +112,8 @@ public sealed class LegendsBrowser
             Current = Legends.Get(previous);
         }
     }
+
+    private List<LegendEntry> TabMatches() => [.. Legends.Search(_query).Where(entry => LegendsTabs.Of(entry.Ref.Category) == Tab)];
 
     private List<LegendListRow> BuildRows()
     {

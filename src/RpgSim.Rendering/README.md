@@ -21,8 +21,8 @@ camera). It reads the world model and never changes it.
   high land.
 - `GridCulling`: which cells of a tile or region grid are on screen, shared by
   both renderers.
-- `Legends/LegendsView`: draws the legends viewer (a searchable list of
-  entries, and the open entry's description and history with clickable
+- `Legends/LegendsView`: draws the legends viewer (two tabs, entries and
+  tales, over a searchable list, and the open entry's description and history with clickable
   names) and says what a click at a point means. `LinkedTextLayout`
   word-wraps text with links; `LegendsFonts` are the fonts it uses.
 - `Camera2D`: what part of the world is on screen, and how far zoomed in.

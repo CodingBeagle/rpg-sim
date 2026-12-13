@@ -18,6 +18,13 @@ public static class Salience
     /// </summary>
     public const int Place = 55;
 
+    /// <summary>
+    /// News of an event at least this interesting becomes a tale, told for
+    /// generations (see <see cref="Tales"/>): today a monster slain, a
+    /// settlement burned or one abandoned.
+    /// </summary>
+    public const int Tale = 85;
+
     /// <summary>How interesting <paramref name="historyEvent"/> is as news; 0 means nobody passes it on.</summary>
     public static int Of(HistoryEvent historyEvent, WorldState world)
     {

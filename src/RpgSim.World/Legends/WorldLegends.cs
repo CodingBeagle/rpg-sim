@@ -8,7 +8,8 @@ namespace RpgSim.World.Legends;
 
 /// <summary>
 /// The legends of a world: one entry for the world itself, one per people,
-/// one per settlement and one per figure that ever existed, each with a description and
+/// one per settlement and one per figure that ever existed, and one per
+/// tale ever told, each with a description and
 /// its full history. Built once, after history has run, and read by the
 /// legends viewer.
 /// </summary>
@@ -25,7 +26,10 @@ public sealed partial class WorldLegends
         _byRef = entries.ToDictionary(entry => entry.Ref);
     }
 
-    /// <summary>Every entry: the world first, then peoples, creatures, settlements, lairs and figures, each group by title.</summary>
+    /// <summary>
+    /// Every entry: the world first, then peoples, creatures, settlements,
+    /// lairs and figures, each group by title, then the tales, oldest first.
+    /// </summary>
     public IReadOnlyList<LegendEntry> Entries { get; }
 
     /// <summary>Builds the legends of <paramref name="world"/> as it stands now.</summary>
@@ -34,6 +38,7 @@ public sealed partial class WorldLegends
         ArgumentNullException.ThrowIfNull(world);
 
         var timelines = Timelines(world);
+        var tellers = Tellers(world);
         var peoples = world.Settlements.Select(s => s.People).Distinct().OrderBy(p => p.PluralName, StringComparer.Ordinal).ToList();
         var creatures = world.Figures
             .Select(f => f.Kind)
@@ -42,7 +47,7 @@ public sealed partial class WorldLegends
             .OrderBy(kind => kind.PluralName, StringComparer.Ordinal)
             .ToList();
 
-        var entries = new List<LegendEntry> { WorldEntry(world, peoples, creatures, timelines) };
+        var entries = new List<LegendEntry> { WorldEntry(world, peoples, creatures, timelines, tellers) };
         entries.AddRange(peoples.Select(people => PeopleEntry(world, people, timelines)));
         entries.AddRange(creatures.Select(creature => CreatureEntry(world, creature, timelines)));
         entries.AddRange(world.Settlements
@@ -55,6 +60,7 @@ public sealed partial class WorldLegends
             .OrderBy(f => f.Name, StringComparer.Ordinal)
             .ThenBy(f => f.Id.Value)
             .Select(figure => FigureEntry(world, figure, timelines)));
+        entries.AddRange(TaleEntries(world, tellers));
 
         return new WorldLegends(entries);
     }
@@ -135,7 +141,11 @@ public sealed partial class WorldLegends
         timelines.TryGetValue(target, out var list) ? list : [];
 
     private static LegendEntry WorldEntry(
-        WorldState world, List<EntityKind> peoples, List<EntityKind> creatures, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+        WorldState world,
+        List<EntityKind> peoples,
+        List<EntityKind> creatures,
+        Dictionary<LegendRef, List<LegendTimelineItem>> timelines,
+        Dictionary<EventId, List<(Settlement Teller, Fact Tale)>> tellers)
     {
         var living = world.Settlements.Where(s => !s.IsAbandoned).ToList();
         int years = world.Date.MonthsSinceStart / GameDate.MonthsPerYear;
@@ -190,6 +200,11 @@ public sealed partial class WorldLegends
                 .List(members, (text, f) => text.Link(f.Name, LegendRef.ForFigure(f.Id)).Text(f.IsAlive ? string.Empty : " (dead)"))
                 .Text(".")
                 .Build());
+        }
+
+        if (world.Tales.Count > 0)
+        {
+            description.Add(TalesLine(world, tellers));
         }
 
         description.Add(new LinkedLineBuilder()
@@ -328,6 +343,7 @@ public sealed partial class WorldLegends
             .Select(e => world.SettlementById(e.Settlement))
             .ToList();
         AddSettlementList(description, "Settlers from here founded ", daughters);
+        description.AddRange(TalesTold(settlement, world));
         description.AddRange(KnowledgeText.KnowsOf(settlement.Knowledge, world));
 
         var target = LegendRef.ForSettlement(settlement.Id);

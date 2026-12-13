@@ -17,6 +17,8 @@ public sealed class WorldState
     private readonly List<Figure> _figures = [];
     private readonly List<WorldAge> _ages = [];
     private readonly Dictionary<RegionPosition, SiteId> _siteAt = [];
+    private readonly List<EventId> _tales = [];
+    private readonly HashSet<EventId> _taleSet = [];
 
     public WorldState(RegionMap map)
     {
@@ -48,6 +50,24 @@ public sealed class WorldState
 
     /// <summary>The age <paramref name="date"/> falls in, or null if it is before the first age.</summary>
     public WorldAge? AgeAt(GameDate date) => _ages.LastOrDefault(age => !date.IsBefore(age.Began));
+
+    /// <summary>
+    /// Every event that was ever told as a tale somewhere, in the order the
+    /// first telling began, including tales nobody tells any more.
+    /// </summary>
+    public IReadOnlyList<EventId> Tales => _tales;
+
+    /// <summary>Records that <paramref name="historyEvent"/> is told as a tale. Returns false if it already was.</summary>
+    public bool AddTale(EventId historyEvent)
+    {
+        if (!_taleSet.Add(historyEvent))
+        {
+            return false;
+        }
+
+        _tales.Add(historyEvent);
+        return true;
+    }
 
     /// <summary>All sites ever made (settlements and lairs, abandoned and left ones included), in id order.</summary>
     public IReadOnlyList<Site> Sites => _sites;
