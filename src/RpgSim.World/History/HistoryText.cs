@@ -124,6 +124,9 @@ public static class HistoryText
             case SettlementRaided e:
                 Raid(text, world, e);
                 break;
+            case LairAttacked e:
+                Hunt(text, world, e);
+                break;
             case FigureKilled { Killer: { } killer } e:
                 text.Figure(world, e.Figure).Text(" was killed by ").Figure(world, killer).Text(" at ").Site(world, e.Place).Text(".");
                 break;
@@ -170,6 +173,33 @@ public static class HistoryText
                 break;
             case RaidOutcome.RaiderSlain:
                 text.Text(" attacked ").Settlement(world, e.Settlement).Text(", killing ").Number(e.Killed).Text(", and was slain.");
+                break;
+        }
+    }
+
+    // "Edda of Ashford and a party of 21 from Ashford slew Morvex in Morvex's Lair, carrying off 300 gold." and the like.
+    private static void Hunt(LinkedLineBuilder text, WorldState world, LairAttacked e)
+    {
+        text.Figure(world, e.Hunter).Text(" and a party of ").Number(e.Fighters);
+        if (e.From is { } from)
+        {
+            text.Text(" from ").Settlement(world, from);
+        }
+
+        switch (e.Outcome)
+        {
+            case HuntOutcome.MonsterSlain:
+                text.Text(" slew ").Figure(world, e.Monster).Text(" in ").Site(world, e.Lair)
+                    .Text(", losing ").Number(e.Killed).Text(" and carrying off ").Number((int)Math.Round(e.Gold)).Text(" gold.");
+                break;
+            case HuntOutcome.MonsterWounded:
+                text.Text(" attacked ").Figure(world, e.Monster).Text(" in ").Site(world, e.Lair)
+                    .Text(e.MonsterHealth == Health.BadlyWounded ? " and left it badly wounded" : " and wounded it")
+                    .Text(", but were driven off, losing ").Number(e.Killed).Text(".");
+                break;
+            case HuntOutcome.PartyDrivenOff:
+                text.Text(" attacked ").Figure(world, e.Monster).Text(" in ").Site(world, e.Lair)
+                    .Text(" and were driven off, losing ").Number(e.Killed).Text(".");
                 break;
         }
     }

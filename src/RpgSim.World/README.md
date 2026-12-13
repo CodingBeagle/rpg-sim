@@ -50,14 +50,15 @@ the renderer and the game layer read it.
   gold, what it knows (`Knowledge`, see below), its decision log, when it
   last came home, the trip it is on (`Journey`: action, destination,
   goal region, route ahead, the decision that began it), its `Health`
-  (healthy, wounded, badly wounded) and the `Grudge`s it holds (against
-  whom, for which `Harm`, the causing event, a strength). Ordinary people
+  (healthy, wounded, badly wounded), the `Grudge`s it holds (against
+  whom, for which `Harm`, the causing event, a strength) and the hunter it
+  is `Following` in a hunting party, if any. Ordinary people
   stay as numbers in their settlement.
   `Sites/Settlement` lists its living figures (`Residents`) and its leader.
 - `Decisions/DecisionLog`: each figure's monthly choices (`FigureDecision`
   subtypes such as `StayedHome`, and the `TravelDecision`s `Explored`,
-  `TravelledToTrade`, `TravelledToSettle`, `TravelledHome`, `MovedLair` and
-  `TravelledToRaid`, which record
+  `TravelledToTrade`, `TravelledToSettle`, `TravelledHome`, `MovedLair`,
+  `TravelledToRaid` and `TravelledToHunt`, which record
   the regions passed and settlements seen that month), with score, the two
   next-best options and the reasons. The same choice for the same reasons in
   consecutive months extends one entry's span; months on the road never

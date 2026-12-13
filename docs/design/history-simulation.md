@@ -146,12 +146,25 @@ A dragon is a figure whose home is its lair. It decides every month like anyone 
 | Close friend killed | 60 |
 | Home destroyed (every named resident of a burned town) | 40 |
 
-The strength is the base times (aggression + loyalty + courage) / 150, from 1 to 100. Grudges are not inherited and do not fade; one stops mattering when either side dies (the legends only show grudges while both live). **Revenge** (step 10, first part): the take revenge goal weighs as much as the figure's strongest grudge against someone still alive (strength / 100); no action serves it until the hunt action arrives. **Survivors of a burning get promoted** (step 10, first part): one survivor becomes a named figure, two if the town is left in ruins, through the normal `FigureCreation.Emerge`, citing the raid; as residents of a burned town they hold its home-destroyed grudge.
+The strength is the base times (aggression + loyalty + courage) / 150, from 1 to 100. Grudges are not inherited and do not fade; one stops mattering when either side dies (the legends only show grudges while both live). **Revenge** (step 10, first part): the take revenge goal weighs as much as the figure's strongest grudge against someone still alive (strength / 100); the hunt action (below) serves it, and so does a monster's raid on the home of someone it holds a grudge against. **Survivors of a burning get promoted** (step 10, first part): one survivor becomes a named figure, two if the town is left in ruins, through the normal `FigureCreation.Emerge`, citing the raid; as residents of a burned town they hold its home-destroyed grudge.
 
 | Fight | Possible outcomes | Status |
 | --- | --- | --- |
 | Monster vs settlement | Repelled, looted, burned, or the monster slain | Built, as above |
-| Figure vs figure (hunter vs dragon) | Loser killed, wounded or fled. A dead dragon's hoard stays in its lair unless the winner takes it, which depends on greed and how much can be carried | Planned (step 10) |
+| Hunting party vs monster in its lair | Monster slain, monster wounded and the party driven off, or the party driven off | Built (step 10), see Hunts |
+| Figure vs figure on the road | Loser killed, wounded or fled | Planned |
+
+### Hunts
+
+*Built (step 10, second part), as decided with Kasper on 2026-12-13.* People (`hunt` in the human and orc kind files) can set out from home to kill a monster in a lair they know of (`HuntAction`, `Conflict/Hunts`).
+
+- **Who goes.** A hunt serves take revenge (if the figure holds a grudge against the lair's owner), gain glory (fully: nothing is more glorious) and gain wealth (the believed hoard, fully at 2,000 gold). Distance, family at home and fear hold it back. Fear multiplies the score by win chance + courage² × (1 − win chance) (decided with Kasper after the first runs: with the raid formula, brave figures made near-hopeless hunts), judged on the party the figure would lead against the monster's health as last heard (from a raid or hunt it knows of from the last 12 months). Leaders and the old don't hunt. A hunt driven by a grudge cites the grudge's event as its cause.
+- **The party.** The hunter, every named figure at home who holds a grudge against the same monster (free, grown, not the leader), and 5% of its town's people as anonymous fighters. The named companions travel with the hunter: each month their log records "Went with X toward Y", and they make no choices of their own until the party breaks up.
+- **At the lair.** If the monster is home, the party attacks. If it is out, the party waits up to 3 months. If the lair is empty (the monster moved or died), the hunter learns why and everyone goes home.
+- **The fight.** Party strength is each named figure's kind strength plus each follower's people strength; the monster fights at its strength for its health × 1.25 at home. One roll against the win chance r^1.5 / (1 + r^1.5): a party win by a margin of 0.5 or more slays the monster, a narrower win wounds it one step and the party is driven off; otherwise the monster drives the party off. 30–70% of the party dies when driven off, 5–20% otherwise; named figures die at that chance and the hunter at twice it. Every death is a `FigureKilled` citing the `LairAttacked` event, and the dead figure's family and friends hold grudges against the monster.
+- **The hoard.** A slain monster's party carries home 25% of the hoard: 10% to the hunter (to its town if it died) and 15% to its town. The rest stays in the lair.
+- **The monster's grudge.** A monster that survives holds an "attacked" grudge (base 50) against the hunter. It learns the hunter's town from the attack, and its raids on that town gain a take revenge contribution.
+- **News.** Monster slain by hunters 95, any other hunt 60. The hunter's town learns of it first-hand.
 
 ## Events and causality
 
@@ -233,7 +246,7 @@ Steps 1 to 8 are done: random numbers and noise, the region map, the map view, k
 | 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places | Done |
 | 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows | Done |
 | 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere | Done (PRs 23 and 25): ages, dragon spawning, lairs, raids, combat, wounds, ruins and grudges. Survivor promotion moved to step 10 |
-| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | In progress: revenge weight, promoted survivors and raided towns learning the lair built; the hunt action, hunting parties and lair fights next |
+| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | Done (PRs 26 and 27): revenge, promoted survivors, raided towns learning the lair, hunts, hunting parties, lair fights, hoard shares and monster grudges |
 | 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story | Partly done: the legends viewer is a searchable wiki in the app; there is no text export and the world map does not show sites |
 | 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories | Planned |
 

@@ -203,6 +203,7 @@ public sealed partial class WorldLegends
         Harm.ParentKilled => "the killing of a parent",
         Harm.FriendKilled => "the killing of a close friend",
         Harm.HomeDestroyed => "the destruction of a home",
+        Harm.Attacked => "an attack on it",
         _ => harm.ToString(),
     };
 

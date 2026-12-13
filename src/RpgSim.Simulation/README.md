@@ -86,7 +86,8 @@ model. See the history prototype specification in
   `ExploreAction`, `VisitAction` (trade, paying the figure and its home),
   `MoveHomeAction`, `GoHomeAction` (to a settlement or a lair) and
   `MoveLairAction` (a restless monster flies off to make a new lair) and
-  `RaidAction` (a monster attacks a settlement it knows of).
+  `RaidAction` (a monster attacks a settlement it knows of) and
+  `HuntAction` (a party sets out to kill a monster in a known lair).
   `Trips` holds the rules they share:
   who may travel (not leaders, not the old), what holds a figure back, which
   settlements it knows of and what it sees on the way. To add an action:
@@ -114,6 +115,9 @@ model. See the history prototype specification in
   leaves a town below 10 people in ruins. `Grudges` is generic: any system
   reports a harm (`Harmed`, or `Killed` for a death) and the holder's
   personality sets the strength; nothing in it knows who did the harm.
+  `Hunts` plays out a hunting party's attack on a monster in its lair:
+  party strength, one roll, deaths, the hoard share and the monster's
+  grudge against the hunter.
 
 - `Travel/TravelMap`: routes between regions. Walkers keep to land and go
   around the sea (shortest in steps, keeping close to the straight line);

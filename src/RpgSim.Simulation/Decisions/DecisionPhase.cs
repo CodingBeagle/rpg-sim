@@ -42,6 +42,9 @@ public static class DecisionPhase
 
         // A snapshot: figures who appear this month (such as survivors of a
         // raid) decide from next month; those killed this month are skipped.
+        // Figures in a hunting party are moved by their hunter; any whose
+        // party broke up this month decide after everyone else.
+        var following = new List<Figure>();
         foreach (var figure in world.Figures.ToList())
         {
             if (!figure.IsAlive || !figure.IsAdult(world.Date))
@@ -49,9 +52,29 @@ public static class DecisionPhase
                 continue;
             }
 
+            if (figure.Following is not null)
+            {
+                following.Add(figure);
+                continue;
+            }
+
             // Each figure's dice depend only on its id and the month.
             var dice = random.Fork(StableHash.Combine((ulong)figure.Id.Value, (ulong)world.Date.MonthsSinceStart));
             Decide(world, figure, dice);
+        }
+
+        foreach (var figure in following)
+        {
+            if (figure.Following is { } leader && world.FigureById(leader) is { IsAlive: true, Journey.Action: TravelledToHunt.ActionId })
+            {
+                continue;
+            }
+
+            figure.Following = null;
+            if (figure.IsAlive && !HuntAction.DecidedThisMonth(world, figure))
+            {
+                Decide(world, figure, random.Fork(StableHash.Combine((ulong)figure.Id.Value, (ulong)world.Date.MonthsSinceStart)));
+            }
         }
     }
 

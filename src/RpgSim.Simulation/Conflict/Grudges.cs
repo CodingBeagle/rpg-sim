@@ -26,6 +26,7 @@ public static class Grudges
         Harm.ParentKilled => 80,
         Harm.FriendKilled => 60,
         Harm.HomeDestroyed => 40,
+        Harm.Attacked => 50,
         _ => throw new ArgumentOutOfRangeException(nameof(harm), harm, "Unknown harm."),
     };
 
