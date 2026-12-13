@@ -12,5 +12,5 @@ modules together. Keep game rules out of it; this project should stay thin.
 The first command-line argument is the world seed (default 1). The game
 generates that world, runs its history and starts on the world map; L opens
 the legends (`LegendsScreen`, which turns keys, mouse and typing into moves
-of a `LegendsBrowser`), N generates the next seed's world and Tab switches
+of a `LegendsBrowser`; Tab there switches between entries and tales), N generates the next seed's world and Tab switches
 to the hand-made demo tile map.

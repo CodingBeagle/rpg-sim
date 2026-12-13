@@ -1,5 +1,6 @@
 using System.Globalization;
 using RpgSim.World.Figures;
+using RpgSim.World.History;
 using RpgSim.World.Kinds;
 using RpgSim.World.Sites;
 
@@ -8,7 +9,8 @@ namespace RpgSim.World.Legends;
 /// <summary>
 /// Points at one legends entry, the target of a link. <c>Key</c> tells
 /// entries of the same category apart: a kind id for peoples and
-/// creatures, a site id for settlements and lairs, a figure id for figures.
+/// creatures, a site id for settlements and lairs, a figure id for figures, an
+/// event id for tales.
 /// </summary>
 public readonly record struct LegendRef(LegendCategory Category, string Key)
 {
@@ -40,6 +42,10 @@ public readonly record struct LegendRef(LegendCategory Category, string Key)
     /// <summary>The entry for a figure.</summary>
     public static LegendRef ForFigure(FigureId figure) =>
         new(LegendCategory.Figure, figure.Value.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>The entry for the tale of an event.</summary>
+    public static LegendRef ForTale(EventId historyEvent) =>
+        new(LegendCategory.Tale, historyEvent.Value.ToString(CultureInfo.InvariantCulture));
 
     public override string ToString() => $"{Category}:{Key}";
 }

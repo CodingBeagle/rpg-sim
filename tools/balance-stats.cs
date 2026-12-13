@@ -15,6 +15,7 @@ using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.WorldGeneration;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
+using RpgSim.World.Knowledge;
 
 ulong[] seeds = args.Length > 0 ? [.. args.Select(a => ulong.Parse(a, CultureInfo.InvariantCulture))] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 var kinds = KindLoader.LoadBundled();
@@ -87,6 +88,17 @@ for (int i = 0; i < seeds.Length; i++)
 
     Add("Hunters' party members killed", i, events.OfType<LairAttacked>().Sum(e => e.Killed));
     Add("Monster grudges (ever)", i, world.Figures.Where(f => f.Kind.Category == KindCategory.Monster).Sum(f => f.Grudges.Count));
+    Add("**Tales**", i, double.NaN);
+    var told = world.Settlements.SelectMany(s => s.Tales.Facts.OfType<EventFact>()).GroupBy(f => f.Event).ToList();
+    Add("Events that became tales (ever)", i, world.Tales.Count);
+    Add("Tales still told at the end", i, told.Count);
+    foreach (var stage in Enum.GetValues<TaleStage>())
+    {
+        Add($"Still told: {stage}", i, told.Count(g => TaleStages.Of(events[g.Key.Value].Date, world.Date) == stage));
+    }
+
+    Add("Mean settlements telling a tale", i, told.Count == 0 ? 0 : Math.Round(told.Average(g => g.Count()), 1));
+    Add("Most retellings of a tale", i, told.Count == 0 ? 0 : told.Max(g => g.Max(f => f.Hops)));
     Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"seed {seeds[i]}: {seconds:F1}s"));
 }
 
