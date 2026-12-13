@@ -62,6 +62,10 @@ Update every document the change made wrong, in this pull request:
   - [History generation by example](../../../docs/design/history-by-example.md),
     when the change alters a rule, a class or a method its examples and
     diagrams trace, or builds something it lists under "Not built yet"
+  - [Balance](../../../docs/design/balance.md), when the change adds a kind
+    of event or changes how often things happen: run
+    `tools/balance-stats.cs` again, replace the table, and add a line to its
+    change history
 - Data READMEs, such as the one for kind JSON files, when the data format
   changed.
 
