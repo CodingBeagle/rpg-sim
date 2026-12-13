@@ -57,7 +57,8 @@ public static class SettlementPlacement
     /// <summary>
     /// The best region near <paramref name="home"/> for settlers of
     /// <paramref name="people"/> to found a new settlement, or none if every
-    /// suitable region nearby is taken.
+    /// suitable region nearby is taken. The site of an abandoned settlement
+    /// is taken too, though the land around it is free again.
     /// </summary>
     public static RegionPosition? SettlerDestination(
         WorldState world, EntityKind people, RegionPosition home, SeededRandom random)
@@ -111,6 +112,10 @@ public static class SettlementPlacement
     private static double FertilityScore(RegionMap map, RegionPosition position, SeededRandom random) =>
         RegionFood.Yield(map[position.X, position.Y].Biome) + (random.NextDouble() * 0.2);
 
+    // Far enough from every standing settlement. Abandoned ones do not keep
+    // settlers away, but their own region stays theirs: a region holds at
+    // most one settlement, abandoned or not.
     private static bool IsFree(WorldState world, RegionPosition position) =>
-        world.Settlements.All(s => s.IsAbandoned || s.Position.StepsTo(position) >= MinimumSpacing);
+        world.SettlementAt(position) is null
+        && world.Settlements.All(s => s.IsAbandoned || s.Position.StepsTo(position) >= MinimumSpacing);
 }

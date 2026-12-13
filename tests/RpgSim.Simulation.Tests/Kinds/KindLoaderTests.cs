@@ -56,6 +56,7 @@ public sealed class KindLoaderTests
     [InlineData("\"category\": \"monster\"", "\"category\": \"beast\"", "wolf.json")]
     [InlineData("\"min\": 8, \"max\": 14", "\"min\": 14, \"max\": 8", "lifespanYears must have")]
     [InlineData("\"adultAgeYears\": 2", "\"adultAgeYears\": 8", "adultAgeYears (8) must be")]
+    [InlineData("\"adultAgeYears\": 2", "\"adultAgeYears\": 5", "adultAgeYears (5) must be at most")]
     [InlineData("\"strength\": 6", "\"strength\": 0", "strength must be above 0")]
     [InlineData("\"regionsPerMonth\": 3", "\"regionsPerMonth\": 0", "travel.regionsPerMonth must be above 0")]
     [InlineData("\"greed\": { \"min\": 0, \"max\": 10 },", "", "traits is missing 'greed'")]

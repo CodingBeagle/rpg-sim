@@ -12,7 +12,7 @@ fields below.
 | `name`, `pluralName` | Display names | Required |
 | `category` | `people` (settlements and populations) or `monster` (lone named individuals; the simulation does not create any yet, so `dragon.json` is data only until step 9) | Required |
 | `lifespanYears` | `{ "min", "max" }` age of death from old age, rolled per individual | 0 < min ≤ max |
-| `adultAgeYears` | Age at which a member acts on its own | 0 ≤ value < lifespan min |
+| `adultAgeYears` | Age at which a member acts on its own | 0 ≤ value ≤ 60% of lifespan min (the oldest a figure can be when it rises from its people) |
 | `strength` | Fighting power of one adult; an adult human is 10 | Above 0 |
 | `traits` | `{ "min", "max" }` for each of `aggression`, `greed`, `courage`, `ambition`, `sociability`, `loyalty` | All six; 0 ≤ min ≤ max ≤ 100 |
 | `goals` | Goals members can have: `survive`, `gainWealth`, `gainGlory`, `protectHome`, `takeRevenge` | At least one, no repeats |
