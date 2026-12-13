@@ -17,7 +17,7 @@ The world state is plain data in `RpgSim.World`; the rules that change it live i
 | Settlement (a site) | People kind, population, food stock, wealth, leader, residents, trade partners, knowledge | Built. Ordinary people are numbers here, not individuals |
 | Lair (a site) | Owner monster, hoard (wealth), when it was made and left | Built (step 9). The hoard starts at 0 and only raids fill it |
 | Ruin (a site) | What it was, who destroyed it, when, any wealth left | Not a separate site (decided 2026-12-13): a settlement burned below 10 people is marked abandoned, its page reads "In ruins: burned by X" and its leftover gold stays there |
-| Figure | Name, sex, kind, birth and death, lifespan, region, home, six trait values, carried wealth, relationships, current trip (`Journey`), own knowledge, decision log | Built for leaders, notables and their children, and for dragons. Health (healthy, wounded, badly wounded) and grudges are built; adventurers and promoted survivors are planned |
+| Figure | Name, sex, kind, birth and death, lifespan, region, home, six trait values, carried wealth, relationships, current trip (`Journey`), own knowledge, decision log | Built for leaders, notables and their children, and for dragons. Health (healthy, wounded, badly wounded), grudges and survivors promoted after a burning are built; adventurers are planned |
 | Relationship | Another figure and a type: parent, child, partner or close friend | Built. A figure's grudges are kept apart from its ties: who it is against, the harm, the event that caused it and a strength (step 9) |
 | Fact | One thing a holder knows: an event (pointing at the true event) or a place (location, population and wealth as last seen), with its source, hop count and when it was learned | Built for events, settlements and lairs (a lair fact holds its hoard as last seen). Facts about figures are planned |
 | Event | Month, a typed record with its own details (the settlements and figures involved), the earlier events that caused it, and the decisions that led to it | Built. A raid names its raider and settlement; each named death is its own `FigureKilled` event citing the raid |
@@ -134,7 +134,7 @@ A dragon is a figure whose home is its lair. It decides every month like anyone 
 - **Named figures.** Figures at home die with chance equal to the share of people killed; the leader with twice it (at most certain). Figures away on a trip are safe. Each death is a `FigureKilled` event citing the raid; a dead leader is replaced the next month. A slain dragon gets a `FigureKilled` with no killer ("slain by the people of X"); its hoard stays in its lair, unguarded.
 - **Ruins.** A town left with fewer than 10 people is abandoned at once, citing the raid. Its last survivors join its first standing trade partner, its named figures move there in the next figure phase, and its gold stays in the ruins. A burned town with 10 or more people stays and regrows (about 3% a year, back towards about 412).
 - **Wounds.** Only monsters are wounded. Wounded heals to healthy after 6 months; badly wounded heals to wounded after 6 months, so 12 in all. A wound never kills. The figure's page shows "Wounded since ...".
-- **News.** A raid is big news: burned 85, raider slain 90, looted 70, repelled 50, a named figure killed 40. The raided town learns first-hand who attacked it, but not where the lair is.
+- **News.** A raid is big news: burned 85, raider slain 90, looted 70, repelled 50, a named figure killed 40. The raided town learns first-hand who attacked it, and where its lair is: people watched where it flew (changed in step 10, decided 2026-12-13).
 
 **Grudges are generic.** A grudge is a holder, the figure it is against, the harm, the event that caused it and a strength (`Grudge`, `Harm`). Any system that harms a figure calls one entry point, `Grudges.Harmed(world, holder, offender, cause, harm)`, or `Grudges.Killed` for a death, which gives the partner, parents, children and close friends of the dead a grudge each. Nothing in it knows about dragons: a later harm, such as a stolen legendary sword, is one new `Harm` value and one row in the strength table.
 
@@ -146,7 +146,7 @@ A dragon is a figure whose home is its lair. It decides every month like anyone 
 | Close friend killed | 60 |
 | Home destroyed (every named resident of a burned town) | 40 |
 
-The strength is the base times (aggression + loyalty + courage) / 150, from 1 to 100. Grudges are not inherited and do not fade; one stops mattering when either side dies (the legends only show grudges while both live). The take revenge goal still weighs 0: acting on grudges is step 10. **Survivors of a notable event get promoted** from population numbers to named figures in step 10 too.
+The strength is the base times (aggression + loyalty + courage) / 150, from 1 to 100. Grudges are not inherited and do not fade; one stops mattering when either side dies (the legends only show grudges while both live). **Revenge** (step 10, first part): the take revenge goal weighs as much as the figure's strongest grudge against someone still alive (strength / 100); no action serves it until the hunt action arrives. **Survivors of a burning get promoted** (step 10, first part): one survivor becomes a named figure, two if the town is left in ruins, through the normal `FigureCreation.Emerge`, citing the raid; as residents of a burned town they hold its home-destroyed grudge.
 
 | Fight | Possible outcomes | Status |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ Events are immutable and only ever appended. Later systems, such as the player's
 
 ## The dragon and the orc, mechanic by mechanic
 
-This is one way the reference story could come out of the rules once step 10 is built. The first half (up to the raid and the grudge) can happen today; promoted survivors, hunts and fights between figures cannot yet. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
+This is one way the reference story could come out of the rules once step 10 is built. The first half (up to the raid, the promoted survivor and the grudge) can happen today; hunts and fights between figures cannot yet. The names and years are illustrative. In a real seed the same rules may produce this, a variant (the orc dies, the hoard lies unclaimed), or something else entirely.
 
 | When | What happens | Which rule makes it happen |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ Steps 1 to 8 are done: random numbers and noise, the region map, the map view, k
 | 7 | Utility AI with per-figure decision logs, travel between regions, known sites, explore, visit, move home, personal wealth | Figures wander and discover places | Done |
 | 8 | Facts, settlement news pools, sharing, salience, forgetting (no distortion yet) | The tale of Goldmere spreads and grows | Done |
 | 9 | Dragons, lairs and hoards, spawning, raids, combat, ruins, fleeing survivors, grudges | Vyrnax burns Goldmere | Done (PRs 23 and 25): ages, dragon spawning, lairs, raids, combat, wounds, ruins and grudges. Survivor promotion moved to step 10 |
-| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | Planned |
+| 10 | Adventurers: glory hunts, revenge, promotion of survivors | Grukh hunts Vyrnax | In progress: revenge weight, promoted survivors and raided towns learning the lair built; the hunt action, hunting parties and lair fights next |
 | 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story | Partly done: the legends viewer is a searchable wiki in the app; there is no text export and the world map does not show sites |
 | 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories | Planned |
 

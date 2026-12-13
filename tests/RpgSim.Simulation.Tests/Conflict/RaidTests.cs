@@ -6,6 +6,7 @@ using RpgSim.Simulation.Knowledge;
 using RpgSim.Simulation.Randomness;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
+using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
 using RpgSim.World.Sites;
 
@@ -60,6 +61,10 @@ public sealed class RaidTests
 
         Assert.All(ashford.Residents.Select(world.FigureById), survivor =>
             Assert.Contains(survivor.Grudges, g => g.Against == dragon.Id && g.Harm == Harm.HomeDestroyed && g.Cause == raid.Id));
+        var promoted = Assert.Single(world.Events.All.OfType<FigureEmerged>());
+        Assert.Equal([raid.Id], promoted.Causes);
+        Assert.Contains(promoted.Figure, ashford.Residents);
+
         if (!leader.IsAlive && partner.IsAlive)
         {
             Assert.Contains(partner.Grudges, g => g.Harm == Harm.PartnerKilled);
@@ -80,6 +85,7 @@ public sealed class RaidTests
         Assert.Equal(0, ashford.Population);
         Assert.Equal(elmbyBefore + 12 - raid.Killed, world.SettlementById(_elmbyId).Population);
         Assert.Equal(500.0, ashford.Wealth, 9);
+        Assert.Equal(2, world.Events.All.OfType<FigureEmerged>().Count(e => e.Causes.Contains(raid.Id)));
     }
 
     [Fact]
@@ -111,11 +117,25 @@ public sealed class RaidTests
         var (world, dragon, _) = NewWorld(population: 400, lair: new RegionPosition(5, 4));
 
         KnowledgePhase.WatchFromLairs(world);
-        var options = new RaidAction().Options(new DecisionContext(world, dragon, GoalWeights.For(dragon), new SeededRandom(1))).ToList();
+        var options = new RaidAction().Options(new DecisionContext(world, dragon, GoalWeights.For(world, dragon), new SeededRandom(1))).ToList();
 
         Assert.Equal([_ashfordId, _elmbyId], options.Select(o => o.Target!.Value));
         dragon.Health = Health.BadlyWounded;
-        Assert.Empty(new RaidAction().Options(new DecisionContext(world, dragon, GoalWeights.For(dragon), new SeededRandom(1))));
+        Assert.Empty(new RaidAction().Options(new DecisionContext(world, dragon, GoalWeights.For(world, dragon), new SeededRandom(1))));
+    }
+
+    [Fact]
+    public void A_raided_settlement_learns_who_raided_it_and_where_its_lair_is()
+    {
+        var (world, dragon, lair) = NewWorld(population: 400);
+        var ashford = world.SettlementById(_ashfordId);
+
+        var raid = Raids.Resolve(world, dragon, ashford, 0.5, [], new SeededRandom(1));
+        KnowledgePhase.Witness(world, raid.Id);
+
+        Assert.True(ashford.Knowledge.Knows(FactSubject.Of(raid.Id)));
+        var known = Assert.Single(ashford.Knowledge.Places, p => p.Site == lair.Id);
+        Assert.Equal(lair.Position, known.Position);
     }
 
     [Fact]
