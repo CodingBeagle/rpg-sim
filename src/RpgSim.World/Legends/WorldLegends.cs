@@ -25,7 +25,7 @@ public sealed partial class WorldLegends
         _byRef = entries.ToDictionary(entry => entry.Ref);
     }
 
-    /// <summary>Every entry: the world first, then peoples, settlements and figures, each group by title.</summary>
+    /// <summary>Every entry: the world first, then peoples, creatures, settlements, lairs and figures, each group by title.</summary>
     public IReadOnlyList<LegendEntry> Entries { get; }
 
     /// <summary>Builds the legends of <paramref name="world"/> as it stands now.</summary>
@@ -35,12 +35,22 @@ public sealed partial class WorldLegends
 
         var timelines = Timelines(world);
         var peoples = world.Settlements.Select(s => s.People).Distinct().OrderBy(p => p.PluralName, StringComparer.Ordinal).ToList();
+        var creatures = world.Figures
+            .Select(f => f.Kind)
+            .Where(kind => kind.Category != KindCategory.People)
+            .Distinct()
+            .OrderBy(kind => kind.PluralName, StringComparer.Ordinal)
+            .ToList();
 
-        var entries = new List<LegendEntry> { WorldEntry(world, peoples, timelines) };
+        var entries = new List<LegendEntry> { WorldEntry(world, peoples, creatures, timelines) };
         entries.AddRange(peoples.Select(people => PeopleEntry(world, people, timelines)));
+        entries.AddRange(creatures.Select(creature => CreatureEntry(world, creature, timelines)));
         entries.AddRange(world.Settlements
             .OrderBy(s => s.Name, StringComparer.Ordinal)
             .Select(settlement => SettlementEntry(world, settlement, timelines)));
+        entries.AddRange(world.Lairs
+            .OrderBy(l => l.Name, StringComparer.Ordinal)
+            .Select(lair => LairEntry(world, lair, timelines)));
         entries.AddRange(world.Figures
             .OrderBy(f => f.Name, StringComparer.Ordinal)
             .ThenBy(f => f.Id.Value)
@@ -89,7 +99,7 @@ public sealed partial class WorldLegends
             var item = new LegendTimelineItem(historyEvent.Date, historyEvent.Id, HistoryText.Sentence(historyEvent, world));
             foreach (var site in historyEvent.Sites.Distinct())
             {
-                AddTo(LegendRef.ForSettlement(site), item);
+                AddTo(LegendRef.ForSite(world.SiteById(site)), item);
             }
 
             foreach (var figure in historyEvent.Figures.Distinct())
@@ -103,10 +113,17 @@ public sealed partial class WorldLegends
             if (historyEvent is not TradeBegan && !historyEvent.Figures.Any())
             {
                 AddTo(LegendRef.World, item);
-                foreach (var people in historyEvent.Sites.Select(site => world.SettlementById(site).People).Distinct())
+                foreach (var people in historyEvent.Sites.Select(world.SiteById).OfType<Settlement>().Select(s => s.People).Distinct())
                 {
-                    AddTo(LegendRef.ForPeople(people), item);
+                    AddTo(LegendRef.ForKind(people), item);
                 }
+            }
+
+            // A legendary monster's coming is world news, and its kind's.
+            if (historyEvent is MonsterAppeared appeared)
+            {
+                AddTo(LegendRef.World, item);
+                AddTo(LegendRef.ForKind(world.FigureById(appeared.Figure).Kind), item);
             }
         }
 
@@ -118,7 +135,7 @@ public sealed partial class WorldLegends
         timelines.TryGetValue(target, out var list) ? list : [];
 
     private static LegendEntry WorldEntry(
-        WorldState world, List<EntityKind> peoples, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+        WorldState world, List<EntityKind> peoples, List<EntityKind> creatures, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
     {
         var living = world.Settlements.Where(s => !s.IsAbandoned).ToList();
         int years = world.Date.MonthsSinceStart / GameDate.MonthsPerYear;
@@ -128,11 +145,13 @@ public sealed partial class WorldLegends
                 .Text("History has run for ").Number(years).Text(years == 1 ? " year" : " years")
                 .Text(" on a map of ").Number(world.Map.Width).Text(" by ").Number(world.Map.Height).Text(" regions.")
                 .Build(),
-            new LinkedLineBuilder()
-                .Text(peoples.Count == 1 ? "One people lives here: the " : $"{Count(peoples.Count)} peoples live here: the ")
-                .List(peoples, (text, people) => text.Link(people.PluralName.ToLowerInvariant(), LegendRef.ForPeople(people)))
-                .Text(".")
-                .Build(),
+            peoples.Count == 0
+                ? LinkedLine.Plain("No peoples live here yet.")
+                : new LinkedLineBuilder()
+                    .Text(peoples.Count == 1 ? "One people lives here: the " : $"{Count(peoples.Count)} peoples live here: the ")
+                    .List(peoples, (text, people) => text.Link(people.PluralName.ToLowerInvariant(), LegendRef.ForKind(people)))
+                    .Text(".")
+                    .Build(),
             new LinkedLineBuilder()
                 .Number(world.Settlements.Count).Text(" settlements were founded. ")
                 .Number(living.Count).Text(" are still inhabited, home to ").Number(living.Sum(s => s.Population))
@@ -153,6 +172,22 @@ public sealed partial class WorldLegends
             description.Add(new LinkedLineBuilder()
                 .Text("The richest are ")
                 .List(richest, (text, s) => text.Link(s.Name, LegendRef.ForSettlement(s.Id)).Text(Invariant($" ({Gold(s)} gold)")))
+                .Text(".")
+                .Build());
+        }
+
+        if (world.Ages.Count > 0)
+        {
+            description.Insert(1, AgesLine(world));
+        }
+
+        foreach (var creature in creatures)
+        {
+            var members = world.Figures.Where(f => f.Kind == creature).ToList();
+            description.Add(new LinkedLineBuilder()
+                .Number(members.Count).Text(" ").Link(members.Count == 1 ? creature.Name.ToLowerInvariant() : creature.PluralName.ToLowerInvariant(), LegendRef.ForKind(creature))
+                .Text(members.Count == 1 ? " has appeared: " : " have appeared: ")
+                .List(members, (text, f) => text.Link(f.Name, LegendRef.ForFigure(f.Id)).Text(f.IsAlive ? string.Empty : " (dead)"))
                 .Text(".")
                 .Build());
         }
@@ -218,7 +253,7 @@ public sealed partial class WorldLegends
                 .Build());
         }
 
-        var target = LegendRef.ForPeople(people);
+        var target = LegendRef.ForKind(people);
         return new LegendEntry(target, people.PluralName, "People", description, TimelineOf(timelines, target), IsGone: false);
     }
 
@@ -226,7 +261,7 @@ public sealed partial class WorldLegends
         WorldState world, Settlement settlement, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
     {
         var people = settlement.People;
-        var peopleRef = LegendRef.ForPeople(people);
+        var peopleRef = LegendRef.ForKind(people);
         var biome = world.Map[settlement.Position.X, settlement.Position.Y].Biome;
         var founding = world.Events.All.OfType<SettlementFounded>().FirstOrDefault(e => e.Settlement == settlement.Id);
 
@@ -282,6 +317,97 @@ public sealed partial class WorldLegends
         string subtitle = $"{people.Name} settlement" + (settlement.IsAbandoned ? ", abandoned" : string.Empty);
         return new LegendEntry(
             target, settlement.Name, subtitle, description, TimelineOf(timelines, target), settlement.IsAbandoned);
+    }
+
+    // "Its ages: the Age of Legends (years 1 to 300) and the Age of Peoples (from year 301)."
+    private static LinkedLine AgesLine(WorldState world)
+    {
+        var ages = world.Ages;
+        return new LinkedLineBuilder()
+            .Text(ages.Count == 1 ? "Its age: " : "Its ages: ")
+            .List(ages.Select((age, i) => (age, next: i + 1 < ages.Count ? ages[i + 1] : null)).ToList(), (text, pair) => text
+                .Text($"the {pair.age.Name} ")
+                .Text(pair.next is { } next
+                    ? Invariant($"(years {pair.age.Began.Year} to {next.Began.Year - 1})")
+                    : Invariant($"(from year {pair.age.Began.Year})")))
+            .Text(".")
+            .Build();
+    }
+
+    private static LegendEntry CreatureEntry(
+        WorldState world, EntityKind creature, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+    {
+        var members = world.Figures.Where(f => f.Kind == creature).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+        var lairs = world.Lairs.Where(l => world.FigureById(l.Owner).Kind == creature).OrderBy(l => l.Name, StringComparer.Ordinal).ToList();
+        var description = new List<LinkedLine>
+        {
+            new LinkedLineBuilder()
+                .Text($"{creature.PluralName} live ").Number(creature.LifespanYears.Min).Text(" to ").Number(creature.LifespanYears.Max)
+                .Text(" years. A grown ").Text(creature.Name.ToLowerInvariant()).Text(" fights with a strength of ").Number(creature.Strength)
+                .Text(" (a grown human is 10).")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text("They make their lairs in ")
+                .List(creature.Habitats, (text, biome) => text.Text(BiomeName(biome)))
+                .Text(". They do not breed; a grown one appears now and then.")
+                .Build(),
+            new LinkedLineBuilder()
+                .Text("Temperament: ")
+                .List(Enum.GetValues<Trait>(), (text, trait) => text
+                    .Text(trait.ToString().ToLowerInvariant()).Text(" ")
+                    .Number(creature.RangeOf(trait).Min).Text(" to ").Number(creature.RangeOf(trait).Max))
+                .Text(" (out of 100).")
+                .Build(),
+        };
+
+        if (members.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text("Known: ").List(members, (text, f) => text.Link(f.Name, LegendRef.ForFigure(f.Id)).Text(f.IsAlive ? string.Empty : " (dead)")).Text(".")
+                .Build());
+        }
+
+        if (lairs.Count > 0)
+        {
+            description.Add(new LinkedLineBuilder()
+                .Text("Lairs: ").List(lairs, (text, l) => text.Link(l.Name, LegendRef.ForLair(l.Id)).Text(l.IsLeft ? " (left)" : string.Empty)).Text(".")
+                .Build());
+        }
+
+        var target = LegendRef.ForKind(creature);
+        return new LegendEntry(target, creature.PluralName, "Creature", description, TimelineOf(timelines, target), IsGone: false);
+    }
+
+    private static LegendEntry LairEntry(WorldState world, Lair lair, Dictionary<LegendRef, List<LegendTimelineItem>> timelines)
+    {
+        var owner = world.FigureById(lair.Owner);
+        var biome = world.Map[lair.Position.X, lair.Position.Y].Biome;
+        var description = new List<LinkedLine>
+        {
+            new LinkedLineBuilder()
+                .Text("The lair of ").Link(owner.Name, LegendRef.ForFigure(owner.Id))
+                .Text(", a ").Link(owner.Kind.Name.ToLowerInvariant(), LegendRef.ForKind(owner.Kind))
+                .Text($", in the {BiomeName(biome)} at {lair.Position}.")
+                .Build(),
+            LinkedLine.Plain($"Made in {lair.Established}."),
+        };
+
+        if (lair.LeftBy is { } left)
+        {
+            description.Add(LinkedLine.Plain($"Left in {world.Events[left].Date}."));
+        }
+        else if (!owner.IsAlive)
+        {
+            description.Add(LinkedLine.Plain("Its owner is dead, and no one lives here now."));
+        }
+
+        int hoard = (int)Math.Round(lair.Hoard);
+        description.Add(LinkedLine.Plain(hoard == 0 ? "There is no hoard here." : Invariant($"Its hoard holds {hoard} gold.")));
+
+        bool gone = lair.IsLeft || !owner.IsAlive;
+        var target = LegendRef.ForLair(lair.Id);
+        string subtitle = $"{owner.Kind.Name} lair" + (gone ? ", empty" : string.Empty);
+        return new LegendEntry(target, lair.Name, subtitle, description, TimelineOf(timelines, target), gone);
     }
 
     private static void AddSettlementList(List<LinkedLine> description, string lead, List<Settlement> settlements)

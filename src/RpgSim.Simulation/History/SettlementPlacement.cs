@@ -43,7 +43,9 @@ public static class SettlementPlacement
                 break;
             }
 
-            bool farFromOthers = world.Settlements.All(s => s.Position.StepsTo(position) >= InitialSpacing)
+            // A lair's region is taken, but nobody knows to keep away from it.
+            bool farFromOthers = world.SiteAt(position) is null
+                && world.Settlements.All(s => s.Position.StepsTo(position) >= InitialSpacing)
                 && chosen.All(other => other.StepsTo(position) >= InitialSpacing);
             if (farFromOthers)
             {
@@ -114,8 +116,8 @@ public static class SettlementPlacement
 
     // Far enough from every standing settlement. Abandoned ones do not keep
     // settlers away, but their own region stays theirs: a region holds at
-    // most one settlement, abandoned or not.
+    // most one site, abandoned or not. Lairs only take their own region.
     private static bool IsFree(WorldState world, RegionPosition position) =>
-        world.SettlementAt(position) is null
+        world.SiteAt(position) is null
         && world.Settlements.All(s => s.IsAbandoned || s.Position.StepsTo(position) >= MinimumSpacing);
 }

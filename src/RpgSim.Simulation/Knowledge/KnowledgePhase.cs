@@ -51,7 +51,8 @@ public static class KnowledgePhase
         {
             var historyEvent = world.Events.All[id];
             int salience = Salience.Of(historyEvent, world);
-            var sites = historyEvent.Sites.Distinct().ToList();
+            // Only settlements witness and are learned of; lairs are not (yet) known to anyone.
+            var sites = historyEvent.Sites.Distinct().Where(site => world.SiteById(site) is Settlement).ToList();
             var witnesses = historyEvent is SettlementAbandoned abandoned
                 ? [.. world.SettlementById(abandoned.Settlement).TradePartners]
                 : sites;
@@ -127,8 +128,7 @@ public static class KnowledgePhase
 
         foreach (var figure in world.Figures.Where(f => f.IsAlive && f.IsAdult(world.Date) && f.Home is not null))
         {
-            var home = world.SettlementById(figure.Home!.Value);
-            if (home.Position != figure.Position)
+            if (world.SiteById(figure.Home!.Value) is not Settlement home || home.Position != figure.Position)
             {
                 continue;
             }

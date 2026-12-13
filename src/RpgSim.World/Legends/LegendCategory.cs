@@ -9,8 +9,14 @@ public enum LegendCategory
     /// <summary>A people, such as the humans.</summary>
     People,
 
+    /// <summary>A creature kind that is not a people, such as dragons.</summary>
+    Creature,
+
     /// <summary>A settlement, inhabited or abandoned.</summary>
     Settlement,
+
+    /// <summary>A monster's lair, lived in or left.</summary>
+    Lair,
 
     /// <summary>A named figure, living or dead.</summary>
     Figure,

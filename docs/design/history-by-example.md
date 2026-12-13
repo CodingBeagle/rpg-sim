@@ -15,23 +15,33 @@ Where nothing in those ten years shows a rule at work, the example says
 
 ## The shape of a run
 
-`HistorySimulation.Run` generates the world, founds the first settlements,
-then calls `AdvanceMonth` once per month for 200 years (2,400 months). Each
-month runs four phases in a fixed order, then moves the calendar on.
+`HistorySimulation.Run` generates the world, begins the first age, lets the
+first dragon appear, then calls `AdvanceMonth` once per month. The agreed run
+(`HistorySettings.Prototype`) is 500 years: a 300-year Age of Legends with
+only dragons, then the peoples appear and found their first settlements, and
+200 years of the Age of Peoples follow. Short runs and tests use the default
+settings, which start the peoples in year 1 with no Age of Legends. Each
+month first checks whether the peoples appear or a new dragon may appear,
+then runs four phases in a fixed order, then moves the calendar on.
 
 ```mermaid
 flowchart TD
     Run["HistorySimulation.Run(seed, settings, kinds)"] --> Begin["HistorySimulation.Begin"]
     Begin --> Gen["RegionMapGenerator.Generate: ElevationStage, ClimateStage, BiomeClassifier"]
-    Gen --> First["FoundFirstSettlements: 4 per people, via SettlementPlacement.InitialSites and SettlementFounding.Found"]
-    First --> Loop{"More months?"}
-    Loop -- yes --> S["1. SettlementPhase.Run: food, population, wealth, abandoning, settlers"]
+    Gen --> Age["BeginAge: the Age of Legends (or straight to the Age of Peoples)"]
+    Age --> Monsters["MonsterSpawning.AppearAtStart: 1 dragon with its lair"]
+    Monsters --> Loop{"More months?"}
+    Loop -- yes --> Peoples{"Age of Legends over this month?"}
+    Peoples -- yes --> First["PeoplesAppear: the Age of Peoples begins; FoundFirstSettlements, 4 per people"]
+    Peoples -- no --> Spawn
+    First --> Spawn["MonsterSpawning.Run: every 50 years, a 20% chance of another dragon"]
+    Spawn --> S["1. SettlementPhase.Run: food, population, wealth, abandoning, settlers"]
     S --> F["2. FigurePhase.Run: old age, leaving abandoned homes, leaders, notables, yearly friends, couples and children"]
     F --> D["3. DecisionPhase.Run: every adult figure decides and acts for the month"]
     D --> K["4. KnowledgePhase.Run: witnesses learn the month's events, then news is shared"]
     K --> Next["World.Date = World.Date.Next()"]
     Next --> Loop
-    Loop -- no --> Done["WorldState: map, settlements, figures, event log, decision logs, knowledge"]
+    Loop -- no --> Done["WorldState: map, ages, sites, figures, event log, decision logs, knowledge"]
 ```
 
 Some rules hold everywhere:
@@ -54,8 +64,13 @@ classDiagram
         RegionMap Map
         GameDate Date
         EventLog Events
-        Settlements
+        Ages
+        Sites: Settlements and Lairs
         Figures
+    }
+    class Lair {
+        Owner, Position
+        Hoard, LeftBy
     }
     class Settlement {
         People, Position
@@ -84,6 +99,7 @@ classDiagram
         DecisionLogEntry spans
     }
     WorldState --> Settlement
+    WorldState --> Lair
     WorldState --> Figure
     WorldState --> EventLog
     Settlement --> KnowledgeStore
@@ -94,14 +110,17 @@ classDiagram
 
 ## Example 1: a world begins
 
-**What happens.** In seed 1, year 1, month 1, 157 humans found Wolfby at
-(18, 44). The same month Edric of Wolfby, a 24-year-old man, rises to
-prominence and becomes Wolfby's first leader. Three more human towns and
-four orc towns are founded the same way.
+**What happens.** In seed 1, year 1, month 1 (the ten-year snapshot runs
+with the peoples from the start), the dragon Morvex appears first (Example
+7). Then the Age of Peoples begins and 157 humans found Wolfby at (18, 44).
+The same month Wenric of Wolfby, a 26-year-old man, rises to prominence and
+becomes Wolfby's first leader. Three more human towns and four orc towns are
+founded the same way.
 
-**How it comes out of the code.** `Begin` builds the map, then for each
-people (kinds whose category is `people`, in id order) picks the most fertile
-regions of its habitats, at least 10 steps from any other settlement, and
+**How it comes out of the code.** `PeoplesAppear` begins the Age of Peoples,
+then for each people (kinds whose category is `people`, in id order) picks
+the most fertile free regions of its habitats (a lair's region is taken),
+at least 10 steps from any other settlement, and
 founds a settlement of 80 to 160 people on each. Founding opens the
 leadership but does not fill it: the figure phase does that in the first
 month, and finds nobody to inherit, so someone rises from the people.
@@ -130,7 +149,7 @@ sequenceDiagram
     FC->>W: new Figure: sex, name, lifespan, RollPersonality
     FC->>W: Beliefs.PinHome, Wolfby.AddResident
     FC->>W: Events.Add(FigureEmerged)
-    FP->>W: Wolfby.SetLeader(Edric), Events.Add(BecameLeader)
+    FP->>W: Wolfby.SetLeader(Wenric), Events.Add(BecameLeader)
     HS->>KP: Run(world, first new event)
     KP->>W: Wolfby learns its own events first-hand
 ```
@@ -143,13 +162,16 @@ Two consequences worth knowing:
   found new settlements between them.
 - **Leaders never travel** (`Trips.MayTravel`), so the first leaders' decision
   logs are one long "Stayed home" span with no alternatives:
-  *"Stayed home in Wolfby (until year 10, month 12). Chosen (0.91): protect
-  home (loyalty 71), survive (always)."*
+  *"Stayed home in Wolfby (until year 10, month 12). Chosen (0.59): protect
+  home (loyalty 42), survive (always)."*
 
 ## Example 2: a settlement grows and sends out settlers
 
-**What happens.** Skar-Zar, an orc town, grows for nine years. In year 9,
-month 12, 41 of its people leave and found Mor-Gul at (11, 24). Skar-Zar and
+This example is made up (no town sends out settlers in the snapshot's ten
+years); the rules are the real ones.
+
+**What happens.** Say Skar-Zar, an orc town, grows for nine years. Then 41
+of its people leave and found Mor-Gul a few regions away. Skar-Zar and
 Mor-Gul begin to trade, and Grukh of Mor-Gul rises to lead the new town.
 
 **How it comes out of the code.** Every month, `SettlementPhase.Run` takes
@@ -187,9 +209,9 @@ Example 5).
 
 ## Example 3: a figure is born, grows up, pairs up and dies
 
-**What happens.** Thoksha leads Skar-Zar. In year 7 she and Nargul of
-Skar-Zar become close friends; in year 8 they become partners, and the same
-month their daughter Rokza of Skar-Zar is born. Rokza takes after her
+**What happens.** Thoksha leads Mor-Nak. In year 7 she and Nargul of
+Mor-Nak become close friends; in year 8 they become partners, and the same
+month their daughter Rokza of Mor-Nak is born. Rokza takes after her
 parents. At 12, an orc's adult age, she starts making her own decisions.
 Say that decades later Thoksha dies of old age: her eldest adult child,
 Rokza, inherits the leadership.
@@ -238,23 +260,21 @@ knew: a figure's knowledge dies with it.
 
 ## Example 4: a figure goes exploring and comes home
 
-**What happens.** Thokok of Bul-Dum, an orc with ambition 85, courage 52,
+**What happens.** Thokok of Skar-Zar, an orc with ambition 85, courage 52,
 greed 43 and loyalty 34, rises to prominence in year 3. His decision log
 reads (shortened):
 
 | When | Decision | Score | Next best |
 | --- | --- | --- | --- |
-| Year 3, months 6 to 7 | Stayed home in Bul-Dum | 0.53 | exploring 0.50 |
-| Year 3, month 8 | Set out to explore toward (52, 15); went through (50, 19), (51, 18) | 0.53 | staying home 0.51 |
-| Year 3, month 9 | Kept exploring; went through (52, 17), (52, 16) | 0.65 | heading home 0.51 |
-| Year 3, month 10 | Kept exploring; went through (52, 15); arrived | 0.69 | heading home 0.50 |
-| Year 3, month 11 | Turned for home to Bul-Dum | 0.51 | |
-| Year 4, month 1 | Travelled on toward home; arrived | 0.66 | |
-| Year 4, month 2 to year 5, month 1 | Stayed home in Bul-Dum | 0.52 | exploring 0.05 |
+| Year 3, month 6 | Set out to explore toward (17, 27); went through (15, 25), (16, 26) | 0.51 | staying home 0.50 |
+| Year 3, month 7 | Kept exploring; went through (17, 27); arrived | 0.67 | heading home 0.50 |
+| Year 3, month 8 | Turned for home to Skar-Zar | 0.52 | |
+| Year 3, month 9 | Travelled on toward home; arrived | 0.65 | |
+| Year 3, month 10 to year 4, month 9 | Stayed home in Skar-Zar | 0.54 | exploring 0.05 |
 
-The world's event log gets one line for the whole trip: *"Thokok of Bul-Dum
-came home to Bul-Dum. (decided in figure 14 decision 4, figure 14 decision
-6)"*.
+The world's event log gets one line for the whole trip: *"Thokok of Skar-Zar
+came home to Skar-Zar. (decided in figure 16 decision 2, figure 16 decision
+3)"*.
 
 **How it comes out of the code.** Every month, `DecisionPhase.Decide` runs
 for every living adult figure, in id order:
@@ -301,13 +321,14 @@ commitment bonus.
 | Go home (`GoHomeAction`) | same as staying home | none | 0.49 |
 | Explore, a month after coming home | 0.50 | back home only 1 month: × 1/12 | 0.04 |
 
-The nudge (0 to 0.05) decides close calls, which is why Thokok stayed home
-for two months before setting out. Once he arrived at his goal,
+The nudge (0 to 0.05) decides close calls, which is why Thokok's very first
+choice went to exploring, 0.51 against 0.50. Once he arrived at his goal,
 `ExploreAction.Arrive` did nothing and the journey ended. With no trip to
 carry on and away from home, going home was his only option: visiting and
 moving are open only from home or while still outbound, which is why those
 months show no alternatives. Arriving home sets
-`Figure.CameHome`, which holds him back for 12 months, and
+`Figure.CameHome`, which holds him back for his kind's `restMonths` (12 for
+orcs and humans, 240 for dragons), and
 `GoHomeAction.Arrive` logs `FigureReturned`, citing the decision that began
 the way home and the one that finished it.
 
@@ -315,7 +336,7 @@ The rest of the explore rules: it is only open from home (or to carry on),
 not to leaders or the old (`Trips.MayTravel`), and its goal is a random land
 region one and a half to three months away (`ExploreAction.ChooseGoal`,
 using `TravelMap.LandWithin`). Orcs and humans walk 2 regions a month and
-keep to land; dragons would fly 8 and go straight. A partner at home and
+keep to land; dragons fly 8 and go straight. A partner at home and
 young children at home each halve the score of setting out
 (`Trips.SettingOutFactors`).
 
@@ -332,7 +353,7 @@ both know of it at once, and each knows where the other is. In the same
 month Skar-Zar tells Mor-Gul its two most interesting pieces of news that
 Mor-Gul does not have yet. From then on the founding is news that can travel
 one trade link further each month. Grukh, who rose to lead Mor-Gul, knows of
-his own rise first-hand.
+his own rise first-hand. (Like Example 2, this one is made up.)
 
 **How it comes out of the code.** The knowledge phase runs last, after every
 event of the month is in the log.
@@ -416,16 +437,56 @@ What can go wrong for A, all from the same rules:
   `MoveHomeAction` is then A's only option, and any known settlement of its
   people serves it.
 
+## Example 7: a dragon in the Age of Legends
+
+**What happens.** In seed 1, year 1, month 1, Morvex, a female dragon aged
+181, appears in the mountains at (35, 29) and makes her lair there,
+Morvex's Mountain Lair, with no hoard: gold only comes from raids, and in the
+Age of Legends there is nobody to raid. She flies out to explore at once,
+comes home after six months, and rests in her lair for years before the next
+flight. In the full 500-year run she moves her lair three times, and in year
+401 a second dragon, Tharvex, appears. When the peoples appear in year 301,
+nobody knows of the lairs: a town can be founded right next to one.
+
+**How it comes out of the code.**
+
+```mermaid
+flowchart TD
+    Appear["MonsterSpawning.Appear(world, dragon kind, dice)"] --> Sites["LairSites: habitat regions (mountain, glacier, desert) with no site, 12+ steps from lairs still lived in"]
+    Sites --> Pick["pick one at random; roll sex, name, traits; age from grown (50) to 10% of the shortest lifespan"]
+    Pick --> Fig["new Figure with no birthplace; MonsterAppeared"]
+    Fig --> Lair["MakeLair: new Lair site (hoard 0), LairMade citing the appearance; figure.Home = lair"]
+    Lair --> Month["every month: DecisionPhase, like any figure"]
+    Month --> Rest["rest (StayHomeAction): serves survive"]
+    Month --> Explore["explore: serves glory and wealth, held back by the 240-month rest ramp after each trip"]
+    Month --> Move["move-lair (MoveLairAction): only after 20 years in a lair, on a 1-in-1,200 monthly restless roll"]
+    Move --> Fly["fly up to 3 months to a free lair region; on arrival MakeLair: hoard moves, old lair is left (LairMade cites the decisions)"]
+```
+
+A dragon is an ordinary figure with an unusual kind. Its home is a `Lair`
+instead of a `Settlement`: both are `Site`s and share one id sequence and
+the rule of one site per region (`WorldState.AddLair`, `SiteAt`). The same
+decision phase runs it, with the actions its JSON lists (`rest`, `explore`,
+`go-home`, `move-lair`), so its flights show up in its decision log like
+anyone's trips. On its flights it sees settlements and learns of them, but it
+never swaps news with anyone (`TravelAction.SwapNews` skips monsters), and no
+settlement learns of a lair: events at lairs are witnessed by nobody
+(`KnowledgePhase.Witness` only counts settlements). Dragons live 2,000 to
+5,000 years, so none dies of age in a run.
+
+The ages are `WorldAge` records in `WorldState.Ages`, each begun by an
+`AgeBegan` event. The legends overview lists them, and dragons and lairs
+get their own pages (the Creatures and Lairs groups).
+
 ## Not built yet
 
-The design describes more than the code does. As of build step 8, none of
-these exist in the code:
+The design describes more than the code does. As of build step 9 (first
+part: ages, dragons and lairs), none of these exist in the code:
 
-- **Dragons in the world.** `dragon.json` defines the kind, but only peoples
-  found settlements and only settlements produce figures, so no dragon is
-  ever created. Monster spawning, lairs and hoards are step 9.
-- **Raids, combat and ruins.** No fights, no wounds or health, no ruins as
-  sites, no survivors fleeing to other towns (step 9).
+- **Raids, combat and ruins.** Dragons never attack: no raid action, no
+  fights, no wounds or health, no loot for hoards, no ruins as sites, no
+  survivors fleeing to other towns, and nobody learns where a lair is
+  (step 9, second part).
 - **Grudges and revenge.** Relationships are family and friendship only;
   `GoalWeights` gives take revenge a weight of 0. Revenge hunts, glory hunts
   and promoting survivors of notable events are step 10.

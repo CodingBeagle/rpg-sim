@@ -412,7 +412,9 @@ public sealed class LegendsView : IDisposable
     private static string Heading(LegendCategory category) => category switch
     {
         LegendCategory.People => "PEOPLES",
+        LegendCategory.Creature => "CREATURES",
         LegendCategory.Settlement => "SETTLEMENTS",
+        LegendCategory.Lair => "LAIRS",
         LegendCategory.Figure => "FIGURES",
         _ => category.ToString().ToUpperInvariant(),
     };

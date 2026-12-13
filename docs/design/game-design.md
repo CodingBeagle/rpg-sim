@@ -96,7 +96,7 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 | World size | 64×64 regions, grown later |
 | Terrain | Noise heightmap → ocean, land, mountains; temperature from latitude and height; simple rainfall; biome lookup. No rivers, erosion or caves yet |
 | Resources | Food and wealth only, as numbers per region and settlement |
-| Entity kinds | Humans, orcs (peoples) and dragons (monster). Wild animals are only a food number |
+| Entity kinds | Humans, orcs (peoples) and dragons (monster, very rare: one at the start, then a 20% chance every 50 years). Wild animals are only a food number |
 | Fidelity | Tiered. Settlements hold population counts. Figures are leaders, monsters, adventurers and anyone promoted by a notable event |
 | Life cycle | Figures are born, age and die; peoples produce new figures from their population. Dragons do not breed: they appear rarely in remote suitable regions and live for centuries |
 | Personality | Six traits on 0–100: aggression, greed, courage, ambition, sociability, loyalty. Each kind sets the range |
@@ -108,14 +108,14 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 | Economy | Abstract food and wealth; neighbouring settlements trade, raising both sides' wealth. No item types yet |
 | Conflict | Abstract strength plus dice; outcomes are killed, wounded, fled or looted. A monster against a village is a settlement-level battle |
 | Rumors | Witnesses learn of events. Knowledge spreads between settlements along trade and travel, and between figures who meet. Retellings can lose detail or exaggerate numbers |
-| Time | One monthly tick for everything; 200 years |
+| Time | One monthly tick for everything; 500 years: a 300-year Age of Legends with only dragons, then 200 years with the peoples (changed from 200 years on 2026-12-13) |
 | Budget | Under 30 seconds for the whole run |
 | Determinism | Strict: same seed and version give an identical history, checked by a short seed-1 snapshot test. The simulation loop is single-threaded |
 | Kind definitions | JSON data files from day one, loaded by the framework-free simulation |
 | After the player arrives | Not in the prototype, but nothing may assume history ends |
 | Setting | Predefined classic kinds with generated individuals and names. Whether magic, gods or religion belong in the long-term vision is open |
 
-**Build order.** The prototype lands as small pull requests, each ending in something that runs or is tested. The table above is the target; until step 12 is done, parts of it (dragons, conflict, distorted rumours, figures meeting, the text export) are not built yet.
+**Build order.** The prototype lands as small pull requests, each ending in something that runs or is tested. The table above is the target; until step 12 is done, parts of it (conflict, distorted rumours, figures meeting, the text export) are not built yet.
 
 1. Simulation project, deterministic random numbers and noise. *Done.*
 2. Region world model and terrain, climate and biome generation. *Done.*
@@ -125,7 +125,7 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 6. Figures: birth, ageing, death, personality, names. *Done.*
 7. Utility AI with logged reasons, and travel between regions. *Done.*
 8. Knowledge and rumors. *Done (no distortion, as decided).*
-9. Dragons, raids and combat. *Next.*
+9. Ages, dragons, raids and combat. *In progress: ages, dragons and lairs done; raids and combat next.*
 10. Adventurers: glory, monster hunting, revenge, promotion of survivors.
 11. Legends viewer (click a site or figure, read its timeline) and text export. *Viewer done early, as a searchable wiki; text export and sites on the map not yet.*
 12. Performance pass against the 30-second budget.

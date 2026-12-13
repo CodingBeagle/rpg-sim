@@ -103,9 +103,9 @@ public static class FigurePhase
             figure.Died = world.Date;
             var died = world.Events.Add(new FigureDied(
                 world.Events.NextId, world.Date, [], figure.Id, figure.Home, figure.AgeInYears(world.Date)));
-            if (figure.Home is { } home)
+            if (figure.Home is { } home && world.SiteById(home) is Settlement settlement)
             {
-                world.SettlementById(home).RemoveResident(figure.Id, died.Id);
+                settlement.RemoveResident(figure.Id, died.Id);
             }
         }
     }
@@ -116,7 +116,7 @@ public static class FigurePhase
     // have a new home to head back to.
     private static void LeaveAbandonedHomes(WorldState world, List<Figure> living)
     {
-        foreach (var figure in living.Where(f => f.IsAlive && f.Home is { } home && world.SettlementById(home).IsAbandoned))
+        foreach (var figure in living.Where(f => f.IsAlive && f.Home is { } home && world.SiteById(home) is Settlement { IsAbandoned: true }))
         {
             var home = world.SettlementById(figure.Home!.Value);
             var destination = home.TradePartners.Select(world.SettlementById).FirstOrDefault(s => !s.IsAbandoned);

@@ -1,4 +1,5 @@
 using RpgSim.World.History;
+using RpgSim.World.Sites;
 
 namespace RpgSim.Simulation.Knowledge;
 
@@ -43,5 +44,5 @@ public static class Salience
 
     // A leader's death leaves the seat to be filled, with the dead leader as the former one.
     private static bool WasLeader(WorldState world, FigureDied died) =>
-        died.Home is { } home && world.SettlementById(home).FormerLeaderId == died.Figure;
+        died.Home is { } home && world.SiteById(home) is Settlement settlement && settlement.FormerLeaderId == died.Figure;
 }
