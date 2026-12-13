@@ -10,9 +10,10 @@ namespace RpgSim.Simulation.History;
 
 /// <summary>
 /// Runs the world's history: places the first settlements, then advances
-/// the world one month at a time through a fixed order of phases. See the
-/// design document's "History simulation design" tab for the full plan;
-/// phases are added step by step.
+/// the world one month at a time through a fixed order of phases. The full
+/// plan is in docs/design/history-simulation.md, and a walkthrough of the
+/// built phases in docs/design/history-by-example.md; phases are added step
+/// by step.
 /// </summary>
 public sealed class HistorySimulation
 {
