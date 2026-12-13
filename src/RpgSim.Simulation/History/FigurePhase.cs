@@ -107,6 +107,7 @@ public static class FigurePhase
             figure.Died = world.Date;
             var died = world.Events.Add(new FigureDied(
                 world.Events.NextId, world.Date, [], figure.Id, figure.Home, figure.AgeInYears(world.Date)));
+            figure.DeathEvent = died.Id;
             if (figure.Home is { } home && world.SiteById(home) is Settlement settlement)
             {
                 settlement.RemoveResident(figure.Id, died.Id);

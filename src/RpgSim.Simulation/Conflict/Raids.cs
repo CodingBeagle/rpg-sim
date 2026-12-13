@@ -134,7 +134,7 @@ public static class Raids
         if (outcome == RaidOutcome.RaiderSlain)
         {
             raider.Died = world.Date;
-            world.Events.Add(new FigureKilled(world.Events.NextId, world.Date, [raid.Id], raider.Id, null, settlement.Id));
+            raider.DeathEvent = world.Events.Add(new FigureKilled(world.Events.NextId, world.Date, [raid.Id], raider.Id, null, settlement.Id)).Id;
         }
 
         if (settlement.Population < SettlementPhase.AbandonBelow)
@@ -164,6 +164,7 @@ public static class Raids
 
             figure.Died = world.Date;
             var death = world.Events.Add(new FigureKilled(world.Events.NextId, world.Date, [raid], figure.Id, raider.Id, settlement.Id));
+            figure.DeathEvent = death.Id;
             settlement.RemoveResident(figure.Id, death.Id);
             Grudges.Killed(world, figure, raider.Id, death.Id);
         }

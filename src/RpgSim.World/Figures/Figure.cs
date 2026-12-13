@@ -82,6 +82,9 @@ public sealed class Figure
 
     public bool IsAlive => Died is null;
 
+    /// <summary>The event in which the figure died (of old age or killed), or null while alive.</summary>
+    public EventId? DeathEvent { get; set; }
+
     /// <summary>The settlement the figure lives in, or null if it has none.</summary>
     public SiteId? Home { get; set; }
 
@@ -118,6 +121,13 @@ public sealed class Figure
 
     /// <summary>Every tie to another figure, in the order they formed.</summary>
     public IReadOnlyList<Relationship> Relationships => _relationships;
+
+    /// <summary>
+    /// The hunter whose party the figure travels with, or null. While it
+    /// follows, the hunter's decisions move it, and its log records that it
+    /// went along.
+    /// </summary>
+    public FigureId? Following { get; set; }
 
     /// <summary>How hurt the figure is.</summary>
     public Health Health { get; set; } = Health.Healthy;
