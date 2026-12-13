@@ -109,6 +109,14 @@ public sealed class WorldLegendsTests
             legends.Get(LegendRef.ForFigure(widow.Id)).Description,
             line => line.PlainText == "Holds a strong grudge against Vyrnax, for the killing of a partner (year 6, month 1).");
         Assert.Contains(legends.Get(LegendRef.ForFigure(dragon.Id)).Description, line => line.PlainText == "Wounded since year 6, month 1.");
+
+        var lair = new Lair(world.NextSiteId, "Vyrnax's Lair", new RegionPosition(7, 7), dragon.Id, GameDate.Start);
+        world.AddLair(lair);
+        var hunt = log.Add(new LairAttacked(
+            log.NextId, new GameDate(61), [], widow.Id, [], new SiteId(0), dragon.Id, lair.Id, HuntOutcome.MonsterWounded, 21, 3, 0.0, Health.BadlyWounded));
+        Assert.Equal(
+            "Edda of Ashford and a party of 21 from Ashford attacked Vyrnax in Vyrnax's Lair and left it badly wounded, but were driven off, losing 3.",
+            HistoryText.Sentence(hunt, world).PlainText);
     }
 
     [Fact]

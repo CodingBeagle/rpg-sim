@@ -63,6 +63,8 @@ public abstract class TravelAction : FigureAction
             Beliefs.SeesLair(context.World, figure, lair);
         }
 
+        AfterMove(context, travel);
+
         if (journey.HasArrived)
         {
             EndJourney(figure);
@@ -98,8 +100,10 @@ public abstract class TravelAction : FigureAction
         }
 
         var told = figure.Home is { } home ? FactSource.From(home) : FactSource.FirstHand;
-        var place = figure.Knowledge.About(FactSubject.Of(site))
-            ?? context.KnownPlaces.FirstOrDefault(p => p.Site == site)?.RetoldBy(told, context.World.Date);
+        var known = context.World.SiteById(site) is Lair
+            ? Beliefs.KnownLairs(context.World, figure).FirstOrDefault(p => p.Site == site)
+            : context.KnownPlaces.FirstOrDefault(p => p.Site == site);
+        var place = figure.Knowledge.About(FactSubject.Of(site)) ?? known?.RetoldBy(told, context.World.Date);
         if (place is not null)
         {
             figure.Knowledge.LearnPinned(place);
@@ -119,6 +123,14 @@ public abstract class TravelAction : FigureAction
                 settlement.Knowledge, FactSource.From(settlement.Id), FactSubject.Of(settlement.Id),
                 KnowledgePhase.FactsSwappedOnArrival, context.World.Date);
         }
+    }
+
+    /// <summary>
+    /// Called each month once the figure has moved, before it arrives
+    /// anywhere: for actions that take others along. Does nothing by default.
+    /// </summary>
+    protected virtual void AfterMove(DecisionContext context, TravelDecision decision)
+    {
     }
 
     /// <summary>Where a figure setting out on <paramref name="chosen"/> heads for: by default, the target settlement.</summary>

@@ -533,15 +533,43 @@ and one row in `Grudges.BaseStrength`. A repelled dragon flies home wounded;
 `FigurePhase` heals one step every 6 months, and a badly wounded dragon is
 not offered raids until it is only wounded.
 
+## Example 9: a hunting party attacks a dragon
+
+**What happens.** In seed 1, Morvex has burned Hollowham in year 442 and
+looted it before, and a raided town learns its raider's lair. In year 447,
+month 3, Joreth of Hollowham leads a party of 22 (with 5% of the town as
+fighters) to Morvex's Mountain Lair IV: *"Joreth of
+Hollowham and a party of 22 from Hollowham attacked Morvex in Morvex's
+Mountain Lair IV and were driven off, losing 11."* Morvex now holds an
+"attacked" grudge against Joreth, which makes Hollowham a likelier target
+for her next raid. Across seeds 1 to 6 there are 12 hunts over 200 years of
+the Age of Peoples, none successful yet: a party of about 20 has about 4%
+against a healthy dragon, and parties seldom hear of a wounded one in time.
+
+**How it comes out of the code.**
+
+```mermaid
+flowchart TD
+    Know["Beliefs.KnownLairs: lair facts from raids or sightings, not known to be left or ownerless"] --> Options
+    Options["HuntAction.Options: revenge (grudge against the owner), glory 1.0, wealth by believed hoard"] --> Fear["× distance, family at home, fear = p + courage² × (1 − p), p from the party it would lead vs the monster's believed health"]
+    Fear --> Set["set out: grudge-holders at home join (Figure.Following); each month AfterMove moves them and logs FollowedHunt"]
+    Set --> Arrive{"HuntAction.Arrive at the lair"}
+    Arrive -- "left or owner dead" --> Learn["learn why, disband, go home"]
+    Arrive -- "owner out" --> Wait["wait (Journey.WaitingSince), up to 3 months"]
+    Arrive -- "owner home" --> Fight["Hunts.Resolve: one roll, party vs monster × 1.25"]
+    Fight --> Out["slain / wounded and driven off / driven off; deaths, hoard share, LairAttacked event"]
+    Out --> Grudge["survivor monster: Grudges.Harmed(monster, hunter, Attacked); RaidAction adds revenge for the hunter's town"]
+```
+
 ## Not built yet
 
-The design describes more than the code does. As of build step 9 (ages,
-dragons, lairs, raids, wounds and grudges), none of these exist in the code:
+The design describes more than the code does. As of build step 10 (ages, dragons,
+lairs, raids, wounds, grudges, revenge and hunts), none of these exist in the
+code:
 
-- **Acting on grudges.** `GoalWeights` gives take revenge the strength of
-  the figure's strongest grudge, but no action serves it yet. Revenge hunts,
-  glory hunts, fights between figures and anyone going to a lair are the rest
-  of step 10. Only monsters can be wounded.
+- **Fights between figures on the road.** Hunts only happen at a lair, and
+  figures are not tracked per region, so a hunter never meets its quarry
+  elsewhere. Only monsters can be wounded. Nobody loots an unguarded hoard.
 - **Meetings on the road.** Figures are not tracked per region, never meet
   each other, and do not swap news with each other; they only swap news with
   settlements.
