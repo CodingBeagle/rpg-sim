@@ -169,7 +169,7 @@ flowchart TD
     Empty -- yes --> Abandon["Log SettlementAbandoned; settlement.Abandon"]
     Empty -- no --> Crowded{"90% of the stable population, 2 months of food, and a 1% roll?"}
     Crowded -- no --> End["next settlement"]
-    Crowded -- yes --> Dest["SettlementPlacement.SettlerDestination: best free habitat region within 8 steps, 3+ from others"]
+    Crowded -- yes --> Dest["SettlementPlacement.SettlerDestination: best free habitat region within 8 steps, 3+ from standing settlements, not on an abandoned one's site"]
     Dest --> Found["25% of the people leave with 6 months of food each; SettlementFounding.Found"]
     Found --> Trade["OpenTrade: up to 3 nearest same-people settlements within 6 steps that have fewer than 5 partners; log TradeBegan"]
 ```

@@ -139,7 +139,7 @@ public sealed class TravelMap
         while (stepsToGoal[at] > 0)
         {
             int best = -1;
-            double bestDistance = double.MaxValue;
+            int bestDistance = int.MaxValue;
             foreach (int next in LandNeighbours(at))
             {
                 if (stepsToGoal[next] != stepsToGoal[at] - 1)
@@ -147,8 +147,12 @@ public sealed class TravelMap
                     continue;
                 }
 
+                // Squared distance in whole numbers: exact, and no Math.Pow
+                // (banned in simulation code, see history-simulation.md).
                 var position = Position(next);
-                double distance = Math.Pow(position.X - to.X, 2) + Math.Pow(position.Y - to.Y, 2);
+                int dx = position.X - to.X;
+                int dy = position.Y - to.Y;
+                int distance = (dx * dx) + (dy * dy);
                 if (distance < bestDistance)
                 {
                     best = next;
