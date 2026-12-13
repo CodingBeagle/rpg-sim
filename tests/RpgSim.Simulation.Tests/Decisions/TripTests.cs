@@ -159,7 +159,7 @@ public sealed class TripTests
         var partner = AddFigure(world, greed: 50, glory: 50, loyalty: 50);
         Figure.Link(mover, RelationshipType.Partner, partner, RelationshipType.Partner);
 
-        var context = new DecisionContext(world, mover, GoalWeights.For(mover), new SeededRandom(1));
+        var context = new DecisionContext(world, mover, GoalWeights.For(world, mover), new SeededRandom(1));
 
         Assert.Empty(new MoveHomeAction().Options(context));
         Assert.NotEmpty(new VisitAction().Options(context));

@@ -74,7 +74,7 @@ public static class KnowledgePhase
     /// on happened learn of it first-hand, and of the other places it
     /// involved; a settlement never forgets its trade partners. An abandonment is also seen by the abandoned settlement's
     /// trade partners, where its survivors go; the settlement itself forgets
-    /// everything.
+    /// everything. A raided settlement also learns where its raider's lair is.
     /// </summary>
     public static void Witness(WorldState world, EventId firstNewEvent)
     {
@@ -135,6 +135,12 @@ public static class KnowledgePhase
                 case FigureKilled killed:
                     world.FigureById(killed.Figure).Knowledge.Clear();
                     break;
+                case SettlementRaided raided when world.FigureById(raided.Raider).Home is { } lairId
+                    && world.SiteById(lairId) is Lair lair
+                    && world.SettlementById(raided.Settlement) is { IsAbandoned: false } victim:
+                    // The raided people watched where the raider flew home.
+                    victim.Knowledge.Learn(SeenLair(world, lair));
+                    break;
             }
         }
     }
@@ -179,6 +185,14 @@ public static class KnowledgePhase
         {
             listener.Learn(fact);
         }
+    }
+
+    /// <summary>A first-hand fact about <paramref name="lair"/> as it is now: where it is, and its hoard.</summary>
+    public static PlaceFact SeenLair(WorldState world, Lair lair)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(lair);
+        return new PlaceFact(world.Date, FactSource.FirstHand, 0, Salience.Place, lair.Id, lair.Position, 0, lair.Hoard, world.Date);
     }
 
     /// <summary>A first-hand fact about <paramref name="settlement"/> as it is now.</summary>
