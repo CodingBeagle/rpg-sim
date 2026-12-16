@@ -21,10 +21,16 @@ namespace RpgSim.Simulation.WorldGeneration.Local;
 /// next to it.
 /// </para>
 /// <para>
+/// Land and sea follow the regions, not the blended height: each region counts
+/// as +1 (land) or −1 (sea), blended the same way, and a coastline noise moves
+/// the shore. So the coast runs between land and sea regions, and a land
+/// region is never flooded just because it lies low.
+/// </para>
+/// <para>
 /// The terrain of a tile is picked from its biome with a vegetation noise
 /// (patches of trees, rock or snow) and a per-tile scatter roll (single bushes
-/// and trees). Local maps are flat for now; elevation only decides water,
-/// beaches and the snow line.
+/// and trees). Local maps are flat for now; elevation only decides biomes
+/// such as mountains and the snow line.
 /// </para>
 /// </remarks>
 public sealed class TerrainField
@@ -39,16 +45,26 @@ public sealed class TerrainField
     private const double VegetationSizeInTiles = 12.0;
     private const int VegetationOctaves = 3;
 
-    // Water shallower than this can be waded through.
-    private const double ShallowWaterMeters = -40.0;
+    // The coastline noise: how far it can push the shore (in units of the
+    // land/sea blend, where land regions are +1 and sea regions −1) and the
+    // size of its features.
+    private const double CoastNoiseStrength = 0.9;
+    private const double CoastNoiseSizeInTiles = 48.0;
+    private const int CoastNoiseOctaves = 4;
 
-    // Land lower than this is beach (sand), except where it is frozen.
-    private const double BeachMeters = 12.0;
+    // Water this close to the shore (in land/sea blend units) is shallow
+    // enough to wade through; land this close is beach, unless frozen.
+    private const double ShallowWaterBand = 0.25;
+    private const double BeachBand = 0.08;
+
+    // Land tiles are at least this high, so they are never classified as sea.
+    private const double LowestLandMeters = 1.0;
 
     private readonly RegionMap _regions;
     private readonly WorldGenSettings _settings;
     private readonly ValueNoise _elevationDetail;
     private readonly ValueNoise _vegetation;
+    private readonly ValueNoise _coast;
     private readonly ulong _scatterSeed;
 
     /// <param name="seed">The world's seed, the same one its region map was generated from.</param>
@@ -65,6 +81,7 @@ public sealed class TerrainField
         var random = new SeededRandom(seed).Fork("local-terrain");
         _elevationDetail = new ValueNoise(random.Fork("elevation-detail").NextUInt64());
         _vegetation = new ValueNoise(random.Fork("vegetation").NextUInt64());
+        _coast = new ValueNoise(random.Fork("coast").NextUInt64());
         _scatterSeed = random.Fork("scatter").NextUInt64();
     }
 
@@ -84,24 +101,31 @@ public sealed class TerrainField
         double regionX = ((tile.X + 0.5) / WorldScale.TilesPerRegion) - 0.5;
         double regionY = ((tile.Y + 0.5) / WorldScale.TilesPerRegion) - 0.5;
 
-        var (elevation, temperature, rainfall) = Blend(regionX, regionY);
+        var (elevation, temperature, rainfall, landness) = Blend(regionX, regionY);
+
+        // Above 0 the tile is land, below it sea; the further from 0, the
+        // further from the shore.
+        double shore = landness + ((_coast.Fractal(
+            tile.X / CoastNoiseSizeInTiles, tile.Y / CoastNoiseSizeInTiles, CoastNoiseOctaves) - 0.5) * 2.0 * CoastNoiseStrength);
 
         double detail = (_elevationDetail.Fractal(
             tile.X / ElevationDetailSizeInTiles, tile.Y / ElevationDetailSizeInTiles, ElevationDetailOctaves) - 0.5)
             * ElevationDetailMeters;
-        double detailedElevation = elevation + detail;
+        double detailedElevation = shore >= 0.0
+            ? Math.Max(elevation + detail, LowestLandMeters)
+            : Math.Min(elevation + detail, -LowestLandMeters);
 
         // Higher ground is colder, by the same lapse rate the climate stage uses.
         temperature -= (Math.Max(detailedElevation, 0.0) - Math.Max(elevation, 0.0)) * ClimateStage.LapseRateCelsiusPerMeter;
 
         var biome = BiomeClassifier.Classify(detailedElevation, temperature, rainfall, _settings.MountainMeters);
-        var terrain = TerrainFor(tile, biome, detailedElevation, temperature);
+        var terrain = TerrainFor(tile, biome, shore, temperature);
         return new TileGround(detailedElevation, temperature, rainfall, biome, terrain);
     }
 
     // Bilinear blend of the four region centres around the point, with a
     // smooth fade so no straight seams show along the lines between centres.
-    private (double Elevation, double Temperature, double Rainfall) Blend(double regionX, double regionY)
+    private (double Elevation, double Temperature, double Rainfall, double Landness) Blend(double regionX, double regionY)
     {
         int left = (int)Math.Floor(regionX);
         int top = (int)Math.Floor(regionY);
@@ -119,7 +143,11 @@ public sealed class TerrainField
                 Lerp(value(bottomLeft), value(bottomRight), fadeX),
                 fadeY);
 
-        return (Mix(r => r.ElevationMeters), Mix(r => r.TemperatureCelsius), Mix(r => r.RainfallMillimeters));
+        return (
+            Mix(r => r.ElevationMeters),
+            Mix(r => r.TemperatureCelsius),
+            Mix(r => r.RainfallMillimeters),
+            Mix(r => r.IsLand ? 1.0 : -1.0));
     }
 
     // Beyond the edge of the map the nearest edge region continues; the map's
@@ -127,17 +155,17 @@ public sealed class TerrainField
     private Region RegionOrSea(int x, int y) =>
         _regions[Math.Clamp(x, 0, _regions.Width - 1), Math.Clamp(y, 0, _regions.Height - 1)];
 
-    private Terrain TerrainFor(TilePosition tile, Biome biome, double elevation, double temperature)
+    private Terrain TerrainFor(TilePosition tile, Biome biome, double shore, double temperature)
     {
         if (biome == Biome.Ocean)
         {
-            return elevation >= ShallowWaterMeters ? Terrain.ShallowWater : Terrain.DeepWater;
+            return shore >= -ShallowWaterBand ? Terrain.ShallowWater : Terrain.DeepWater;
         }
 
         double patch = _vegetation.Fractal(tile.X / VegetationSizeInTiles, tile.Y / VegetationSizeInTiles, VegetationOctaves);
         double scatter = (StableHash.Combine(_scatterSeed, (ulong)tile.X, (ulong)tile.Y) >> 11) * (1.0 / (1UL << 53));
 
-        if (elevation < BeachMeters && temperature >= 0.0 && biome != Biome.Glacier)
+        if (shore < BeachBand && temperature >= 0.0 && biome != Biome.Glacier)
         {
             return Terrain.Sand;
         }
