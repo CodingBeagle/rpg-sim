@@ -379,7 +379,7 @@ flowchart TD
     Share --> T2["each adult figure at home and its settlement: 1 fact each way"]
     T1 --> Hear["then every listener Learns what it was told: Fact.RetoldBy, one more hop"]
     T2 --> Hear
-    Hear --> Tales["Tales.Run: news of salience 85+ becomes a tale in Settlement.Tales; in month 1, each settlement tells each trade partner 1 tale"]
+    Hear --> Tales["Tales.Run: news of salience 85+ becomes a tale in Settlement.Tales, grown once per retelling; in month 1, each settlement tells each trade partner 1 tale, grown once more"]
 ```
 
 What a holder remembers is a `KnowledgeStore`: settlements hold 40 facts and
@@ -397,7 +397,12 @@ starts telling it in its own store of 10 tales, which newer news can never
 push out. Once a year tales also cross trade links on their own
 (`Tales.Share`), and when a town is abandoned its tales go to its first
 standing trade partner (`Tales.CarryAway`). `TaleStages` names a tale a
-legend at 50 years and a myth at 200.
+legend at 50 years and a myth at 200. Tales drift where news does not: each
+retelling multiplies a tale's numbers by a random 0.9 to 1.4
+(`TaleFact.Scale`), and `TaleText.Version` blurs its places and names by
+its hops: the exact site up to 2, "near" a settlement the teller knows up
+to 6, then a biome and a direction from the teller; the monster's name
+goes after 5, the hero's after 9.
 
 Travellers spread news too, outside this phase: on arrival
 (`TravelAction.SwapNews`) a figure and the settlement it reaches swap 2
@@ -585,8 +590,8 @@ code:
   settlements.
 - **Decisions that cite facts or events.** `FigureDecision.Causes` exists but
   nothing fills it yet, and decisions do not record the facts they relied on.
-- **Distorted rumours.** Facts and tales are always true; hops are counted for
-  later. Tales do not drift yet, and nothing points at a dead monster's hoard.
+- **Distorted rumours.** News is always true; only tales drift, and tales
+  change no decision.
 - **Wild food, foraging and fleeing.** Food comes only from a settlement's
   biome yield (`RegionFood`); regions hold no food of their own.
 - **A text export and a map with sites.** The legends viewer is in the app

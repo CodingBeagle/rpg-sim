@@ -1,5 +1,6 @@
 using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.Knowledge;
+using RpgSim.Simulation.Randomness;
 using RpgSim.World.Figures;
 using RpgSim.World.History;
 using RpgSim.World.Kinds;
@@ -35,7 +36,7 @@ public sealed class KnowledgePhaseTests
     {
         var world = ChainOfThree();
 
-        KnowledgePhase.Witness(world, new EventId(0));
+        KnowledgePhase.Witness(world, new EventId(0), new SeededRandom(1));
 
         var ashford = world.Settlements[0].Knowledge;
         var place = Assert.IsType<PlaceFact>(ashford.About(FactSubject.Of(new SiteId(1))));
@@ -48,11 +49,11 @@ public sealed class KnowledgePhaseTests
     public void An_abandonment_is_seen_by_trade_partners_and_the_abandoned_settlement_forgets_everything()
     {
         var world = ChainOfThree();
-        KnowledgePhase.Witness(world, new EventId(0));
+        KnowledgePhase.Witness(world, new EventId(0), new SeededRandom(1));
         var abandoned = world.Events.Add(new SettlementAbandoned(world.Events.NextId, world.Date, [], new SiteId(1)));
         world.Settlements[1].Abandon(abandoned.Id);
 
-        KnowledgePhase.Witness(world, abandoned.Id);
+        KnowledgePhase.Witness(world, abandoned.Id, new SeededRandom(1));
 
         Assert.True(world.Settlements[0].Knowledge.Knows(FactSubject.Of(abandoned.Id)));
         Assert.True(world.Settlements[2].Knowledge.Knows(FactSubject.Of(abandoned.Id)));
@@ -103,7 +104,7 @@ public sealed class KnowledgePhaseTests
 
     private static void RunMonth(WorldState world, EventId firstNewEvent)
     {
-        KnowledgePhase.Run(world, firstNewEvent);
+        KnowledgePhase.Run(world, firstNewEvent, new SeededRandom(1));
         world.Date = world.Date.Next();
     }
 }

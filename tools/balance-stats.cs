@@ -89,7 +89,7 @@ for (int i = 0; i < seeds.Length; i++)
     Add("Hunters' party members killed", i, events.OfType<LairAttacked>().Sum(e => e.Killed));
     Add("Monster grudges (ever)", i, world.Figures.Where(f => f.Kind.Category == KindCategory.Monster).Sum(f => f.Grudges.Count));
     Add("**Tales**", i, double.NaN);
-    var told = world.Settlements.SelectMany(s => s.Tales.Facts.OfType<EventFact>()).GroupBy(f => f.Event).ToList();
+    var told = world.Settlements.SelectMany(s => s.Tales.Facts.OfType<TaleFact>()).GroupBy(f => f.Event).ToList();
     Add("Events that became tales (ever)", i, world.Tales.Count);
     Add("Tales still told at the end", i, told.Count);
     foreach (var stage in Enum.GetValues<TaleStage>())
@@ -99,6 +99,8 @@ for (int i = 0; i < seeds.Length; i++)
 
     Add("Mean settlements telling a tale", i, told.Count == 0 ? 0 : Math.Round(told.Average(g => g.Count()), 1));
     Add("Most retellings of a tale", i, told.Count == 0 ? 0 : told.Max(g => g.Max(f => f.Hops)));
+    Add("Mean growth of numbers, all tellings (x)", i, told.Count == 0 ? 0 : Math.Round(told.SelectMany(g => g).Average(f => f.Scale), 1));
+    Add("Largest growth of numbers (x)", i, told.Count == 0 ? 0 : Math.Round(told.Max(g => g.Max(f => f.Scale)), 1));
     Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"seed {seeds[i]}: {seconds:F1}s"));
 }
 

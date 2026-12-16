@@ -27,7 +27,7 @@ public sealed partial class WorldLegends
     }
 
     // Oldest first, so the myths lead the list.
-    private static IEnumerable<LegendEntry> TaleEntries(WorldState world, Dictionary<EventId, List<(Settlement Teller, Fact Tale)>> tellers) =>
+    private static IEnumerable<LegendEntry> TaleEntries(WorldState world, Dictionary<EventId, List<(Settlement Teller, TaleFact Tale)>> tellers) =>
         world.Tales
             .Select(id => world.Events[id])
             .OrderBy(e => e.Date.MonthsSinceStart)
@@ -35,12 +35,12 @@ public sealed partial class WorldLegends
             .Select(e => TaleEntry(world, e, tellers.GetValueOrDefault(e.Id) ?? []));
 
     // Who tells each tale now, in settlement id order.
-    private static Dictionary<EventId, List<(Settlement Teller, Fact Tale)>> Tellers(WorldState world)
+    private static Dictionary<EventId, List<(Settlement Teller, TaleFact Tale)>> Tellers(WorldState world)
     {
-        var tellers = new Dictionary<EventId, List<(Settlement, Fact)>>();
+        var tellers = new Dictionary<EventId, List<(Settlement, TaleFact)>>();
         foreach (var settlement in world.Settlements)
         {
-            foreach (var tale in settlement.Tales.Facts.OfType<EventFact>())
+            foreach (var tale in settlement.Tales.Facts.OfType<TaleFact>())
             {
                 if (!tellers.TryGetValue(tale.Event, out var list))
                 {
@@ -55,7 +55,7 @@ public sealed partial class WorldLegends
         return tellers;
     }
 
-    private static LegendEntry TaleEntry(WorldState world, HistoryEvent historyEvent, List<(Settlement Teller, Fact Tale)> tellers)
+    private static LegendEntry TaleEntry(WorldState world, HistoryEvent historyEvent, List<(Settlement Teller, TaleFact Tale)> tellers)
     {
         var stage = TaleStages.Of(historyEvent.Date, world.Date);
         var description = new List<LinkedLine> { SentenceWithDate(historyEvent, world) };
@@ -89,6 +89,12 @@ public sealed partial class WorldLegends
                 .Build());
         }
 
+        if (tellers.Count > 0)
+        {
+            description.Add(LinkedLine.Plain("How it is told:"));
+            description.AddRange(SampleTellers(tellers).Select(told => HowTold(told.Teller, told.Tale, historyEvent, world)));
+        }
+
         var timeline = historyEvent.Causes
             .Select(id => world.Events[id])
             .Append(historyEvent)
@@ -102,7 +108,7 @@ public sealed partial class WorldLegends
     // The "Tales told here" lines of a settlement page, most interesting first.
     private static IEnumerable<LinkedLine> TalesTold(Settlement settlement, WorldState world)
     {
-        var tales = settlement.Tales.Facts.OfType<EventFact>().ToList();
+        var tales = settlement.Tales.Facts.OfType<TaleFact>().ToList();
         if (tales.Count == 0)
         {
             yield break;
@@ -115,10 +121,12 @@ public sealed partial class WorldLegends
             var text = new LinkedLineBuilder()
                 .Text("- ").Link(TaleTitle(historyEvent, world), LegendRef.ForTale(tale.Event))
                 .Text($", {TaleStages.Name(TaleStages.Of(tale.Happened, world.Date))}: ");
-            foreach (var span in SentenceWithDate(historyEvent, world).Spans)
+            foreach (var span in TaleText.Version(tale, settlement, world).Spans)
             {
                 text = span.Link is { } link ? text.Link(span.Text, link) : text.Text(span.Text);
             }
+
+            text.Text($" ({TaleYear(historyEvent, tale)})");
 
             if (tale.Hops == 0)
             {
@@ -143,6 +151,33 @@ public sealed partial class WorldLegends
         }
     }
 
+    // Up to three tellings to compare: the closest to the source, the farthest, and one between.
+    private static List<(Settlement Teller, TaleFact Tale)> SampleTellers(List<(Settlement Teller, TaleFact Tale)> tellers)
+    {
+        var byHops = tellers.OrderBy(t => t.Tale.Hops).ThenBy(t => t.Teller.Id.Value).ToList();
+        int[] picks = [0, byHops.Count / 2, byHops.Count - 1];
+        return [.. picks.Distinct().Select(i => byHops[i])];
+    }
+
+    // "- In Wolfby, after 4 retellings: A great dragon burned a town near Redford, ..."
+    private static LinkedLine HowTold(Settlement teller, TaleFact tale, HistoryEvent historyEvent, WorldState world)
+    {
+        var text = new LinkedLineBuilder().Text("- In ").Link(teller.Name, LegendRef.ForSettlement(teller.Id))
+            .Text(tale.Hops == 0 ? ", where it was seen: " : $", after {tale.Hops} {(tale.Hops == 1 ? "retelling" : "retellings")}: ");
+        foreach (var span in TaleText.Version(tale, teller, world).Spans)
+        {
+            text = span.Link is { } link ? text.Link(span.Text, link) : text.Text(span.Text);
+        }
+
+        return text.Text($" ({TaleYear(historyEvent, tale)})").Build();
+    }
+
+    // When a telling says it happened: the year while the tale is exact, later only roughly.
+    private static string TaleYear(HistoryEvent historyEvent, TaleFact tale) =>
+        TaleDrift.PlaceAfter(tale.Hops) == PlaceDetail.Exact
+            ? historyEvent.Date.ToString()
+            : $"about year {(int)(Math.Round(historyEvent.Date.Year / 10.0) * 10)}";
+
     // "Vyrnax was slain by Goldmere's defenders (year 412)."
     private static LinkedLine SentenceWithDate(HistoryEvent historyEvent, WorldState world)
     {
@@ -156,7 +191,7 @@ public sealed partial class WorldLegends
     }
 
     // "A world" line: how many tales are told, and how many are legends and myths.
-    private static LinkedLine TalesLine(WorldState world, Dictionary<EventId, List<(Settlement Teller, Fact Tale)>> tellers)
+    private static LinkedLine TalesLine(WorldState world, Dictionary<EventId, List<(Settlement Teller, TaleFact Tale)>> tellers)
     {
         var told = world.Tales.Where(tellers.ContainsKey).Select(id => TaleStages.Of(world.Events[id].Date, world.Date)).ToList();
         int forgotten = world.Tales.Count - told.Count;

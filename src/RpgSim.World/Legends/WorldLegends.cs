@@ -145,7 +145,7 @@ public sealed partial class WorldLegends
         List<EntityKind> peoples,
         List<EntityKind> creatures,
         Dictionary<LegendRef, List<LegendTimelineItem>> timelines,
-        Dictionary<EventId, List<(Settlement Teller, Fact Tale)>> tellers)
+        Dictionary<EventId, List<(Settlement Teller, TaleFact Tale)>> tellers)
     {
         var living = world.Settlements.Where(s => !s.IsAbandoned).ToList();
         int years = world.Date.MonthsSinceStart / GameDate.MonthsPerYear;
