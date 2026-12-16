@@ -10,8 +10,8 @@ public sealed class EventLogTests
     {
         var log = new EventLog();
 
-        var first = log.Add(new SettlementAbandoned(log.NextId, new GameDate(0), [], new SiteId(0)));
-        var second = log.Add(new SettlementAbandoned(log.NextId, new GameDate(5), [first.Id], new SiteId(1)));
+        var first = log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(0), [], new SiteId(0)));
+        var second = log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(5), [first.Id], new SiteId(1)));
 
         Assert.Equal([first, second], log.All);
         Assert.Equal(second, log[new EventId(1)]);
@@ -24,17 +24,17 @@ public sealed class EventLogTests
         var log = new EventLog();
 
         Assert.Throws<ArgumentException>(() =>
-            log.Add(new SettlementAbandoned(new EventId(3), new GameDate(0), [], new SiteId(0))));
+            log.Add(new SettlementAbandoned(new EventId(3), GameDate.FromMonths(0), [], new SiteId(0))));
     }
 
     [Fact]
     public void An_event_dated_before_the_last_one_is_rejected()
     {
         var log = new EventLog();
-        log.Add(new SettlementAbandoned(log.NextId, new GameDate(10), [], new SiteId(0)));
+        log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(10), [], new SiteId(0)));
 
         Assert.Throws<ArgumentException>(() =>
-            log.Add(new SettlementAbandoned(log.NextId, new GameDate(9), [], new SiteId(0))));
+            log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(9), [], new SiteId(0))));
     }
 
     [Fact]

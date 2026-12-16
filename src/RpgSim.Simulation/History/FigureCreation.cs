@@ -35,7 +35,7 @@ public static class FigureCreation
         var kind = settlement.People;
         int oldestMonths = OldestEmergingAgeMonths(kind.LifespanYears.Min);
         int ageMonths = dice.NextInt(kind.AdultAgeYears * GameDate.MonthsPerYear, oldestMonths + 1);
-        var born = new GameDate(world.Date.MonthsSinceStart - ageMonths);
+        var born = GameDate.FromMonths(world.Date.MonthsSinceStart - ageMonths);
 
         var figure = Create(world, settlement, born, RollPersonality(kind, dice), dice);
         var emerged = world.Events.Add(new FigureEmerged(world.Events.NextId, world.Date, causes, figure.Id, settlement.Id));

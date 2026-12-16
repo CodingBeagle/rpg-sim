@@ -57,7 +57,7 @@ public sealed class HistorySimulationTests
         simulation.AdvanceMonth();
         simulation.AdvanceMonth();
 
-        Assert.Equal(new GameDate(2), simulation.World.Date);
+        Assert.Equal(GameDate.FromMonths(2), simulation.World.Date);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class HistorySimulationTests
     {
         var world = HistorySimulation.Run(1, WorldGenSettings.Prototype, new HistorySettings(Years: 3), _kinds);
 
-        Assert.Equal(new GameDate(36), world.Date);
+        Assert.Equal(GameDate.FromMonths(36), world.Date);
     }
 
     [Fact]

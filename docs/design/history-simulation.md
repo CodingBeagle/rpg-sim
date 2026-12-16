@@ -10,7 +10,7 @@ The world state is plain data in `RpgSim.World`; the rules that change it live i
 
 | Thing | What it holds | Status |
 | --- | --- | --- |
-| Calendar | Current year and month (`GameDate`) | Built. One tick = one month; 500 years = 6,000 ticks |
+| Calendar | The date (`GameDate`), counted in minutes on the shared calendar of [Play](play.md): 12 months of 4 weeks of 7 days | Built. One tick = one month, always at the first minute of the month; 500 years = 6,000 ticks |
 | Age | A named age of the world and the month it began (`WorldAge`), begun by an `AgeBegan` event | Built: the Age of Legends, then the Age of Peoples |
 | Region | Elevation, temperature, rainfall, biome | Built by world generation. Wild food that regrows each month is planned; today a settlement's food comes from its biome's yield (`RegionFood`) |
 | Site | A place figures live in, travel to and know about, with its region (`Site`, `SiteId`) | Built for settlements and lairs, which share one id sequence; a region holds at most one site. Ruins are planned |

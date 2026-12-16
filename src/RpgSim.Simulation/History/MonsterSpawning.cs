@@ -95,7 +95,7 @@ public static class MonsterSpawning
 
         int youngest = kind.AdultAgeYears * GameDate.MonthsPerYear;
         int oldest = Math.Max(youngest, (int)(kind.LifespanYears.Min * OldestAppearingShareOfLifespan * GameDate.MonthsPerYear));
-        var born = new GameDate(world.Date.MonthsSinceStart - dice.NextInt(youngest, oldest + 1));
+        var born = GameDate.FromMonths(world.Date.MonthsSinceStart - dice.NextInt(youngest, oldest + 1));
         int lifespanMonths = dice.NextInt(
             kind.LifespanYears.Min * GameDate.MonthsPerYear, (kind.LifespanYears.Max + 1) * GameDate.MonthsPerYear);
 

@@ -393,7 +393,7 @@ public sealed class LegendsView : IDisposable
         }
 
         // Wide enough for the longest date history can have.
-        int dateColumn = (int)_fonts.Body.MeasureString(DateText(new GameDate((1000 * GameDate.MonthsPerYear) - 1))).X + Padding;
+        int dateColumn = (int)_fonts.Body.MeasureString(DateText(GameDate.FromMonths((1000 * GameDate.MonthsPerYear) - 1))).X + Padding;
         foreach (var item in entry.Timeline)
         {
             _page.Add(new PageText(DateText(item.Date), _fonts.Body, _muted, new Rectangle(0, y, dateColumn, _fonts.Body.LineSpacing), null));

@@ -66,7 +66,7 @@ public sealed class KnowledgePhaseTests
         var world = ChainOfThree();
         var ashford = world.Settlements[0];
         var figure = new Figure(
-            world.NextFigureId, "Ann", ashford.Id, "Ashford", _humans, new GameDate(-360), 900, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
+            world.NextFigureId, "Ann", ashford.Id, "Ashford", _humans, GameDate.FromMonths(-360), 900, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
         {
             Home = ashford.Id,
             Position = ashford.Position,
@@ -105,6 +105,6 @@ public sealed class KnowledgePhaseTests
     private static void RunMonth(WorldState world, EventId firstNewEvent)
     {
         KnowledgePhase.Run(world, firstNewEvent, new SeededRandom(1));
-        world.Date = world.Date.Next();
+        world.Date = world.Date.NextMonth();
     }
 }

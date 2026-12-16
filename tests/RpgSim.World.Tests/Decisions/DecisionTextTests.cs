@@ -34,5 +34,5 @@ public sealed class DecisionTextTests
     }
 
     private static TravelledToTrade Trip(int month, bool setOut, RegionPosition from, RegionPosition[] path, SiteId[] seen) =>
-        new(new FigureId(0), new GameDate(month), 0.7, [], ["gain wealth (greed 90)"], setOut, from, path, seen, new SiteId(0));
+        new(new FigureId(0), GameDate.FromMonths(month), 0.7, [], ["gain wealth (greed 90)"], setOut, from, path, seen, new SiteId(0));
 }

@@ -22,18 +22,18 @@ public sealed class WorldLegendsTests
     {
         var world = new WorldState(new RegionMap(8, 8));
         world.AddSettlement(new Settlement(new SiteId(0), "Ashford", _humans, new RegionPosition(2, 3), 120, GameDate.Start));
-        world.AddSettlement(new Settlement(new SiteId(1), "Elmby", _humans, new RegionPosition(4, 3), 30, new GameDate(28)));
+        world.AddSettlement(new Settlement(new SiteId(1), "Elmby", _humans, new RegionPosition(4, 3), 30, GameDate.FromMonths(28)));
         world.SettlementById(new SiteId(0)).AddTradePartner(new SiteId(1));
         world.SettlementById(new SiteId(1)).AddTradePartner(new SiteId(0));
 
         var log = world.Events;
         log.Add(new SettlementFounded(log.NextId, GameDate.Start, [], new SiteId(0), null, 120));
-        log.Add(new SettlementFounded(log.NextId, new GameDate(28), [], new SiteId(1), new SiteId(0), 30));
-        log.Add(new TradeBegan(log.NextId, new GameDate(28), [new EventId(1)], new SiteId(0), new SiteId(1)));
-        log.Add(new FamineStruck(log.NextId, new GameDate(40), [], new SiteId(1), 4));
-        var abandoned = log.Add(new SettlementAbandoned(log.NextId, new GameDate(50), [], new SiteId(1)));
+        log.Add(new SettlementFounded(log.NextId, GameDate.FromMonths(28), [], new SiteId(1), new SiteId(0), 30));
+        log.Add(new TradeBegan(log.NextId, GameDate.FromMonths(28), [new EventId(1)], new SiteId(0), new SiteId(1)));
+        log.Add(new FamineStruck(log.NextId, GameDate.FromMonths(40), [], new SiteId(1), 4));
+        var abandoned = log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(50), [], new SiteId(1)));
         world.SettlementById(new SiteId(1)).Abandon(abandoned.Id);
-        world.Date = new GameDate(60);
+        world.Date = GameDate.FromMonths(60);
         return world;
     }
 
@@ -53,7 +53,7 @@ public sealed class WorldLegendsTests
             "dragon", "Dragon", "Dragons", KindCategory.Monster, new YearRange(2000, 5000), 50, 1200,
             [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Mountain]);
         var world = new WorldState(new RegionMap(8, 8));
-        var dragon = new Figure(new FigureId(0), "Vyrnax", null, null, dragons, new GameDate(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
+        var dragon = new Figure(new FigureId(0), "Vyrnax", null, null, dragons, GameDate.FromMonths(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
         {
             Home = new SiteId(0),
             Position = new RegionPosition(5, 5),
@@ -81,10 +81,10 @@ public sealed class WorldLegendsTests
             "dragon", "Dragon", "Dragons", KindCategory.Monster, new YearRange(2000, 5000), 50, 1200,
             [.. Enum.GetValues<Trait>().Select(_ => new TraitRange(0, 100))], [Goal.Survive], [Biome.Mountain]);
         var world = SmallHistory();
-        var dragon = new Figure(world.NextFigureId, "Vyrnax", null, null, dragons, new GameDate(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
+        var dragon = new Figure(world.NextFigureId, "Vyrnax", null, null, dragons, GameDate.FromMonths(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
         {
             Health = Health.Wounded,
-            HealthSince = new GameDate(60),
+            HealthSince = GameDate.FromMonths(60),
         };
         world.AddFigure(dragon);
         var widow = new Figure(world.NextFigureId, "Edda", new SiteId(0), "Ashford", _humans, GameDate.Start, 900, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
@@ -93,8 +93,8 @@ public sealed class WorldLegendsTests
         };
         world.AddFigure(widow);
         var log = world.Events;
-        var raid = log.Add(new SettlementRaided(log.NextId, new GameDate(60), [], dragon.Id, new SiteId(1), RaidOutcome.Burned, 20, 150.0, Health.Wounded));
-        var ruin = log.Add(new SettlementAbandoned(log.NextId, new GameDate(60), [raid.Id], new SiteId(2)));
+        var raid = log.Add(new SettlementRaided(log.NextId, GameDate.FromMonths(60), [], dragon.Id, new SiteId(1), RaidOutcome.Burned, 20, 150.0, Health.Wounded));
+        var ruin = log.Add(new SettlementAbandoned(log.NextId, GameDate.FromMonths(60), [raid.Id], new SiteId(2)));
         widow.AddGrudge(new Grudge(dragon.Id, Harm.PartnerKilled, raid.Id, 90));
         var ruins = new Settlement(new SiteId(2), "Oakby", _humans, new RegionPosition(6, 6), 5, GameDate.Start) { Wealth = 150.4 };
         world.AddSettlement(ruins);
@@ -114,7 +114,7 @@ public sealed class WorldLegendsTests
         var lair = new Lair(world.NextSiteId, "Vyrnax's Lair", new RegionPosition(7, 7), dragon.Id, GameDate.Start);
         world.AddLair(lair);
         var hunt = log.Add(new LairAttacked(
-            log.NextId, new GameDate(61), [], widow.Id, [], new SiteId(0), dragon.Id, lair.Id, HuntOutcome.MonsterWounded, 21, 3, 0.0, Health.BadlyWounded));
+            log.NextId, GameDate.FromMonths(61), [], widow.Id, [], new SiteId(0), dragon.Id, lair.Id, HuntOutcome.MonsterWounded, 21, 3, 0.0, Health.BadlyWounded));
         Assert.Equal(
             "Edda of Ashford and a party of 21 from Ashford attacked Vyrnax in Vyrnax's Lair and left it badly wounded, but were driven off, losing 3.",
             HistoryText.Sentence(hunt, world).PlainText);
@@ -127,8 +127,8 @@ public sealed class WorldLegendsTests
         var fall = new EventId(4);
         world.AddTale(fall);
         world.SettlementById(new SiteId(0)).Tales.Learn(
-            new TaleFact(new GameDate(51), FactSource.From(new SiteId(1)), 2, 90, fall, new GameDate(50), 1.3));
-        world.Date = new GameDate(50 + (60 * GameDate.MonthsPerYear));
+            new TaleFact(GameDate.FromMonths(51), FactSource.From(new SiteId(1)), 2, 90, fall, GameDate.FromMonths(50), 1.3));
+        world.Date = GameDate.FromMonths(50 + (60 * GameDate.MonthsPerYear));
 
         var legends = WorldLegends.Build(world);
 

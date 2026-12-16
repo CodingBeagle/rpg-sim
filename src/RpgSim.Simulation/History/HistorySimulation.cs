@@ -107,7 +107,7 @@ public sealed class HistorySimulation
         DecisionPhase.Run(World, _random.Fork("decisions"));
         KnowledgePhase.Run(World, _firstUnwitnessed, _random.Fork("knowledge"));
         _firstUnwitnessed = World.Events.NextId;
-        World.Date = World.Date.Next();
+        World.Date = World.Date.NextMonth();
     }
 
     // The Age of Peoples begins, and every people founds its first settlements.

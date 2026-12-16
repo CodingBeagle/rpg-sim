@@ -56,7 +56,7 @@ public sealed class DecisionLog
                     $"A decision for {decision.Date} cannot follow one for {last.Until}.", nameof(decision));
             }
 
-            if (last.Until.Next() == decision.Date && last.Decision.IsSameChoiceAs(decision))
+            if (last.Until.NextMonth() == decision.Date && last.Decision.IsSameChoiceAs(decision))
             {
                 last.Until = decision.Date;
                 return new DecisionRef(decision.Figure, _entries.Count - 1);

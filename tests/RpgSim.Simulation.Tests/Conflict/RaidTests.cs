@@ -105,7 +105,7 @@ public sealed class RaidTests
         wounded.HealthSince = healing.Date;
         for (int month = 1; month <= 12; month++)
         {
-            healing.Date = new GameDate(healing.Date.MonthsSinceStart + 1);
+            healing.Date = GameDate.FromMonths(healing.Date.MonthsSinceStart + 1);
             FigurePhase.Run(healing, new SeededRandom(1));
             Assert.Equal(month < 6 ? Health.BadlyWounded : month < 12 ? Health.Wounded : Health.Healthy, wounded.Health);
         }
@@ -163,7 +163,7 @@ public sealed class RaidTests
             }
         }
 
-        var world = new WorldState(map) { Date = new GameDate(12) };
+        var world = new WorldState(map) { Date = GameDate.FromMonths(12) };
         var humans = _kinds.Get("human");
         var ashford = new Settlement(_ashfordId, "Ashford", humans, new RegionPosition(2, 4), population, GameDate.Start) { Wealth = 1000 };
         var elmby = new Settlement(_elmbyId, "Elmby", humans, new RegionPosition(6, 4), 100, GameDate.Start) { Wealth = 1000 };
@@ -174,7 +174,7 @@ public sealed class RaidTests
 
         var position = lair ?? new RegionPosition(12, 4);
         var dragon = new Figure(
-            world.NextFigureId, "Vyrnax", null, null, _kinds.Get("dragon"), new GameDate(-1200), 3000 * GameDate.MonthsPerYear,
+            world.NextFigureId, "Vyrnax", null, null, _kinds.Get("dragon"), GameDate.FromMonths(-1200), 3000 * GameDate.MonthsPerYear,
             new Personality([80, 90, 70, 50, 5, 10]), Sex.Male)
         {
             Position = position,
@@ -190,7 +190,7 @@ public sealed class RaidTests
     {
         var ashford = world.SettlementById(_ashfordId);
         var figure = new Figure(
-            world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", ashford.People, new GameDate(-360),
+            world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", ashford.People, GameDate.FromMonths(-360),
             1000 * GameDate.MonthsPerYear, new Personality([50, 50, 50, 50, 50, 50]), Sex.Female)
         {
             Home = _ashfordId,

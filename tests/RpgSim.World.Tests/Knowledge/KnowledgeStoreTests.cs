@@ -41,12 +41,12 @@ public sealed class KnowledgeStoreTests
 
         Assert.False(store.WouldLearnFrom(Place(site: 4, asOf: 5)));
         Assert.True(store.Learn(Place(site: 4, asOf: 20)));
-        Assert.Equal(new GameDate(20), Assert.IsType<PlaceFact>(Assert.Single(store.Facts)).AsOf);
+        Assert.Equal(GameDate.FromMonths(20), Assert.IsType<PlaceFact>(Assert.Single(store.Facts)).AsOf);
     }
 
     private static EventFact News(int id, int salience, int happened = 0) =>
-        new(new GameDate(happened), FactSource.FirstHand, 0, salience, new EventId(id), new GameDate(happened));
+        new(GameDate.FromMonths(happened), FactSource.FirstHand, 0, salience, new EventId(id), GameDate.FromMonths(happened));
 
     private static PlaceFact Place(int site, int asOf) =>
-        new(new GameDate(asOf), FactSource.FirstHand, 0, 25, new SiteId(site), new RegionPosition(site, 0), 100, 50.0, new GameDate(asOf));
+        new(GameDate.FromMonths(asOf), FactSource.FirstHand, 0, 25, new SiteId(site), new RegionPosition(site, 0), 100, 50.0, GameDate.FromMonths(asOf));
 }

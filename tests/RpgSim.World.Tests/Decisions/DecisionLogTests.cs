@@ -19,8 +19,8 @@ public sealed class DecisionLogTests
         log.Record(StayHome(month: 5));
 
         var entry = Assert.Single(log.Entries);
-        Assert.Equal(new GameDate(3), entry.From);
-        Assert.Equal(new GameDate(5), entry.Until);
+        Assert.Equal(GameDate.FromMonths(3), entry.From);
+        Assert.Equal(GameDate.FromMonths(5), entry.Until);
         Assert.True(entry.IsSpan);
         Assert.Equal(first, again);
         Assert.Same(entry, log[first]);
@@ -50,5 +50,5 @@ public sealed class DecisionLogTests
     }
 
     private static StayedHome StayHome(int month, double score = 0.6, string reason = "protect home (loyalty 82)") =>
-        new(_figure, new GameDate(month), score, [], [reason], new SiteId(0));
+        new(_figure, GameDate.FromMonths(month), score, [], [reason], new SiteId(0));
 }
