@@ -7,7 +7,7 @@ page in the same pull request, with a line in the change history below.
 
 **How it was measured.** Full prototype histories (`HistorySettings.Prototype`:
 500 years, of which the first 300 are the Age of Legends, so the peoples live
-200 years) for seeds 1 to 10, on the code as of step 10 plus tales (December 2026). To
+200 years) for seeds 1 to 10, on the code as of step 10 plus tales with drift (December 2026). To
 reproduce, from the repository root:
 
 ```sh
@@ -21,7 +21,7 @@ depend on the machine; these are from the cloud development container.
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Mean |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Run time, seconds (Release, one machine) | 17.7 | 15.7 | 14.6 | 15.1 | 16.3 | 20.1 | 14.4 | 11.2 | 15.3 | 21.8 | 16.2 |
+| Run time, seconds (Release, one machine) | 14.1 | 13.3 | 16.3 | 16.8 | 15.2 | 19 | 13.1 | 12.1 | 16.2 | 22.1 | 15.8 |
 | **Settlements** | | | | | | | | | | | |
 | Settlements founded | 135 | 113 | 121 | 116 | 105 | 132 | 99 | 93 | 107 | 147 | 116.8 |
 | Standing at the end | 135 | 113 | 121 | 116 | 105 | 132 | 99 | 93 | 107 | 147 | 116.8 |
@@ -72,6 +72,8 @@ depend on the machine; these are from the cloud development container.
 | Still told: Myth | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mean settlements telling a tale | 123.7 | 113 | 0 | 116 | 95.8 | 132 | 78.5 | 93 | 107 | 130.6 | 99 |
 | Most retellings of a tale | 19 | 15 | 0 | 16 | 16 | 11 | 13 | 12 | 13 | 17 | 13.2 |
+| Mean growth of numbers, all tellings (x) | 3.3 | 3 | 0 | 2.5 | 3.1 | 2.4 | 2.1 | 2.2 | 2.6 | 3.2 | 2.4 |
+| Largest growth of numbers (x) | 22.9 | 17.7 | 0 | 14.4 | 19.2 | 7.1 | 8.9 | 9.1 | 10.4 | 21.5 | 13.1 |
 
 ## What stands out
 
@@ -101,6 +103,9 @@ depend on the machine; these are from the cloud development container.
   whole map within a few years, because news moves 2 facts a link a month and
   tales are the most interesting news. No tale is a myth yet: the peoples
   live only 200 years, so the oldest tale is under 200 years old.
+- **Tales grow a lot.** On average a telling's numbers are 2.4 times the
+  truth, and the farthest copies (13 to 19 retellings) tell 7 to 23 times the
+  truth: each retelling grows them by 15% on average, which compounds.
 - **Towns trade and move little:** about 2 trade links per settlement, about
   485 trading visits and 29 moves of home per world.
 
@@ -109,4 +114,5 @@ depend on the machine; these are from the cloud development container.
 | Date | Change | Effect |
 | --- | --- | --- |
 | 2026-12-13 | First measurement, after step 10 (hunts) | Baseline |
+| 2026-12-16 | Tale drift; two new rows on how much tales' numbers grow | Nothing else changed: the drift dice are a separate stream |
 | 2026-12-13 | Tales, legends and myths (first part, no drift); new rows under Tales | Nothing else changed: tales do not affect the simulation, and the same seeds give the same histories |

@@ -109,7 +109,8 @@ model. See the history prototype specification in
   (`Beliefs.SeesLair`). Last, `Tales` turns news of 85 salience or more
   into tales each settlement keeps telling, apart from its news; tales go
   to each trade partner once a year, and an abandoned settlement's tales go
-  to its first standing partner. Nothing here is random.
+  to its first standing partner. Each retelling grows a tale's numbers by a
+  random factor; that is the only randomness in the phase.
 
 - `Conflict/Combat`, `Conflict/Raids` and `Conflict/Grudges`: abstract
   fighting. `Combat` gives strengths and the win chance; `Raids.Resolve`

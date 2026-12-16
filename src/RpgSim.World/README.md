@@ -72,7 +72,8 @@ the renderer and the game layer read it.
   of facts, forgetting the least interesting first; pinned facts never go.
   `Settlement.Knowledge` holds 40 and `Figure.Knowledge` 15.
   `Settlement.Tales` is a second store of 10 for the great events its people
-  keep telling for generations; `TaleStages` says when a tale is recent, a
+  keep telling for generations, as `TaleFact`s that drift: `TaleDrift` has
+  the rules and `TaleText` writes a town's version; `TaleStages` says when a tale is recent, a
   legend (50 years) or a myth (200 years), and `WorldState.Tales` lists
   every event ever told as a tale. `KnowledgeText` writes the legends'
   "Knows of" lines.
