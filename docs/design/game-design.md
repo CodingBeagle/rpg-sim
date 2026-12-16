@@ -157,6 +157,8 @@ The player experiences the simulation by exploring it. Every activity below shou
 | Loot and epic loot | Find gear, treasure and legendary artifacts | Epic items are historical: forged, owned, lost and fought over by named entities |
 | NPC relationships | Befriend, recruit, betray or romance NPCs | NPCs remember the player and act on what they hear about them |
 
+**Ground facts:** turns, time, death and the three scales the world is travelled at are in [Play: ground facts](play.md).
+
 **Design direction:** the most memorable loot and encounters should have a traceable story. A legendary sword should be able to answer *who made me, who carried me, and where was I lost?*
 
 ## Engineering principles
@@ -190,12 +192,12 @@ Milestone 1 is an engine vertical slice with no gameplay. Each milestone ends in
 | --- | --- | --- | --- |
 | M0 · Foundations | Language chosen; repo, build, formatter, linter, CI, contributor and agent guide | A fresh clone builds and passes CI with one command | Done |
 | M1 · Engine vertical slice | A window that loads a basic tile map and renders its tiles. No gameplay | A hand-made test map renders correctly and map loading is unit tested | Done |
-| M2 · Character in the world | One controllable character, camera follow, tile collision | The player can walk around a hand-made map | Proposed, deprioritized |
+| M2 · Character in the world | One controllable character walking turn by turn on generated, seamless local maps, with a clock | The player can walk across region borders in a generated world | Next: ground facts agreed (see [Play](play.md)) |
 | M3 · World generation v1 | Seeded terrain, climate, biomes and caves turned into walkable maps | The same seed always produces the same world | Region map done; local maps not started |
 | M4 · History v1 | The smallest history sim that feels alive (the history prototype in Pillar 2) | Generated events leave traces the player can find in the world | In progress, current focus |
 | M5 · Exploration v1 | Villages, NPCs, rumors, monsters and loot drawn from generated history | A player can follow a rumor to its source | Proposed |
 
-M0 and M1 are done. World building and history generation are the priority, so the history prototype comes before the player character. The rest is a proposed order and will be reshaped as the design matures.
+M0 and M1 are done. World building and history generation came first, so the history prototype was built before the player character; with the play ground facts agreed (2026-12-16), M2 is next. The rest is a proposed order and will be reshaped as the design matures.
 
 ## Open questions
 
@@ -211,11 +213,11 @@ History-generation questions are listed under Pillar 2. The rest are here, rough
 **Game and presentation**
 
 - [ ] **Art style and tile size.** Pixel art, and at what tile size (16, 24 or 32 px)? Placeholder art until decided.
-- [ ] **World shape.** One large seamless world streamed in chunks, or a world map with separate local areas?
-- [ ] **Time and turns.** Real-time, turn-based, or real-time with pause?
+- [x] **World shape.** Decided: an overworld, sub-region maps and seamlessly stitched local maps, with fast travel on the overworld (see [Play: ground facts](play.md)).
+- [x] **Time and turns.** Decided: turn-based, a traditional roguelike; each step passes a fixed time on a 24-hour clock (see [Play: ground facts](play.md)).
 - [ ] **Combat.** Action combat, tactical turns, or something lighter?
 - [ ] **Player character.** Created by the player, or born into the generated world with a family and history?
-- [ ] **Death.** Permadeath with a persistent world, or reloadable saves?
+- [x] **Death.** Decided: permadeath and no saves for now; more forgiving modes with saving may come later.
 
 **Project**
 
