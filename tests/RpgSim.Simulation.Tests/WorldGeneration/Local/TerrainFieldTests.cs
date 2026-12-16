@@ -79,6 +79,23 @@ public sealed class TerrainFieldTests
     }
 
     [Fact]
+    public void A_land_region_surrounded_by_land_has_no_water_however_low_it_lies()
+    {
+        // The lowest such region is the one most at risk of flooding.
+        var lowest = InlandRegions().MinBy(position => _regions[position.X, position.Y].ElevationMeters);
+        var first = SubRegionPosition.Within(lowest, 0, 0).FirstTile;
+
+        for (int y = 0; y < WorldScale.TilesPerRegion; y += 8)
+        {
+            for (int x = 0; x < WorldScale.TilesPerRegion; x += 8)
+            {
+                var ground = _field.At(new TilePosition(first.X + x, first.Y + y));
+                Assert.NotEqual(Biome.Ocean, ground.Biome);
+            }
+        }
+    }
+
+    [Fact]
     public void The_edge_of_the_world_is_deep_water()
     {
         Assert.Equal(Terrain.DeepWater, _field.At(new TilePosition(0, 0)).Terrain);
@@ -138,6 +155,20 @@ public sealed class TerrainFieldTests
         }
 
         throw new InvalidOperationException($"Seed 1 has no inland {biome} region.");
+    }
+
+    private static IEnumerable<RegionPosition> InlandRegions()
+    {
+        for (int y = 1; y < _regions.Height - 1; y++)
+        {
+            for (int x = 1; x < _regions.Width - 1; x++)
+            {
+                if (Neighbourhood(x, y).All(region => region.IsLand))
+                {
+                    yield return new RegionPosition(x, y);
+                }
+            }
+        }
     }
 
     private static IEnumerable<Region> Neighbourhood(int x, int y)
