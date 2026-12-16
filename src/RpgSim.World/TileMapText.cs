@@ -1,14 +1,15 @@
 namespace RpgSim.World;
 
 /// <summary>
-/// Reads a tile map from text: one line per row of tiles, one character per
-/// tile. Meant for small hand-made maps, such as test fixtures and the demo
-/// map; generated worlds do not go through text.
+/// Reads and writes a tile map as text: one line per row of tiles, one
+/// character per tile. Meant for small hand-made maps, such as test fixtures
+/// and the demo map, and for snapshot tests of generated maps.
 /// </summary>
 /// <remarks>
 /// The characters are:
-/// <c>.</c> grass, <c>T</c> forest, <c>,</c> dirt, <c>:</c> sand,
-/// <c>~</c> water and <c>^</c> stone.
+/// <c>.</c> grass, <c>T</c> trees, <c>,</c> dirt, <c>:</c> sand,
+/// <c>~</c> shallow water, <c>^</c> rock, <c>"</c> tall grass, <c>%</c> bush,
+/// <c>*</c> snow, <c>-</c> ice and <c>=</c> deep water.
 /// </remarks>
 public static class TileMapText
 {
@@ -52,11 +53,54 @@ public static class TileMapText
     private static Terrain? TerrainFor(char symbol) => symbol switch
     {
         '.' => Terrain.Grass,
-        'T' => Terrain.Forest,
+        'T' => Terrain.Trees,
         ',' => Terrain.Dirt,
         ':' => Terrain.Sand,
-        '~' => Terrain.Water,
-        '^' => Terrain.Stone,
+        '~' => Terrain.ShallowWater,
+        '^' => Terrain.Rock,
+        '"' => Terrain.TallGrass,
+        '%' => Terrain.Bush,
+        '*' => Terrain.Snow,
+        '-' => Terrain.Ice,
+        '=' => Terrain.DeepWater,
         _ => null,
+    };
+
+    /// <summary>
+    /// Writes <paramref name="map"/> as text in the format <see cref="Parse"/>
+    /// reads, one line per row, each line ending in a line break.
+    /// </summary>
+    public static string Format(TileMap map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+
+        var text = new System.Text.StringBuilder((map.Width + 1) * map.Height);
+        for (int y = 0; y < map.Height; y++)
+        {
+            for (int x = 0; x < map.Width; x++)
+            {
+                text.Append(SymbolFor(map[x, y]));
+            }
+
+            text.Append('\n');
+        }
+
+        return text.ToString();
+    }
+
+    private static char SymbolFor(Terrain terrain) => terrain switch
+    {
+        Terrain.Grass => '.',
+        Terrain.Trees => 'T',
+        Terrain.Dirt => ',',
+        Terrain.Sand => ':',
+        Terrain.ShallowWater => '~',
+        Terrain.Rock => '^',
+        Terrain.TallGrass => '"',
+        Terrain.Bush => '%',
+        Terrain.Snow => '*',
+        Terrain.Ice => '-',
+        Terrain.DeepWater => '=',
+        _ => throw new ArgumentOutOfRangeException(nameof(terrain), terrain, "This terrain has no symbol."),
     };
 }

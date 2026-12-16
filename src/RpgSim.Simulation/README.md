@@ -35,6 +35,14 @@ model. See the history prototype specification in
   `ElevationStage` (continents in an ocean), `ClimateStage` (temperature
   from latitude and height, rainfall from noise and distance to the sea) and
   `BiomeClassifier`.
+- `WorldGeneration/Local/TerrainField`: the ground of any tile in the world,
+  computed on demand from the seed and the region map. Region values blend
+  smoothly between region centres, noise in world tile coordinates adds
+  detail, and each tile is classified with `BiomeClassifier`, then given a
+  terrain by its biome. Because every tile depends only on its position,
+  neighbouring local maps join seamlessly. `LocalMapGenerator` cuts one
+  sub-region's 64 × 64 map out of it; `SubRegionSurveyor` samples a
+  sub-region for its hover box.
 
 - `Kinds/KindLoader` and `Kinds/KindCatalog`: load and look up the entity
   kinds defined in `Data/Kinds/*.json` (one file per kind; the format and its
@@ -134,6 +142,10 @@ holds the seed-1 world as text. Any change to generation, intended or not,
 fails that test. If it was intended, regenerate the file (write
 `RegionMapText.Format(RegionMapGenerator.Generate(1, WorldGenSettings.Prototype))`
 to it) and check the map diff in the pull request.
+
+`tests/RpgSim.Simulation.Tests/WorldGeneration/Snapshots/seed-1-local-map.txt`
+does the same for one seed-1 local map (see `TerrainFieldTests` for which one
+and `TileMapText` for the characters).
 
 `tests/RpgSim.Simulation.Tests/History/Snapshots/seed-1-ten-years.txt`
 does the same for history: it is the seed-1 event log for the first ten

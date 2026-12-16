@@ -56,11 +56,16 @@ public sealed class TileMapRenderer
     private static int TileIndexFor(Terrain terrain) => terrain switch
     {
         Terrain.Grass => 0,
-        Terrain.Forest => 1,
+        Terrain.Trees => 1,
         Terrain.Dirt => 2,
         Terrain.Sand => 3,
-        Terrain.Water => 4,
-        Terrain.Stone => 5,
+        Terrain.ShallowWater => 4,
+        Terrain.Rock => 5,
+        Terrain.TallGrass => 6,
+        Terrain.Bush => 7,
+        Terrain.Snow => 8,
+        Terrain.Ice => 9,
+        Terrain.DeepWater => 10,
         _ => throw new ArgumentOutOfRangeException(nameof(terrain), terrain, "No tile for this terrain."),
     };
 }
