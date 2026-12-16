@@ -66,6 +66,39 @@ about 8 hours and the whole world about three weeks of walking.
   show only in debug mode for now; later the normal view will show what the
   character knows.
 
+## The first playable slice
+
+Agreed on 2026-12-16 for the first gameplay pull requests, and meant to grow.
+
+- **Sprites at 16 × 16 pixels.** The game is drawn with sprites, not glyphs.
+  The art is placeholder until an art style is chosen.
+- **Sites at finer scales.** Each town, ruin and lair is placed in a seeded
+  sub-region of its region, named in that sub-region's hover box, and drawn on
+  its local map as a simple footprint: a cluster of houses, broken walls or a
+  cave mouth. Nothing can be entered yet.
+- **Local tiles.** Each biome mixes a few ground tiles (grass, tall grass,
+  trees, bushes, sand, rock, snow, ice, shallow and deep water). Trees, rock
+  and deep water block movement; ocean regions are deep water.
+- **Flat local maps.** Local maps have no height for now; mountain regions are
+  only rich in rock.
+- **Where the code lives.** Sub-region and local map generation is part of
+  world generation, in `RpgSim.Simulation`. The player, turns and the clock
+  live in a new framework-free game layer, `RpgSim.Game`.
+
+## Long-term direction
+
+These are not built in the first slice, but the first slice must not close
+the door on them.
+
+- **Generated towns and ruins.** Towns and ruins get procedurally generated
+  layouts that follow from the town itself (its size, people and history),
+  and a ruin follows from the layout its town had.
+- **Buildings can be entered.** Inside a town, the player can walk into its
+  buildings.
+- **A z-layer on local maps.** Local maps get depth: they reflect the height
+  of their parent region, the player can dig down into the earth, and mines
+  and caves can be entered through openings in mountainsides.
+
 ## Debug mode
 
 A debug mode opens the overworld and lets the developer teleport the
@@ -78,5 +111,4 @@ hover boxes. It is a tool for inspecting the world, not part of play.
   creating a character and choosing where to start.
 - Who the player character is: created by the player, or born into the world
   with a family.
-- Combat, the look of the game (glyphs or pixel tiles, and tile size), and the
-  core loop.
+- Combat and the core loop.
