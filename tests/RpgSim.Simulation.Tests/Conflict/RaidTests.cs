@@ -131,7 +131,7 @@ public sealed class RaidTests
         var ashford = world.SettlementById(_ashfordId);
 
         var raid = Raids.Resolve(world, dragon, ashford, 0.5, [], new SeededRandom(1));
-        KnowledgePhase.Witness(world, raid.Id);
+        KnowledgePhase.Witness(world, raid.Id, new SeededRandom(1));
 
         Assert.True(ashford.Knowledge.Knows(FactSubject.Of(raid.Id)));
         var known = Assert.Single(ashford.Knowledge.Places, p => p.Site == lair.Id);

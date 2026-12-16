@@ -127,7 +127,7 @@ public sealed class WorldLegendsTests
         var fall = new EventId(4);
         world.AddTale(fall);
         world.SettlementById(new SiteId(0)).Tales.Learn(
-            new EventFact(new GameDate(51), FactSource.From(new SiteId(1)), 2, 90, fall, new GameDate(50)));
+            new TaleFact(new GameDate(51), FactSource.From(new SiteId(1)), 2, 90, fall, new GameDate(50), 1.3));
         world.Date = new GameDate(50 + (60 * GameDate.MonthsPerYear));
 
         var legends = WorldLegends.Build(world);

@@ -1,3 +1,4 @@
+using RpgSim.Simulation.Randomness;
 using RpgSim.World.History;
 using RpgSim.World.Knowledge;
 using RpgSim.World.Regions;
@@ -14,7 +15,7 @@ namespace RpgSim.Simulation.Knowledge;
 /// news heard this month is passed on next month, not straight on. Last,
 /// great news becomes tales (see <see cref="Tales"/>).
 /// (Travellers swap news when they arrive somewhere, in the decision phase.)
-/// Nothing here is random.
+/// News is not random; only how tales drift is.
 /// </summary>
 public static class KnowledgePhase
 {
@@ -32,15 +33,17 @@ public static class KnowledgePhase
 
     /// <summary>
     /// Runs one month: witnesses learn the events from <paramref name="firstNewEvent"/>
-    /// on, then news moves along trade links.
+    /// on, then news moves along trade links, then great news becomes tales.
+    /// <paramref name="random"/> is used only for how tales drift.
     /// </summary>
-    public static void Run(WorldState world, EventId firstNewEvent)
+    public static void Run(WorldState world, EventId firstNewEvent, SeededRandom random)
     {
         ArgumentNullException.ThrowIfNull(world);
-        Witness(world, firstNewEvent);
+        ArgumentNullException.ThrowIfNull(random);
+        Witness(world, firstNewEvent, random);
         WatchFromLairs(world);
         Share(world);
-        Tales.Run(world);
+        Tales.Run(world, random);
     }
 
     /// <summary>
@@ -78,7 +81,7 @@ public static class KnowledgePhase
     /// trade partners, where its survivors go; the settlement itself forgets
     /// everything. A raided settlement also learns where its raider's lair is.
     /// </summary>
-    public static void Witness(WorldState world, EventId firstNewEvent)
+    public static void Witness(WorldState world, EventId firstNewEvent, SeededRandom random)
     {
         ArgumentNullException.ThrowIfNull(world);
 
@@ -130,7 +133,7 @@ public static class KnowledgePhase
             {
                 case SettlementAbandoned gone:
                     world.SettlementById(gone.Settlement).Knowledge.Clear();
-                    Tales.CarryAway(world, world.SettlementById(gone.Settlement));
+                    Tales.CarryAway(world, world.SettlementById(gone.Settlement), random);
                     break;
                 case FigureDied died:
                     world.FigureById(died.Figure).Knowledge.Clear();

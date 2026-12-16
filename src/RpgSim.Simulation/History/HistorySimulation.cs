@@ -105,7 +105,7 @@ public sealed class HistorySimulation
         SettlementPhase.Run(World, _random.Fork("settlements"));
         FigurePhase.Run(World, _random.Fork("figures"));
         DecisionPhase.Run(World, _random.Fork("decisions"));
-        KnowledgePhase.Run(World, _firstUnwitnessed);
+        KnowledgePhase.Run(World, _firstUnwitnessed, _random.Fork("knowledge"));
         _firstUnwitnessed = World.Events.NextId;
         World.Date = World.Date.Next();
     }
