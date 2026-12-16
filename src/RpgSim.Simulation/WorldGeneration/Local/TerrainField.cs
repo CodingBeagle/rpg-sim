@@ -181,7 +181,7 @@ public sealed class TerrainField
             },
             Biome.Taiga => patch switch
             {
-                > 0.5 => Terrain.Trees,
+                > 0.55 => Terrain.Trees,
                 < 0.3 => Terrain.Snow,
                 _ => scatter < 0.05 ? Terrain.Trees : Terrain.Grass,
             },
@@ -197,8 +197,8 @@ public sealed class TerrainField
             },
             Biome.Forest => patch switch
             {
-                > 0.45 => Terrain.Trees,
-                > 0.38 => Terrain.Bush,
+                > 0.55 => Terrain.Trees,
+                > 0.48 => Terrain.Bush,
                 _ => scatter < 0.08 ? Terrain.Trees : Terrain.Grass,
             },
             Biome.Desert => patch switch
@@ -220,8 +220,8 @@ public sealed class TerrainField
             },
             Biome.Jungle => patch switch
             {
-                > 0.35 => Terrain.Trees,
-                > 0.28 => Terrain.Bush,
+                > 0.48 => Terrain.Trees,
+                > 0.40 => Terrain.Bush,
                 _ => Terrain.TallGrass,
             },
             Biome.Mountain => patch switch
