@@ -6,22 +6,26 @@ using RpgSim.Rendering.Legends;
 using RpgSim.Simulation.History;
 using RpgSim.Simulation.Kinds;
 using RpgSim.Simulation.WorldGeneration;
+using RpgSim.Simulation.WorldGeneration.Local;
 using RpgSim.World;
 using RpgSim.World.History;
 using RpgSim.World.Legends;
-using RpgSim.World.Regions;
 
 namespace RpgSim.DesktopGL;
 
 /// <summary>
 /// The MonoGame host. It generates a world and runs its history, then shows
-/// the world map, the legends of its history, or the hand-made demo tile map.
+/// the world in the map browser, the legends of its history, or the hand-made
+/// demo tile map.
 /// </summary>
 /// <remarks>
 /// Keys on the maps: arrow keys or WASD to pan, + and - to zoom, Tab to
 /// switch between the world map and the demo map, L to open the legends, N to
-/// generate a new world with the next seed, Escape to quit. In the legends,
-/// Escape returns to the map (see <see cref="LegendsScreen"/> for the rest).
+/// generate a new world with the next seed, F3 to show or hide sites in the
+/// hover boxes (debug). In the map browser, click a region or sub-region to
+/// zoom in and Escape to zoom out; Escape on the world map quits. In the
+/// legends, Escape returns to the map (see <see cref="LegendsScreen"/> for
+/// the rest).
 /// </remarks>
 public sealed class RpgSimGame : Game
 {
@@ -30,7 +34,7 @@ public sealed class RpgSimGame : Game
     private const int MinZoom = 1;
     private const int MaxZoom = 6;
 
-    private readonly Camera2D _camera = new() { Zoom = 1 };
+    private readonly Camera2D _demoCamera = new() { Zoom = 2 };
     private KeyboardState _previousKeyboard;
     private ulong _seed;
     private View _view = View.WorldMap;
@@ -40,7 +44,7 @@ public sealed class RpgSimGame : Game
     // Set in LoadContent, which MonoGame calls before the first Update or Draw.
     private SpriteBatch _spriteBatch = null!;
     private TileMapRenderer _tileMapRenderer = null!;
-    private RegionMapRenderer _regionMapRenderer = null!;
+    private MapBrowserScreen _mapBrowser = null!;
     private TileMap _demoMap = null!;
     private WorldState _history = null!;
     private WorldLegends? _legends;
@@ -70,7 +74,8 @@ public sealed class RpgSimGame : Game
         Legends,
     }
 
-    private RegionMap WorldMap => _history.Map;
+    // The camera the arrow keys and zoom keys move.
+    private Camera2D Camera => _view == View.WorldMap ? _mapBrowser.Camera : _demoCamera;
 
     protected override void LoadContent()
     {
@@ -78,11 +83,12 @@ public sealed class RpgSimGame : Game
 
         var terrain = Content.Load<Texture2D>("Textures/terrain");
         _tileMapRenderer = new TileMapRenderer(new Tileset(terrain, TileSize));
-        _regionMapRenderer = new RegionMapRenderer(GraphicsDevice);
+        var bodyFont = Content.Load<SpriteFont>("Fonts/Body");
+        _mapBrowser = new MapBrowserScreen(GraphicsDevice, _tileMapRenderer, bodyFont);
         _legendsScreen = new LegendsScreen(
             GraphicsDevice,
             new LegendsFonts(
-                Content.Load<SpriteFont>("Fonts/Body"),
+                bodyFont,
                 Content.Load<SpriteFont>("Fonts/BodyBold"),
                 Content.Load<SpriteFont>("Fonts/Title")));
         Window.TextInput += (_, e) => _legendsScreen.Type(e.Character);
@@ -119,7 +125,26 @@ public sealed class RpgSimGame : Game
 
         if (WasPressed(keyboard, Keys.Escape))
         {
-            Exit();
+            if (_view == View.WorldMap && _mapBrowser.Back())
+            {
+                ShowView(View.WorldMap);
+            }
+            else
+            {
+                Exit();
+            }
+        }
+
+        if (WasPressed(keyboard, Keys.F3))
+        {
+            _mapBrowser.ShowSites = !_mapBrowser.ShowSites;
+        }
+
+        if (_view == View.WorldMap && IsActive
+            && mouse.LeftButton == ButtonState.Pressed && _previousMouse.LeftButton == ButtonState.Released)
+        {
+            _mapBrowser.Click(mouse.Position, GraphicsDevice.Viewport);
+            ShowView(View.WorldMap);
         }
 
         if (WasPressed(keyboard, Keys.L))
@@ -157,11 +182,11 @@ public sealed class RpgSimGame : Game
         }
         else if (_view == View.WorldMap)
         {
-            _regionMapRenderer.Draw(_spriteBatch, WorldMap, _camera);
+            _mapBrowser.Draw(_spriteBatch, Mouse.GetState().Position);
         }
         else
         {
-            _tileMapRenderer.Draw(_spriteBatch, _demoMap, _camera);
+            _tileMapRenderer.Draw(_spriteBatch, _demoMap, _demoCamera);
         }
 
         base.Draw(gameTime);
@@ -170,7 +195,7 @@ public sealed class RpgSimGame : Game
     protected override void UnloadContent()
     {
         _legendsScreen.Dispose();
-        _regionMapRenderer.Dispose();
+        _mapBrowser.Dispose();
         _spriteBatch.Dispose();
         base.UnloadContent();
     }
@@ -180,13 +205,13 @@ public sealed class RpgSimGame : Game
     private void GenerateWorld()
     {
         _history = HistorySimulation.Run(_seed, WorldGenSettings.Prototype, HistorySettings.Prototype, _kinds);
+        _mapBrowser.Show(_history, new TerrainField(_seed, _history.Map, WorldGenSettings.Prototype));
         _legends = null;
     }
 
     /// <summary>Switches to <paramref name="view"/>, centres the camera on it and updates the title.</summary>
     private void ShowView(View view)
     {
-        var previous = _view;
         _view = view;
         if (view == View.Legends)
         {
@@ -196,19 +221,12 @@ public sealed class RpgSimGame : Game
         }
         else if (view == View.WorldMap)
         {
-            // Coming back from the legends keeps the camera where it was.
-            if (previous != View.Legends)
-            {
-                _camera.Zoom = 1;
-                _camera.Position = new Vector2(WorldMap.Width, WorldMap.Height) * RegionMapRenderer.RegionSize / 2f;
-            }
-
-            Window.Title = $"RPG Sim - world map, seed {_seed} (L: legends, N: new world, Tab: demo map)";
+            // The browser keeps each level's camera, so coming back finds it where it was.
+            Window.Title = $"RPG Sim - seed {_seed}, {_mapBrowser.Title} (L: legends, N: new world, Tab: demo map, F3: sites)";
         }
         else
         {
-            _camera.Zoom = 2;
-            _camera.Position = new Vector2(_demoMap.Width, _demoMap.Height) * TileSize / 2f;
+            _demoCamera.Position = new Vector2(_demoMap.Width, _demoMap.Height) * TileSize / 2f;
             Window.Title = "RPG Sim - demo map (Tab: world map)";
         }
     }
@@ -239,7 +257,7 @@ public sealed class RpgSimGame : Game
         if (direction != Vector2.Zero)
         {
             // Divide by zoom so panning feels equally fast at every zoom level.
-            _camera.Position += Vector2.Normalize(direction) * PanSpeed * seconds / _camera.Zoom;
+            Camera.Position += Vector2.Normalize(direction) * PanSpeed * seconds / Camera.Zoom;
         }
     }
 
@@ -248,12 +266,12 @@ public sealed class RpgSimGame : Game
         // Whole-number zoom steps keep every texture pixel the same size on screen.
         if (WasPressed(keyboard, Keys.OemPlus) || WasPressed(keyboard, Keys.Add))
         {
-            _camera.Zoom = Math.Min(MaxZoom, _camera.Zoom + 1);
+            Camera.Zoom = Math.Min(MaxZoom, Camera.Zoom + 1);
         }
 
         if (WasPressed(keyboard, Keys.OemMinus) || WasPressed(keyboard, Keys.Subtract))
         {
-            _camera.Zoom = Math.Max(MinZoom, _camera.Zoom - 1);
+            Camera.Zoom = Math.Max(MinZoom, Camera.Zoom - 1);
         }
     }
 

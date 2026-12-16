@@ -35,6 +35,15 @@ public sealed class Camera2D
             * Matrix.CreateTranslation(MathF.Round(offset.X), MathF.Round(offset.Y), 0f);
     }
 
+    /// <summary>The world position under the screen point <paramref name="screen"/>.</summary>
+    public Vector2 ScreenToWorld(Vector2 screen, Viewport viewport)
+    {
+        // The inverse of ViewMatrix, rounding included.
+        Vector2 offset = new Vector2(viewport.Width, viewport.Height) / 2f - (Position * Zoom);
+        var rounded = new Vector2(MathF.Round(offset.X), MathF.Round(offset.Y));
+        return (screen - rounded) / Zoom;
+    }
+
     /// <summary>
     /// The part of the world the camera sees, in world pixels, rounded
     /// outwards to whole pixels so that it covers the whole screen.
