@@ -10,11 +10,11 @@ public sealed class TileMapTextTests
         Assert.Equal(3, map.Width);
         Assert.Equal(2, map.Height);
         Assert.Equal(Terrain.Grass, map[0, 0]);
-        Assert.Equal(Terrain.Forest, map[1, 0]);
+        Assert.Equal(Terrain.Trees, map[1, 0]);
         Assert.Equal(Terrain.Dirt, map[2, 0]);
         Assert.Equal(Terrain.Sand, map[0, 1]);
-        Assert.Equal(Terrain.Water, map[1, 1]);
-        Assert.Equal(Terrain.Stone, map[2, 1]);
+        Assert.Equal(Terrain.ShallowWater, map[1, 1]);
+        Assert.Equal(Terrain.Rock, map[2, 1]);
     }
 
     [Theory]
@@ -27,7 +27,7 @@ public sealed class TileMapTextTests
 
         Assert.Equal(2, map.Width);
         Assert.Equal(2, map.Height);
-        Assert.Equal(Terrain.Water, map[1, 1]);
+        Assert.Equal(Terrain.ShallowWater, map[1, 1]);
     }
 
     [Theory]
@@ -52,5 +52,20 @@ public sealed class TileMapTextTests
         var error = Assert.Throws<FormatException>(() => TileMapText.Parse("..\n.X"));
 
         Assert.Contains("Line 2, column 2", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Formatting_writes_every_terrain_so_parsing_reads_it_back()
+    {
+        var terrains = Enum.GetValues<Terrain>();
+        var map = new TileMap(terrains.Length, 1);
+        for (int x = 0; x < terrains.Length; x++)
+        {
+            map[x, 0] = terrains[x];
+        }
+
+        var readBack = TileMapText.Parse(TileMapText.Format(map));
+
+        Assert.Equal(terrains, Enumerable.Range(0, terrains.Length).Select(x => readBack[x, 0]));
     }
 }

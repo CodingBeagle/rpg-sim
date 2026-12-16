@@ -7,9 +7,22 @@ namespace RpgSim.World;
 public enum Terrain
 {
     Grass,
-    Forest,
+
+    /// <summary>A tile of trees, too dense to walk through.</summary>
+    Trees,
     Dirt,
     Sand,
-    Water,
-    Stone,
+
+    /// <summary>Water shallow enough to wade through.</summary>
+    ShallowWater,
+
+    /// <summary>Bare rock, too steep or solid to walk over.</summary>
+    Rock,
+    TallGrass,
+    Bush,
+    Snow,
+    Ice,
+
+    /// <summary>Water too deep to wade through.</summary>
+    DeepWater,
 }

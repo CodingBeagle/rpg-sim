@@ -13,10 +13,17 @@ the renderer and the game layer read it.
 
 - `TileMap`: a grid of tiles, each holding a `Terrain`. (0, 0) is the
   top-left tile.
-- `Terrain`: what the ground of a tile is (grass, water, stone and so on).
+- `Terrain`: what the ground of a tile is (grass, trees, sand, rock, snow,
+  shallow and deep water and so on).
   It says nothing about how a tile looks; that is the renderer's job.
-- `TileMapText`: reads small hand-made maps from text, one character per
+- `TileMapText`: reads and writes tile maps as text, one character per
   tile. Used for the demo map and in tests.
+- `Local/WorldScale`, `Local/TilePosition`, `Local/SubRegionPosition`: the
+  three scales of the world. Each region holds 8 × 8 sub-regions and each
+  sub-region is one 64 × 64-tile local map. Positions count from the world's
+  top-left corner, so local maps are windows onto one tile grid.
+- `Local/SubRegionSurvey`: what a sub-region holds (biome and terrain shares,
+  temperature, height), for hover boxes.
 - `Regions/RegionMap`: the coarse world map that history is simulated on. Each
   `Region` stands for a few square kilometres and holds its elevation,
   temperature, rainfall and `Biome`. (0, 0) is the north-west corner.

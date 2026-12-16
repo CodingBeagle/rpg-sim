@@ -5,7 +5,7 @@ public sealed class TileMapTests
     [Fact]
     public void New_map_has_the_given_size_and_fill()
     {
-        var map = new TileMap(3, 2, Terrain.Water);
+        var map = new TileMap(3, 2, Terrain.ShallowWater);
 
         Assert.Equal(3, map.Width);
         Assert.Equal(2, map.Height);
@@ -13,7 +13,7 @@ public sealed class TileMapTests
         {
             for (int x = 0; x < map.Width; x++)
             {
-                Assert.Equal(Terrain.Water, map[x, y]);
+                Assert.Equal(Terrain.ShallowWater, map[x, y]);
             }
         }
     }
@@ -32,9 +32,9 @@ public sealed class TileMapTests
     {
         var map = new TileMap(3, 3);
 
-        map[2, 1] = Terrain.Stone;
+        map[2, 1] = Terrain.Rock;
 
-        Assert.Equal(Terrain.Stone, map[2, 1]);
+        Assert.Equal(Terrain.Rock, map[2, 1]);
         Assert.Equal(Terrain.Grass, map[1, 2]);
     }
 
