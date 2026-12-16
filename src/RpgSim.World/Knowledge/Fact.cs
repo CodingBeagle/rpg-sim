@@ -81,3 +81,24 @@ public sealed record PlaceFact(
 
     public override GameDate Dated => AsOf;
 }
+
+/// <summary>
+/// A tale a settlement tells of an event. Unlike news, a tale drifts as it is
+/// retold: <c>Scale</c> is how much bigger its numbers (gold, the dead) have
+/// grown, and its hops decide how blurred its places and names are (see
+/// <see cref="TaleDrift"/>). It still points at the true event.
+/// </summary>
+/// <param name="LearnedOn">When the holder learned it.</param>
+/// <param name="Source">Who told the holder, or first-hand.</param>
+/// <param name="Hops">How many times it was retold before reaching the holder.</param>
+/// <param name="Salience">How interesting it is, from 0 to 100.</param>
+/// <param name="Event">The true event the tale tells of.</param>
+/// <param name="Happened">When the event happened.</param>
+/// <param name="Scale">What the true numbers are multiplied by in this telling; 1 when seen first-hand.</param>
+public sealed record TaleFact(GameDate LearnedOn, FactSource Source, int Hops, int Salience, EventId Event, GameDate Happened, double Scale)
+    : Fact(LearnedOn, Source, Hops, Salience)
+{
+    public override FactSubject Subject => FactSubject.Of(Event);
+
+    public override GameDate Dated => Happened;
+}
