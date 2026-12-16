@@ -132,7 +132,7 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 
 How the history simulation works in detail (data model, monthly tick, decisions, rumors, conflict, causality): [History simulation](history-simulation.md). How the built parts work today, traced through the code with examples and diagrams: [History generation by example](history-by-example.md).
 
-**Questions to scope together.** Kasper wants to define this pillar jointly, so these are left open on purpose:
+**Questions to scope together.** The maintainer wants to define this pillar jointly, so these are left open on purpose:
 
 - [x] **Scale:** how many years, how many individually simulated entities, and how many as aggregate populations?
 - [x] **Fidelity:** which entities get full goal-driven simulation (named heroes, monsters, rulers) and which are statistical (ordinary villagers)?
@@ -212,7 +212,7 @@ History-generation questions are listed under Pillar 2. The rest are here, rough
 
 **Game and presentation**
 
-- [ ] **Art style and tile size.** Pixel art, and at what tile size (16, 24 or 32 px)? Placeholder art until decided.
+- [ ] **Art style.** Sprites at 16 × 16 pixels are decided (see [Play: ground facts](play.md)); the art style itself is open, with placeholder art until then.
 - [x] **World shape.** Decided: an overworld, sub-region maps and seamlessly stitched local maps, with fast travel on the overworld (see [Play: ground facts](play.md)).
 - [x] **Time and turns.** Decided: turn-based, a traditional roguelike; each step passes a fixed time on a 24-hour clock (see [Play: ground facts](play.md)).
 - [ ] **Combat.** Action combat, tactical turns, or something lighter?

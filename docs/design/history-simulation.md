@@ -113,7 +113,7 @@ With distortion, myths would appear on their own: after 80 years and 15 hops, *"
 
 **As built in step 8 (second part).** Each figure holds up to 15 facts. Its home is pinned, and so is a trip's destination until the trip ends. At home it also knows what its settlement knows. Decisions use only these beliefs: trading and moving consider only places the figure knows and doesn't believe abandoned, and a move weighs the believed population and wealth. A trip is given up once the figure hears its destination was abandoned. If it hasn't heard, it travels on, finds the place empty (no trade, no move), and heads home. Travellers see every settlement within one region of their way: they learn the place as it is now, and that it was abandoned if it was. Figures learn first-hand the events they take part in. Each month a figure at home and its settlement swap one fact each way, and a traveller and the settlement it arrives in swap two. A figure's knowledge dies with it. Knowing a place is worth 55, above news of a new leader, so that discovered places are remembered and passed on. Settlement and figure legends pages list what they know and how they learned it. Learning is not logged as history.
 
-**Tales, legends and myths (decided and built 2026-12-13).** Kasper's idea: a rare, great event such as the slaying of a dragon should be told far and wide and for generations, until it is a legend or a myth, so that a player can later hear it and track down where it happened. As built:
+**Tales, legends and myths (decided and built 2026-12-13).** The idea: a rare, great event such as the slaying of a dragon should be told far and wide and for generations, until it is a legend or a myth, so that a player can later hear it and track down where it happened. As built:
 
 - *What becomes a tale:* news of an event with salience 85 or more (a monster slain, a town burned, a town abandoned). The threshold is `Salience.Tale`, so a new kind of event qualifies by its salience alone.
 - *Stages,* by the age of the event: a recent tale under 50 years, a legend from 50, a myth from 200 (`TaleStages`). The stage is a label for now; it will set how far a tale has drifted.
@@ -138,7 +138,7 @@ A dragon is a figure whose home is its lair. It decides every month like anyone 
 
 ## Conflict
 
-*Built (step 9, second part), as decided with Kasper on 2026-12-13.* Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation. The code is in `src/RpgSim.Simulation/Conflict` (`Combat`, `Raids`, `Grudges`) and `Decisions/RaidAction.cs`.
+*Built (step 9, second part), as decided on 2026-12-13.* Fights are resolved abstractly with strength and dice. There is no tactical simulation in history generation. The code is in `src/RpgSim.Simulation/Conflict` (`Combat`, `Raids`, `Grudges`) and `Decisions/RaidAction.cs`.
 
 - **Raiding.** Dragons have a `raid` action. From its lair (or carrying on a raid), a dragon scores a raid on every town it knows of: it serves gain wealth by the town's believed gold (fully at 1,500 or more) and gain glory a little (0.5), times aggression / 100, the distance factor, the rest after its last trip, and fear: 1 − (1 − courage)(1 − believed win chance), using the town's believed population. A badly wounded dragon does not raid. A dragon only raids towns it knows of: it sees every town within 3 regions of its lair each month, and those along its flights. It may raid the same town again; it raids any people, and never another lair. There is no separate "guard hoard" action until adventurers can steal (step 10).
 - **Strength.** A dragon fights with strength 1,200, halved when wounded and quartered when badly wounded. A settlement fights with 10% of its population times its kind's strength, times 1.25 for defending its home, so a full town of about 412 humans is about 515.
@@ -169,9 +169,9 @@ The strength is the base times (aggression + loyalty + courage) / 150, from 1 to
 
 ### Hunts
 
-*Built (step 10, second part), as decided with Kasper on 2026-12-13.* People (`hunt` in the human and orc kind files) can set out from home to kill a monster in a lair they know of (`HuntAction`, `Conflict/Hunts`).
+*Built (step 10, second part), as decided on 2026-12-13.* People (`hunt` in the human and orc kind files) can set out from home to kill a monster in a lair they know of (`HuntAction`, `Conflict/Hunts`).
 
-- **Who goes.** A hunt serves take revenge (if the figure holds a grudge against the lair's owner), gain glory (fully: nothing is more glorious) and gain wealth (the believed hoard, fully at 2,000 gold). Distance, family at home and fear hold it back. Fear multiplies the score by win chance + courage² × (1 − win chance) (decided with Kasper after the first runs: with the raid formula, brave figures made near-hopeless hunts), judged on the party the figure would lead against the monster's health as last heard (from a raid or hunt it knows of from the last 12 months). Leaders and the old don't hunt. A hunt driven by a grudge cites the grudge's event as its cause.
+- **Who goes.** A hunt serves take revenge (if the figure holds a grudge against the lair's owner), gain glory (fully: nothing is more glorious) and gain wealth (the believed hoard, fully at 2,000 gold). Distance, family at home and fear hold it back. Fear multiplies the score by win chance + courage² × (1 − win chance) (decided after the first runs: with the raid formula, brave figures made near-hopeless hunts), judged on the party the figure would lead against the monster's health as last heard (from a raid or hunt it knows of from the last 12 months). Leaders and the old don't hunt. A hunt driven by a grudge cites the grudge's event as its cause.
 - **The party.** The hunter, every named figure at home who holds a grudge against the same monster (free, grown, not the leader), and 5% of its town's people as anonymous fighters. The named companions travel with the hunter: each month their log records "Went with X toward Y", and they make no choices of their own until the party breaks up.
 - **At the lair.** If the monster is home, the party attacks. If it is out, the party waits up to 3 months. If the lair is empty (the monster moved or died), the hunter learns why and everyone goes home.
 - **The fight.** Party strength is each named figure's kind strength plus each follower's people strength; the monster fights at its strength for its health × 1.25 at home. One roll against the win chance r^1.5 / (1 + r^1.5): a party win by a margin of 0.5 or more slays the monster, a narrower win wounds it one step and the party is driven off; otherwise the monster drives the party off. 30–70% of the party dies when driven off, 5–20% otherwise; named figures die at that chance and the hunter at twice it. Every death is a `FigureKilled` citing the `LairAttacked` event, and the dead figure's family and friends hold grudges against the monster.
@@ -237,7 +237,7 @@ Edda's grudge also opens other branches: had she been bold, she might have hunte
 
 ## Target scenario: a revenge hunt
 
-A second story the rules must be able to produce, agreed with Kasper on 2026-12-12. It exercises grudges, knowledge, travel decisions, meeting and combat together. Only the travel decisions and the news (steps 7 and 8) are built; grudges, hunts, meetings in a region and combat are planned.
+A second story the rules must be able to produce, agreed on 2026-12-12. It exercises grudges, knowledge, travel decisions, meeting and combat together. Only the travel decisions and the news (steps 7 and 8) are built; grudges, hunts, meetings in a region and combat are planned.
 
 1. **The grudge.** Figure B kills A's brother. The killing is an event; A gains a grudge against B that cites it. The take revenge goal gets weight from the grudge, scaled by A's aggression, loyalty and courage.
 2. **The choice.** Each month A scores a "hunt B" option against everything else. A revenge-minded figure picks it, and the decision is logged with its reasons, citing the grudge's event.
@@ -263,7 +263,7 @@ Steps 1 to 8 are done: random numbers and noise, the region map, the map view, k
 | 11 | Legends viewer (click a site or figure, read its timeline and causes) and text export | You can read the story | Partly done: the legends viewer is a searchable wiki in the app; there is no text export and the world map does not show sites |
 | 12 | Performance pass and causal-chain measurement | It runs in under 30 seconds, and we can tune for richer stories | Planned |
 
-## Open questions for Kasper
+## Open questions for the maintainer
 
 All four were decided on 2026-12-10. The guiding preference: start simple and add complexity step by step.
 
