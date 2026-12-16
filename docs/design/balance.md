@@ -85,7 +85,7 @@ depend on the machine; these are from the cloud development container.
 - **Dragons die to towns, not to hunters.** In ten seeds, 8 dragons are slain
   defending towns and none by hunting parties. Hunts are rare (1.6 per world)
   and all have failed: a party of about 20 has about a 4% chance against a
-  healthy dragon. Kasper decided on 2026-12-13 to keep slayings by hunters
+  healthy dragon. The maintainer decided on 2026-12-13 to keep slayings by hunters
   rare for now.
 - **Hunters rarely survive to be remembered.** No dragon ended up with a
   grudge against a hunter, because the hunter (who dies at twice the party's
