@@ -14,6 +14,11 @@
         <Start>&#32;</Start>
         <End>&#126;</End>
       </CharacterRegion>
+      <!-- The degree sign, for temperatures in the map hover boxes. -->
+      <CharacterRegion>
+        <Start>&#176;</Start>
+        <End>&#176;</End>
+      </CharacterRegion>
     </CharacterRegions>
   </Asset>
 </XnaContent>
