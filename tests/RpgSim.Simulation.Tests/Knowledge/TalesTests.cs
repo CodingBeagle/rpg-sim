@@ -52,11 +52,11 @@ public sealed class TalesTests
         world.Settlements[0].Tales.Learn(Tale(40, 90));
         var subject = FactSubject.Of(new EventId(40));
 
-        world.Date = new GameDate(1);
+        world.Date = GameDate.FromMonths(1);
         Tales.Run(world, new SeededRandom(1));
         Assert.False(world.Settlements[1].Tales.Knows(subject));
 
-        world.Date = new GameDate(GameDate.MonthsPerYear);
+        world.Date = GameDate.FromMonths(GameDate.MonthsPerYear);
         Tales.Run(world, new SeededRandom(1));
         var heard = Assert.IsType<TaleFact>(world.Settlements[1].Tales.About(subject));
         Assert.Equal((1, FactSource.From(new SiteId(0))), (heard.Hops, heard.Source));

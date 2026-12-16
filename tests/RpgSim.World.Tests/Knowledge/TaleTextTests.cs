@@ -34,7 +34,7 @@ public sealed class TaleTextTests
     public void A_slain_raiders_tale_says_where_its_hoard_lies()
     {
         var (world, _) = Burning();
-        var slain = world.Events.Add(new SettlementRaided(world.Events.NextId, new GameDate(20), [], new FigureId(0), new SiteId(0), RaidOutcome.RaiderSlain, 12, 0.0, Health.Healthy));
+        var slain = world.Events.Add(new SettlementRaided(world.Events.NextId, GameDate.FromMonths(20), [], new FigureId(0), new SiteId(0), RaidOutcome.RaiderSlain, 12, 0.0, Health.Healthy));
         var teller = world.SettlementById(new SiteId(2));
 
         string Told(int hops) => TaleText.Version(new TaleFact(GameDate.Start, FactSource.FirstHand, hops, 90, slain.Id, slain.Date, 1.0), teller, world).PlainText;
@@ -68,7 +68,7 @@ public sealed class TaleTextTests
         world.AddSettlement(new Settlement(new SiteId(0), "Ashford", _humans, new RegionPosition(2, 4), 100, GameDate.Start));
         world.AddSettlement(new Settlement(new SiteId(1), "Redford", _humans, new RegionPosition(4, 4), 100, GameDate.Start));
         world.AddSettlement(new Settlement(new SiteId(2), "Millby", _humans, new RegionPosition(28, 4), 100, GameDate.Start));
-        var dragon = new Figure(new FigureId(0), "Vyrnax", null, null, _dragons, new GameDate(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
+        var dragon = new Figure(new FigureId(0), "Vyrnax", null, null, _dragons, GameDate.FromMonths(-1200), 30000, new Personality([50, 50, 50, 50, 50, 50]), Sex.Male)
         {
             Home = new SiteId(3),
         };
@@ -76,7 +76,7 @@ public sealed class TaleTextTests
         world.AddLair(new Lair(new SiteId(3), "Vyrnax's Lair", new RegionPosition(28, 0), dragon.Id, GameDate.Start) { Hoard = 900 });
         world.SettlementById(new SiteId(2)).Knowledge.Learn(
             new PlaceFact(GameDate.Start, FactSource.FirstHand, 0, 55, new SiteId(1), new RegionPosition(4, 4), 100, 0, GameDate.Start));
-        var burning = world.Events.Add(new SettlementRaided(world.Events.NextId, new GameDate(12), [], dragon.Id, new SiteId(0), RaidOutcome.Burned, 100, 400.0, Health.Healthy));
+        var burning = world.Events.Add(new SettlementRaided(world.Events.NextId, GameDate.FromMonths(12), [], dragon.Id, new SiteId(0), RaidOutcome.Burned, 100, 400.0, Health.Healthy));
         return (world, (SettlementRaided)burning);
     }
 }

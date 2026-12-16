@@ -48,13 +48,13 @@ public sealed class DecisionPhaseTests
 
         for (int month = 0; month < GameDate.MonthsPerYear; month++)
         {
-            world.Date = new GameDate(month);
+            world.Date = GameDate.FromMonths(month);
             DecisionPhase.Run(world, new SeededRandom(1));
         }
 
         var entry = Assert.Single(figure.Decisions.Entries);
         Assert.Equal(GameDate.Start, entry.From);
-        Assert.Equal(new GameDate(GameDate.MonthsPerYear - 1), entry.Until);
+        Assert.Equal(GameDate.FromMonths(GameDate.MonthsPerYear - 1), entry.Until);
     }
 
     private static WorldState NewWorld()
@@ -68,7 +68,7 @@ public sealed class DecisionPhaseTests
     private static Figure AddFigure(WorldState world, int ageYears, int loyalty)
     {
         int[] traits = [50, 50, 50, 50, 50, loyalty];
-        var born = new GameDate(world.Date.MonthsSinceStart - (ageYears * GameDate.MonthsPerYear));
+        var born = GameDate.FromMonths(world.Date.MonthsSinceStart - (ageYears * GameDate.MonthsPerYear));
         var figure = new Figure(
             world.NextFigureId, "Ann", _homeId, "Ashford", _humans, born, 1000 * GameDate.MonthsPerYear, new Personality(traits), Sex.Female)
         {

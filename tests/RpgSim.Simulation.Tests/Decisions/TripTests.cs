@@ -54,7 +54,7 @@ public sealed class TripTests
         Assert.Equal(3, homeward.Count);
         Assert.Equal(_ashford, trader.Position);
         Assert.Null(trader.Journey);
-        Assert.Equal(new GameDate(5), trader.CameHome);
+        Assert.Equal(GameDate.FromMonths(5), trader.CameHome);
         var returned = Assert.Single(world.Events.All.OfType<FigureReturned>());
         Assert.Equal([new DecisionRef(trader.Id, 3), new DecisionRef(trader.Id, 5)], returned.Decisions);
     }
@@ -185,7 +185,7 @@ public sealed class TripTests
         int[] traits = [50, greed, glory, glory, 50, loyalty];
         var figure = new Figure(
             world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", _humans,
-            new GameDate(-30 * GameDate.MonthsPerYear), 1000 * GameDate.MonthsPerYear, new Personality(traits), Sex.Female)
+            GameDate.FromMonths(-30 * GameDate.MonthsPerYear), 1000 * GameDate.MonthsPerYear, new Personality(traits), Sex.Female)
         {
             Home = _ashfordId,
             Position = _ashford,
@@ -208,7 +208,7 @@ public sealed class TripTests
     {
         for (int month = from; month < from + months; month++)
         {
-            world.Date = new GameDate(month);
+            world.Date = GameDate.FromMonths(month);
             DecisionPhase.Run(world, new SeededRandom(1));
         }
     }

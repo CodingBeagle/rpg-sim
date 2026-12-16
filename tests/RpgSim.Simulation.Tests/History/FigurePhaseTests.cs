@@ -109,7 +109,7 @@ public sealed class FigurePhaseTests
 
         for (int year = 0; year < 30; year++)
         {
-            world.Date = new GameDate(year * GameDate.MonthsPerYear);
+            world.Date = GameDate.FromMonths(year * GameDate.MonthsPerYear);
             FigurePhase.Run(world, new SeededRandom(7));
             if (year == 0)
             {
@@ -158,7 +158,7 @@ public sealed class FigurePhaseTests
 
         world.SettlementById(_ashfordId).AddTradePartner(_elmbyId);
         world.SettlementById(_elmbyId).AddTradePartner(_ashfordId);
-        world.Date = new GameDate(5);
+        world.Date = GameDate.FromMonths(5);
         return world;
     }
 
@@ -175,7 +175,7 @@ public sealed class FigurePhaseTests
     {
         var ashford = world.SettlementById(_ashfordId);
         ashford.SetLeader(leader.Id);
-        world.Date = new GameDate(leader.Born.MonthsSinceStart + leader.LifespanMonths);
+        world.Date = GameDate.FromMonths(leader.Born.MonthsSinceStart + leader.LifespanMonths);
 
         FigurePhase.Run(world, new SeededRandom(1));
 
@@ -189,7 +189,7 @@ public sealed class FigurePhaseTests
     {
         int[] traits = [50, 50, 50, ambition, sociability, 50];
         int lifespanMonths = world.Figures.Count == 0 ? (ageYears + 1) * GameDate.MonthsPerYear : 1000 * GameDate.MonthsPerYear;
-        var born = new GameDate(world.Date.MonthsSinceStart - (ageYears * GameDate.MonthsPerYear));
+        var born = GameDate.FromMonths(world.Date.MonthsSinceStart - (ageYears * GameDate.MonthsPerYear));
         var figure = new Figure(world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", _humans, born, lifespanMonths, new Personality(traits), sex)
         {
             Home = _ashfordId,

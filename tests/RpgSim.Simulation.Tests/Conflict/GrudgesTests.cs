@@ -78,7 +78,7 @@ public sealed class GrudgesTests
     private static Figure Add(WorldState world, int aggression = 50, int loyalty = 50, int courage = 50)
     {
         var figure = new Figure(
-            world.NextFigureId, $"Figure{world.Figures.Count}", null, null, _humans, new GameDate(-360), 1000 * GameDate.MonthsPerYear,
+            world.NextFigureId, $"Figure{world.Figures.Count}", null, null, _humans, GameDate.FromMonths(-360), 1000 * GameDate.MonthsPerYear,
             new Personality([aggression, 50, courage, 50, 50, loyalty]), Sex.Female);
         world.AddFigure(figure);
         return figure;

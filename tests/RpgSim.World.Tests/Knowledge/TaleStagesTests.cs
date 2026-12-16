@@ -13,8 +13,8 @@ public sealed class TaleStagesTests
     [InlineData(200, TaleStage.Myth)]
     public void A_tale_becomes_a_legend_at_50_years_and_a_myth_at_200(int years, TaleStage expected)
     {
-        var happened = new GameDate(3);
-        var now = new GameDate(3 + (years * GameDate.MonthsPerYear));
+        var happened = GameDate.FromMonths(3);
+        var now = GameDate.FromMonths(3 + (years * GameDate.MonthsPerYear));
 
         Assert.Equal(expected, TaleStages.Of(happened, now));
     }

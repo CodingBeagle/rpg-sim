@@ -96,7 +96,7 @@ public sealed class HuntTests
         var option = Assert.Single(options);
         Assert.Equal(lair.Id, option.Target);
 
-        world.Date = new GameDate(13);
+        world.Date = GameDate.FromMonths(13);
         var decision = Assert.IsType<TravelledToHunt>(new HuntAction().ToDecision(Context(world, hunter), option, 1.0, [], []));
         new HuntAction().Perform(Context(world, hunter), decision, hunter.Decisions.Record(decision));
 
@@ -120,7 +120,7 @@ public sealed class HuntTests
 
         for (int month = 13; month <= 17; month++)
         {
-            world.Date = new GameDate(month);
+            world.Date = GameDate.FromMonths(month);
             DecisionPhase.Decide(world, hunter, new SeededRandom((ulong)month));
         }
 
@@ -177,12 +177,12 @@ public sealed class HuntTests
             }
         }
 
-        var world = new WorldState(map) { Date = new GameDate(12) };
+        var world = new WorldState(map) { Date = GameDate.FromMonths(12) };
         var ashford = new Settlement(_ashfordId, "Ashford", _kinds.Get("human"), _ashford, 400, GameDate.Start) { Wealth = 500 };
         world.AddSettlement(ashford);
 
         var dragon = new Figure(
-            world.NextFigureId, "Vyrnax", null, null, _kinds.Get("dragon"), new GameDate(-1200), 3000 * GameDate.MonthsPerYear,
+            world.NextFigureId, "Vyrnax", null, null, _kinds.Get("dragon"), GameDate.FromMonths(-1200), 3000 * GameDate.MonthsPerYear,
             new Personality([80, 90, 70, 50, 5, 10]), Sex.Male)
         {
             Position = new RegionPosition(8, 4),
@@ -200,7 +200,7 @@ public sealed class HuntTests
     {
         var ashford = world.SettlementById(_ashfordId);
         var figure = new Figure(
-            world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", ashford.People, new GameDate(-360),
+            world.NextFigureId, $"Figure{world.Figures.Count}", _ashfordId, "Ashford", ashford.People, GameDate.FromMonths(-360),
             1000 * GameDate.MonthsPerYear, new Personality([50, 50, courage, 50, 50, 50]), Sex.Female)
         {
             Home = _ashfordId,

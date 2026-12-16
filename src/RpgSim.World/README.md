@@ -38,8 +38,10 @@ the renderer and the game layer read it.
   When the owner moves on it stays in the world, marked by the event that
   left it.
 - `History/WorldState`: everything the world is at one moment: the map, the
-  date (`GameDate`, counted in months), the ages (`WorldAge`), the sites,
-  the figures and the `EventLog`.
+  date, the ages (`WorldAge`), the sites, the figures and the `EventLog`.
+- `History/GameDate`: the one clock that history and play share, counted in
+  minutes on a regular calendar (12 months of 4 weeks of 7 days, a 24-hour
+  day). History moves it a month at a time.
 - `History/HistoryEvent` and its subtypes: the true, append-only record of
   what happened. Every event lists the earlier events that caused it.
   `HistoryText` turns events into sentences.

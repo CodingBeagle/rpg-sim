@@ -75,11 +75,11 @@ public sealed class MonsterSpawningTests
 
         for (int month = 0; month <= 24; month++)
         {
-            world.Date = new GameDate(month);
+            world.Date = GameDate.FromMonths(month);
             MonsterSpawning.Run(world, kinds, new SeededRandom(1));
         }
 
-        Assert.Equal([new GameDate(12), new GameDate(24)], world.Events.All.OfType<MonsterAppeared>().Select(e => e.Date));
+        Assert.Equal([GameDate.FromMonths(12), GameDate.FromMonths(24)], world.Events.All.OfType<MonsterAppeared>().Select(e => e.Date));
     }
 
     [Fact]
