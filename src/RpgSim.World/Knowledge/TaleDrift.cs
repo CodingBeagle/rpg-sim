@@ -1,7 +1,7 @@
 namespace RpgSim.World.Knowledge;
 
 /// <summary>
-/// How a tale drifts with each retelling (decided with Kasper 2026-12-16):
+/// How a tale drifts with each retelling (decided with the maintainer 2026-12-16):
 /// its numbers grow by a random factor each time, its places blur from the
 /// exact site, to "near" a settlement the teller knows, to a biome and a
 /// direction from the teller, and its names fade, the monster's first.

@@ -132,7 +132,7 @@ The first prototype turns a seed into a 64×64-region world with 200 years of si
 
 How the history simulation works in detail (data model, monthly tick, decisions, rumors, conflict, causality): [History simulation](history-simulation.md). How the built parts work today, traced through the code with examples and diagrams: [History generation by example](history-by-example.md).
 
-**Questions to scope together.** Kasper wants to define this pillar jointly, so these are left open on purpose:
+**Questions to scope together.** The maintainer wants to define this pillar jointly, so these are left open on purpose:
 
 - [x] **Scale:** how many years, how many individually simulated entities, and how many as aggregate populations?
 - [x] **Fidelity:** which entities get full goal-driven simulation (named heroes, monsters, rulers) and which are statistical (ordinary villagers)?
