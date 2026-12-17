@@ -107,6 +107,49 @@ public sealed class MapOverlay : IDisposable
         spriteBatch.End();
     }
 
+    /// <summary>Draws <paramref name="sprite"/> with its top-left corner at <paramref name="worldPosition"/>, in world pixels.</summary>
+    public static void DrawSprite(SpriteBatch spriteBatch, Camera2D camera, Texture2D sprite, Vector2 worldPosition)
+    {
+        ArgumentNullException.ThrowIfNull(spriteBatch);
+        ArgumentNullException.ThrowIfNull(camera);
+        ArgumentNullException.ThrowIfNull(sprite);
+
+        Begin(spriteBatch, camera);
+        spriteBatch.Draw(sprite, worldPosition, Color.White);
+        spriteBatch.End();
+    }
+
+    /// <summary>Darkens the whole screen by <paramref name="darkness"/>, from 0 (not at all) to 1 (black).</summary>
+    public void DrawDarkness(SpriteBatch spriteBatch, float darkness)
+    {
+        ArgumentNullException.ThrowIfNull(spriteBatch);
+
+        if (darkness <= 0f)
+        {
+            return;
+        }
+
+        // A dark blue rather than black, so night still reads as night, not as a dimmed screen.
+        var night = new Color(8, 10, 32) * Math.Clamp(darkness, 0f, 1f);
+        spriteBatch.Begin();
+        spriteBatch.Draw(_pixel, spriteBatch.GraphicsDevice.Viewport.Bounds, night);
+        spriteBatch.End();
+    }
+
+    /// <summary>Draws <paramref name="text"/> in a bar across the top of the screen.</summary>
+    public void DrawStatusBar(SpriteBatch spriteBatch, string text)
+    {
+        ArgumentNullException.ThrowIfNull(spriteBatch);
+        ArgumentNullException.ThrowIfNull(text);
+
+        var viewport = spriteBatch.GraphicsDevice.Viewport;
+        int height = _font.LineSpacing + (2 * BoxPadding);
+        spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+        spriteBatch.Draw(_pixel, new Rectangle(0, 0, viewport.Width, height), _boxBackground);
+        spriteBatch.DrawString(_font, text, new Vector2(BoxPadding, BoxPadding), _boxText);
+        spriteBatch.End();
+    }
+
     public void Dispose() => _pixel.Dispose();
 
     private static void Begin(SpriteBatch spriteBatch, Camera2D camera) =>

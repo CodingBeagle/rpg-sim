@@ -15,6 +15,7 @@
     <PackageReference Include="MonoGame.Framework.DesktopGL" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\RpgSim.Game\RpgSim.Game.csproj" />
     <ProjectReference Include="..\RpgSim.Rendering\RpgSim.Rendering.csproj" />
     <ProjectReference Include="..\RpgSim.Simulation\RpgSim.Simulation.csproj" />
     <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />

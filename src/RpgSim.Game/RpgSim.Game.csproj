@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Game layer: the rules of play (the player, turns, movement, the clock).
+    Plain C#, no MonoGame, so the rules run headless and can be tested. See
+    README.md.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\RpgSim.Simulation\RpgSim.Simulation.csproj" />
+    <ProjectReference Include="..\RpgSim.World\RpgSim.World.csproj" />
+  </ItemGroup>
+</Project>
