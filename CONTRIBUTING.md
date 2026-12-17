@@ -28,15 +28,16 @@ pass locally.
 | --- | --- | --- | --- |
 | `src/RpgSim.World` | World model: plain data for the world | No | nothing |
 | `src/RpgSim.Simulation` | World generation and history simulation | No | World |
+| `src/RpgSim.Game` | Game layer: the rules of play | No | Simulation, World |
 | `src/RpgSim.Rendering` | Renderer: draws the world model | Yes | World |
-| `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Rendering, Simulation, World |
+| `src/RpgSim.DesktopGL` | Platform and executable: window, loop, input | Yes | Game, Rendering, Simulation, World |
 | `src/RpgSim.Content` | Build tool: MonoGame Content Builder | Yes | nothing |
-| `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World, Simulation |
+| `tests/RpgSim.Architecture.Tests` | Checks the dependency rules | No | World, Simulation, Game |
 | `tests/RpgSim.World.Tests` | Unit tests for the world model | No | World |
 | `tests/RpgSim.Simulation.Tests` | Unit tests for generation and simulation | No | Simulation |
+| `tests/RpgSim.Game.Tests` | Unit tests for the rules of play | No | Game |
 
-Planned, and added when its first code arrives: a game layer (gameplay rules,
-framework-free). Each project has a short `README.md` with its purpose and
+Each project has a short `README.md` with its purpose and
 dependencies. Read it before changing the project, and update it when the
 purpose or dependencies change.
 
@@ -51,7 +52,7 @@ purpose or dependencies change.
    `Directory.Build.targets`). Do not add that property to get around the
    error; move the code instead.
 2. **Dependencies point one way.** Platform → Rendering → World, and
-   Platform → Simulation → World. The world model never references the layers that
+   Platform → Game → Simulation → World. The world model never references the layers that
    read or write it. The architecture tests check this.
 3. **Deterministic by default.** Randomness takes an explicit seed or random
    source as a parameter; in simulation code that is always `SeededRandom`,

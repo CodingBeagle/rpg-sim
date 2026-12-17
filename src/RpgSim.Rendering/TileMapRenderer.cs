@@ -27,7 +27,14 @@ public sealed class TileMapRenderer
     /// Draws the part of <paramref name="map"/> the camera can see. Begins and
     /// ends its own sprite batch.
     /// </summary>
-    public void Draw(SpriteBatch spriteBatch, TileMap map, Camera2D camera)
+    public void Draw(SpriteBatch spriteBatch, TileMap map, Camera2D camera) => Draw(spriteBatch, map, camera, Point.Zero);
+
+    /// <summary>
+    /// Draws the part of <paramref name="map"/> the camera can see, with the
+    /// map's top-left tile at <paramref name="origin"/> in world pixels, so
+    /// several maps can lie side by side. Begins and ends its own sprite batch.
+    /// </summary>
+    public void Draw(SpriteBatch spriteBatch, TileMap map, Camera2D camera, Point origin)
     {
         ArgumentNullException.ThrowIfNull(spriteBatch);
         ArgumentNullException.ThrowIfNull(map);
@@ -35,7 +42,14 @@ public sealed class TileMapRenderer
 
         Viewport viewport = spriteBatch.GraphicsDevice.Viewport;
         int size = _tileset.TileSize;
-        Rectangle tiles = GridCulling.VisibleCells(map.Width, map.Height, size, camera.VisibleArea(viewport));
+        Rectangle visible = camera.VisibleArea(viewport);
+        visible.Offset(-origin.X, -origin.Y);
+        Rectangle tiles = GridCulling.VisibleCells(map.Width, map.Height, size, visible);
+        if (tiles.Width == 0 || tiles.Height == 0)
+        {
+            return;
+        }
+
 
         // Point sampling keeps pixel art sharp when the camera zooms in.
         spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera.ViewMatrix(viewport));
@@ -43,7 +57,7 @@ public sealed class TileMapRenderer
         {
             for (int x = tiles.Left; x < tiles.Right; x++)
             {
-                var destination = new Rectangle(x * size, y * size, size, size);
+                var destination = new Rectangle(origin.X + (x * size), origin.Y + (y * size), size, size);
                 Rectangle source = _tileset.SourceRectangle(TileIndexFor(map[x, y]));
                 spriteBatch.Draw(_tileset.Texture, destination, source, Color.White);
             }

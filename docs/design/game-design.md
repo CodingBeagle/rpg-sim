@@ -178,7 +178,7 @@ There is no deadline, so quality wins over speed. The codebase must be easy for 
 
 ## Technical architecture
 
-The engine is split into modules with one-way dependencies: world model, simulation, renderer, platform, and later a game layer. The module map and the rules that enforce it are in [CONTRIBUTING.md](../../CONTRIBUTING.md#module-map).
+The engine is split into modules with one-way dependencies: world model, simulation, game layer, renderer and platform. The module map and the rules that enforce it are in [CONTRIBUTING.md](../../CONTRIBUTING.md#module-map).
 
 The simulation writes to the world model and the renderer only reads from it, so world generation and history can run and be tested without a window. Nothing below the game layer knows the game layer exists. Only the platform and renderer touch framework APIs; the world model, simulation and game layer are plain code that reach input, time and drawing through the engine's own interfaces.
 
@@ -192,7 +192,7 @@ Milestone 1 is an engine vertical slice with no gameplay. Each milestone ends in
 | --- | --- | --- | --- |
 | M0 · Foundations | Language chosen; repo, build, formatter, linter, CI, contributor and agent guide | A fresh clone builds and passes CI with one command | Done |
 | M1 · Engine vertical slice | A window that loads a basic tile map and renders its tiles. No gameplay | A hand-made test map renders correctly and map loading is unit tested | Done |
-| M2 · Character in the world | One controllable character walking turn by turn on generated, seamless local maps, with a clock | The player can walk across region borders in a generated world | Next: ground facts agreed (see [Play](play.md)) |
+| M2 · Character in the world | One controllable character walking turn by turn on generated, seamless local maps, with a clock | The player can walk across region borders in a generated world | In progress: calendar, local terrain, map browser and walking built; rest, fast travel and debug teleport next (see [Play](play.md)) |
 | M3 · World generation v1 | Seeded terrain, climate, biomes and caves turned into walkable maps | The same seed always produces the same world | Region map done; local maps not started |
 | M4 · History v1 | The smallest history sim that feels alive (the history prototype in Pillar 2) | Generated events leave traces the player can find in the world | In progress, current focus |
 | M5 · Exploration v1 | Villages, NPCs, rumors, monsters and loot drawn from generated history | A player can follow a rumor to its source | Proposed |

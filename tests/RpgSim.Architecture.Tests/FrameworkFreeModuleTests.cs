@@ -15,7 +15,7 @@ public sealed class FrameworkFreeModuleTests
     // "RpgSim" is the assembly name of the RpgSim.DesktopGL executable.
     private static readonly string[] _higherLayers = ["RpgSim.Rendering", "RpgSim"];
 
-    public static TheoryData<string> FrameworkFreeModules => ["RpgSim.World", "RpgSim.Simulation"];
+    public static TheoryData<string> FrameworkFreeModules => ["RpgSim.World", "RpgSim.Simulation", "RpgSim.Game"];
 
     [Theory]
     [MemberData(nameof(FrameworkFreeModules))]
@@ -25,6 +25,14 @@ public sealed class FrameworkFreeModuleTests
 
         Assert.DoesNotContain(references, name =>
             _frameworkPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("RpgSim.World")]
+    [InlineData("RpgSim.Simulation")]
+    public void World_and_simulation_do_not_reference_the_game_layer(string moduleName)
+    {
+        Assert.DoesNotContain("RpgSim.Game", ReferencedAssemblyNames(moduleName));
     }
 
     [Theory]

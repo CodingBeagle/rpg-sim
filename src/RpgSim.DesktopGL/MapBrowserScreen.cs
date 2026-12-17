@@ -49,12 +49,12 @@ internal sealed class MapBrowserScreen : IDisposable
     private SubRegionPosition _subRegion;
     private TileMap? _localMap;
 
-    public MapBrowserScreen(GraphicsDevice graphicsDevice, TileMapRenderer tileMapRenderer, SpriteFont font)
+    public MapBrowserScreen(GraphicsDevice graphicsDevice, TileMapRenderer tileMapRenderer, MapOverlay overlay)
     {
         _regionMapRenderer = new RegionMapRenderer(graphicsDevice);
         _tileMapRenderer = tileMapRenderer;
         _overview = new TerrainOverview(graphicsDevice);
-        _overlay = new MapOverlay(graphicsDevice, font);
+        _overlay = overlay;
     }
 
     public enum Level
@@ -83,7 +83,7 @@ internal sealed class MapBrowserScreen : IDisposable
     {
         Level.Overworld => "world map (click a region to zoom in)",
         Level.Region => $"region {_region} (click a sub-region to zoom in, Esc: world map)",
-        _ => $"local map of sub-region {_subRegion} in region {_region} (Esc: region)",
+        _ => $"local map of sub-region {_subRegion} in region {_region} (click a tile to start walking there, Esc: region)",
     };
 
     /// <summary>Shows a newly generated world, starting on its overworld.</summary>
@@ -96,18 +96,21 @@ internal sealed class MapBrowserScreen : IDisposable
         _overworldCamera.Position = new Vector2(world.Map.Width, world.Map.Height) * RegionMapRenderer.RegionSize / 2f;
     }
 
-    /// <summary>Zooms into whatever is under the mouse, if anything.</summary>
-    public void Click(Point mouse, Viewport viewport)
+    /// <summary>
+    /// Zooms into whatever is under the mouse, if anything. On a local map,
+    /// returns the world tile that was clicked, where play can start.
+    /// </summary>
+    public TilePosition? Click(Point mouse, Viewport viewport)
     {
         if (_world is null || _field is null)
         {
-            return;
+            return null;
         }
 
         var cell = CellUnder(mouse, viewport);
         if (cell is not { } at)
         {
-            return;
+            return null;
         }
 
         if (Current == Level.Overworld)
@@ -118,6 +121,13 @@ internal sealed class MapBrowserScreen : IDisposable
         {
             EnterSubRegion(SubRegionPosition.Within(_region, at.X, at.Y));
         }
+        else
+        {
+            var first = _subRegion.FirstTile;
+            return new TilePosition(first.X + at.X, first.Y + at.Y);
+        }
+
+        return null;
     }
 
     /// <summary>Zooms out one level. Returns false on the overworld, where there is nothing above.</summary>
@@ -171,7 +181,6 @@ internal sealed class MapBrowserScreen : IDisposable
     {
         _regionMapRenderer.Dispose();
         _overview.Dispose();
-        _overlay.Dispose();
     }
 
     private int CellSize => Current switch

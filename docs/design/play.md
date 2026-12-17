@@ -85,6 +85,25 @@ Agreed on 2026-12-16 for the first gameplay pull requests, and meant to grow.
   world generation, in `RpgSim.Simulation`. The player, turns and the clock
   live in a new framework-free game layer, `RpgSim.Game`.
 
+## Walking
+
+Built with the first walking pull request; the details were chosen while
+building and are easy to change.
+
+- **Eight directions, one minute each.** Diagonal steps cost the same as
+  straight ones. A step into a blocked tile takes no time.
+- **Keys.** Arrows, WASD or the numpad; Q, E, Z and C step diagonally. Holding
+  a key keeps walking, about 8 steps a second after a short pause.
+- **Starting.** Clicking a walkable tile on a local map in the map browser
+  starts play there, at 08:00 on the first day after history ends. Escape goes
+  back to the browser.
+- **Day phases.** Dawn 05–07, morning 07–11, noon 11–13, afternoon 13–17,
+  evening 17–21, night 21–05. The screen darkens at night and fades through
+  dawn and evening.
+- **Screen.** The camera follows the character, the 3 × 3 local maps around it
+  are kept loaded, and a status line shows the date, time, day phase, region
+  and its biome.
+
 ## Long-term direction
 
 These are not built in the first slice, but the first slice must not close
